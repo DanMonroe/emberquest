@@ -80,6 +80,9 @@ export class GameboardScene extends Phaser.Scene {
     if (mapTexture.key === undefined || mapTexture.key === '__MISSING') {
       this.load.image(`map_${this.mapData.mapKey}`, this.mapData.mapUrl);
     }
+    if (this.useCastleHDArt() && !this.textures.exists('castle_hd_storeroom')) {
+      this.load.image('castle_hd_storeroom', '/images/maps/hd/castle-storeroom.webp');
+    }
     // this.textures.remove('map');
     // this.load.image('map', this.mapData.mapUrl);
 
@@ -517,12 +520,24 @@ export class GameboardScene extends Phaser.Scene {
     this.ember.gameManager.musicEffects = musicEffects;
   }
 
+  useCastleHDArt() {
+    return this.mapname === 'castle' && (!this.ember.debug || this.ember.debug.art !== 'classic');
+  }
+
   configureBoard() {
     this.cameras.main.zoom = this.ember.cameraMainZoom;
 
     this.map = this.add.image(0, 0, `map_${this.mapData.mapKey}`);
     // this.map = this.add.image(0, 0, 'map');
     this.map.setOrigin(0,0);
+
+    // Visual-only detail layer, registered to the original map's logical pixels.
+    // Add before board creation: fog, agents, doors and chests remain on top.
+    if (this.useCastleHDArt() && this.textures.exists('castle_hd_storeroom')) {
+      this.add.image(1170, 70, 'castle_hd_storeroom')
+        .setOrigin(0, 0)
+        .setDisplaySize(650, 620);
+    }
 
     // don't go out of the map
     this.physics.world.bounds.width = this.map.width;

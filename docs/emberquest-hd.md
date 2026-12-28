@@ -50,3 +50,17 @@ First validate Royal Castle with the existing Phaser 3.23 / RexBoard 1.1.19 base
 - Phones show a rotate-to-landscape prompt in portrait. Orientation blocking is separate from dialog pause state; rotating back does not dismiss an active dialog.
 - Landscape dialog panels are constrained to the safe viewport. Their scrollable contents and persistent Close/Continue actions are separate.
 - The phone inventory uses horizontal category tabs and a scrolling list/details area; the desktop arrangement remains unchanged.
+
+## Royal Castle storeroom artwork (first playable art patch)
+
+- Original AI-assisted remaster of the existing castle layout and its wooden
+  storeroom, crate room, adjacent stone passage, carpet and exterior water.
+- The separate WebP detail layer is 1284 × 1225 source pixels, mapped to the
+  original 650 × 620 logical region at (1170, 70). Its edges fade into the
+  original map. It is drawn below the board, fog, avatar and interactive chest.
+- Default HD art is enabled on Royal Castle. Reload with `?art=classic` to
+  compare the original artwork without changing fog; the original map image
+  remains loaded in either mode and is the fallback if the HD texture fails.
+- This is a local, roughly 2× resolution pilot, not yet the 4× whole-map target.
+  The rest of the castle, inventory, chest sprites and animations are unchanged.
+- No map-data, collision, geocache, inventory or progression changes.
