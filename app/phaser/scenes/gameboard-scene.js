@@ -9,11 +9,33 @@ import applyHDMapCollision from 'emberquest/utils/hd-map-collision';
 
 // Visual patches use the original castle map's logical pixel coordinates.
 const CASTLE_HD_PATCHES = [
-  { key: 'storeroom', x: 1170, y: 70, width: 650, height: 620 },
-  { key: 'banquet', x: 1750, y: 120, width: 850, height: 700 },
-  { key: 'south', x: 1430, y: 1280, width: 840, height: 710 },
-  { key: 'west', x: 540, y: 1150, width: 740, height: 770, blockedTiles: [{ x: 14, y: 20 }] }
+  // Broad hallway art first; the established room details are rendered above it.
+  { key: 'northwest', x: 400, y: 130, width: 830, height: 1050, blockedTiles: [
+    { x: 14, y: 10, blocksSight: true }, // stacked barrels
+    { x: 13, y: 11 } // sacks
+  ] },
+  { key: 'east', x: 1920, y: 540, width: 940, height: 920, blockedTiles: [
+    { x: 50, y: 12, blocksSight: true }, { x: 51, y: 12, blocksSight: true }, // guard room
+    { x: 42, y: 15 }, { x: 43, y: 16, blocksSight: true }, { x: 44, y: 16, blocksSight: true } // reception
+  ] },
+  { key: 'southsmall', x: 1040, y: 1430, width: 600, height: 570, blockedTiles: [
+    { x: 25, y: 24, blocksSight: true }, { x: 26, y: 24 } // crates, rack, cloth
+  ] },
+  { key: 'central', x: 930, y: 640, width: 1150, height: 880 },
+  { key: 'storeroom', x: 1170, y: 70, width: 650, height: 620, blockedTiles: [
+    { x: 29, y: 4 } // rolled cloth; keep the interactive chest hex (28, 3) reachable
+  ] },
+  { key: 'banquet', x: 1750, y: 120, width: 850, height: 700 }, // tables are already blocked in the base map
+  { key: 'south', x: 1430, y: 1280, width: 840, height: 710, blockedTiles: [
+    { x: 31, y: 21, blocksSight: true }, { x: 33, y: 20, blocksSight: true },
+    { x: 34, y: 20, blocksSight: true }, { x: 35, y: 21 }
+  ] },
+  { key: 'west', x: 540, y: 1150, width: 740, height: 770, blockedTiles: [
+    { x: 13, y: 20 }, { x: 14, y: 20 }, { x: 16, y: 19, blocksSight: true }
+  ] }
 ];
+
+const CASTLE_HD_DOORS = ['door_wooden_n', 'door_iron_n', 'door_iron_se', 'door_iron_sw'];
 
 export class GameboardScene extends Phaser.Scene {
 
@@ -94,6 +116,12 @@ export class GameboardScene extends Phaser.Scene {
         const textureKey = `castle_hd_${key}`;
         if (!this.textures.exists(textureKey)) {
           this.load.image(textureKey, `/images/maps/hd/castle-${key}.webp`);
+        }
+      });
+      CASTLE_HD_DOORS.forEach(key => {
+        const textureKey = `castle_hd_${key}`;
+        if (!this.textures.exists(textureKey)) {
+          this.load.image(textureKey, `/images/maps/hd/gates/${key}.webp`);
         }
       });
     }
@@ -355,7 +383,14 @@ export class GameboardScene extends Phaser.Scene {
           return;
         }
 
-        let door = new Door(this, 0, 0, doorObj.texture, 1, doorObj);
+        const hdTexture = `castle_hd_${doorObj.texture}`;
+        const useHD = this.useCastleHDArt() && this.textures.exists(hdTexture);
+        let door = new Door(this, 0, 0, useHD ? hdTexture : doorObj.texture, 1, doorObj);
+        if (useHD) {
+          // HD textures have exactly 4× the classic source dimensions.
+          // Keep the existing sprite footprint, board offsets and gate logic.
+          door.setScale(0.25);
+        }
         door.setAlpha(0);
 
         this.doors.add(door);
@@ -576,7 +611,11 @@ export class GameboardScene extends Phaser.Scene {
         }
       });
     }
-    const sceneTiles = applyHDMapCollision(this.mapData.sceneTiles, blockedTiles, this.ember.constants.FLAGS.TRAVEL.IMPASSABLE.value);
+    const sceneTiles = applyHDMapCollision(
+      this.mapData.sceneTiles, blockedTiles,
+      this.ember.constants.FLAGS.TRAVEL.IMPASSABLE.value,
+      this.ember.constants.FLAGS.SIGHT.IMPASSABLE.value
+    );
 
     this.board = this.ember.map.createBoard(this, {
       grid: this.ember.map.getHexagonGrid(this),

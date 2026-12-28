@@ -93,3 +93,35 @@ texture is available, this cell uses the existing impassable travel flag.
 Other cells, sight costs, and original (Classic) map data are unchanged.
 Furniture blockers are configured per art patch, on a scene-local copy of the
 tile data, so missing artwork cannot leave invisible obstacles.
+
+### Castle-wide furnishings, heraldry, gates and exterior sight
+
+Four more artwork patches cover the northwest grain room and corridor, east
+guardroom/reception chamber, small southern storeroom, and the central Ember
+Chalice and treasure chambers and their main hallways. Heraldic banners vary
+between burgundy, navy, green, gold and purple; the original purple carpets
+remain. The ceremonial rooms use wall-mounted ornament and retain their
+functional floor, chalice and gate positions. Newly embellished floor props
+use the HD patch manifest's occupied hexes. Tall furniture also sets the
+existing impassable sight cost (128); low furniture blocks movement only.
+The study desk and chair share the desk's main occupied hex so the remaining
+floor stays reachable. The interactive geocache chest hex is explicitly kept
+reachable, and the original table and tall crate collision in the base map
+is preserved.
+
+The three iron gate orientations and wooden door have separate original HD
+textures sized at four times the classic source pixels and displayed at the
+original logical footprint. Gate IDs, offsets, unlocking, visibility and
+removal remain unchanged. Wall-mounted heraldry and sconces do not occupy
+hallway floor.
+
+Castle FOV now rejects indoor-to-outdoor rays through solid exterior walls
+unless they traverse an actual north or east gateway. Existing sight costs
+and closed-door rules still apply, and this correction works in Classic and
+HD art modes. Previously discovered tiles retain the game's existing dim
+exploration memory.
+
+A map connectivity audit using the original land travel flags confirmed no
+newly disconnected unoccupied cells, with both geocache chest locations,
+the Ember Chalice, and both exterior gateways remaining reachable in the
+underlying map when their gameplay conditions permit.

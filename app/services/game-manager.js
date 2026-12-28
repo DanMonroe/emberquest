@@ -1,4 +1,5 @@
 import Service from '@ember/service';
+import castleRayAllowsSight from 'emberquest/utils/castle-line-of-sight';
 import { inject as service } from '@ember/service';
 import { Player } from "../objects/agents/player";
 import { tracked } from '@glimmer/tracking';
@@ -270,7 +271,13 @@ export default class GameManagerService extends Service {
           // Limit sight range to player's sightRange
           // array includes player hex so add one
           // return tileXYArray.length <= (this.player.container.sightRange + 10);
-          return tileXYArray.length <= (this.player.container.sightRange + 1);
+          if (tileXYArray.length > (this.player.container.sightRange + 1)) {
+            return false;
+          }
+          if (this.scene.mapname === 'castle') {
+            return castleRayAllowsSight(tileXYArray, tile => this.ember.map.getTileAttribute(this.scene, tile, 'w'));
+          }
+          return true;
         },
 
         debug: {
