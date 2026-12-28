@@ -3842,12 +3842,16 @@ button {
     }
     .title.title-text, .player-gems, .close-btn-x { display: none; }
     .left-nav {
-      position: static;
+      position: relative;
+      inset: auto;
       display: flex;
       align-items: center;
+      box-sizing: border-box;
       width: 100%;
-      grid-column: 1 / -1;
-      margin: 0;
+      min-height: 38px;
+      flex: 0 0 auto;
+      margin: 0 0 6px;
+      z-index: 1;
     }
     .inventory-list {
       position: relative;

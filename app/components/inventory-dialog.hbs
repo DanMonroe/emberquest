@@ -1,6 +1,5 @@
 <div class="inventoryDialog">
   <div class="mobile-inventory-title"><strong>Inventory</strong><span>{{this.game.gameManager.player.gold}} gems</span></div>
-  <div class="inventory-scroll-content">
   <h2 class="title title-text">Inventory</h2>
   <div class="player-gems"><span  class="gems-count big-font">{{this.game.gameManager.player.gold}}</span></div>
   <div class="btn close-btn-x" {{action @close}}>X
@@ -11,6 +10,7 @@
       <button class="btn{{if (eq this.currentNavCategory.text navItem.text) " active"}}" type="button" {{on "click" (fn this.pickCategory navItem)}}>{{#if navItem.img}}<img src={{navItem.img}}/>{{/if}}<span class="big-font {{navItem.clazz}}">{{navItem.text}}</span></button>
     {{/each}}
   </div>
+  <div class="inventory-scroll-content">
   <div class="inventory-list">
     <div class="pane">
       {{#if (eq this.currentNavCategory.category this.constants.INVENTORY.TYPE.STATS)}}
