@@ -29,3 +29,11 @@ The initial feather is 12 logical pixels and uses small reused canvas textures.
 7. Only after validation, construct an exactly aligned replacement castle map with original new textures, and add a small matching gear/decor/animation set.
 
 Concept images in the chat are art studies, not game maps or production-ready sprite atlases. No replacement art is installed in this initial implementation.
+
+## Avatar personalization (HD follow-on)
+
+Approved visual direction: cosmetic character customization with choices for body type, face, hair style/color, skin tone, facial hair, clothing palette, name and portrait. Use interchangeable, synchronized layers for base character, clothing, armor, helmet, held weapons/shield, cloak and effects. The inventory display and in-world avatar should reflect actual equipped gear. Keep hitboxes, movement, combat and saved character stats unchanged; do not introduce class mechanics until the later gameplay expansion. Preserve the existing avatar as the default and allow players to revisit cosmetic settings.
+
+## Engine upgrade evaluation
+
+First validate Royal Castle with the existing Phaser 3.23 / RexBoard 1.1.19 baseline. Evaluate Phaser 3.90 in a separate upgrade branch or commit sequence, including RexBoard compatibility, FOV, scene transitions, animation, input, texture memory and mobile rendering. Do not mix an untested engine upgrade with graphical changes; defer Phaser 4 migration pending a separate evaluation.
