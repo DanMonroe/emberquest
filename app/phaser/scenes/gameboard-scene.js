@@ -5,13 +5,14 @@ import Projectiles from '../groups/projectiles';
 import Projectile from "../groups/projectile";
 import SignPost from "../signpost";
 import config from 'emberquest/config/environment';
+import applyHDMapCollision from 'emberquest/utils/hd-map-collision';
 
 // Visual patches use the original castle map's logical pixel coordinates.
 const CASTLE_HD_PATCHES = [
   { key: 'storeroom', x: 1170, y: 70, width: 650, height: 620 },
   { key: 'banquet', x: 1750, y: 120, width: 850, height: 700 },
   { key: 'south', x: 1430, y: 1280, width: 840, height: 710 },
-  { key: 'west', x: 540, y: 1150, width: 740, height: 770 }
+  { key: 'west', x: 540, y: 1150, width: 740, height: 770, blockedTiles: [{ x: 14, y: 20 }] }
 ];
 
 export class GameboardScene extends Phaser.Scene {
@@ -566,13 +567,22 @@ export class GameboardScene extends Phaser.Scene {
   }
 
   createBoard() {
-    // const mapData = this.ember.getMapData();
+    // Apply furniture collision only for artwork actually present in this scene.
+    const blockedTiles = [];
+    if (this.useCastleHDArt()) {
+      CASTLE_HD_PATCHES.forEach(({ key, blockedTiles: tiles = [] }) => {
+        if (this.textures.exists(`castle_hd_${key}`)) {
+          blockedTiles.push(...tiles);
+        }
+      });
+    }
+    const sceneTiles = applyHDMapCollision(this.mapData.sceneTiles, blockedTiles, this.ember.constants.FLAGS.TRAVEL.IMPASSABLE.value);
 
     this.board = this.ember.map.createBoard(this, {
       grid: this.ember.map.getHexagonGrid(this),
       width: this.mapData.sceneTiles[0].length,
       height: this.mapData.sceneTiles.length,
-      sceneTiles: this.mapData.sceneTiles,
+      sceneTiles,
       allSeenTiles: new Set(this.allSeenTiles),
       showHexInfo: this.ember.showHexInfo
     });

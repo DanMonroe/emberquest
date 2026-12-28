@@ -79,9 +79,17 @@ patches without changing fog of war.
 | Western study | 540, 1150, 740, 770 | Bookcase, desk, rug, warm lighting |
 
 All patches are compressed WebP assets with feathered outside edges. They are
-visual-only: new furnishings are not interactive and do not define collision,
-line of sight, loot, equipment or puzzle mechanics. Some decorative furniture may
-overlap an avatar at the edge of a room; the original navigation is intentionally
-unchanged at this stage. Individual patches fail back to the original map if
+primarily visual: furnishings are not interactive and do not define line of sight,
+loot, equipment or puzzle mechanics. Individual furniture collision exceptions
+are documented below; other decorative furniture may overlap an avatar at the
+edge of a room. Individual patches fail back to the original map if
 unavailable. The art is local to these rooms and their adjoining corridors,
 not a complete castle or world replacement.
+
+### Writing desk collision
+
+The western study's writing desk occupies tile (14, 20). When its HD art
+texture is available, this cell uses the existing impassable travel flag.
+Other cells, sight costs, and original (Classic) map data are unchanged.
+Furniture blockers are configured per art patch, on a scene-local copy of the
+tile data, so missing artwork cannot leave invisible obstacles.
