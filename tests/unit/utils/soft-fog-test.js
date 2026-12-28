@@ -1,5 +1,5 @@
 import { module, test } from 'qunit';
-import { extraFogAlpha, featherAlpha, tileFogAlpha, buildFogGeometry } from 'emberquest/utils/soft-fog';
+import { extraFogAlpha, featherAlpha, tileFogAlpha, buildFogGeometry, organicWidth, segmentDistance, DEFAULT_FEATHER_WIDTH, boundarySegments } from 'emberquest/utils/soft-fog';
 
 module('Unit | Utility | soft-fog', function() {
   test('only darkens a tile toward a darker neighboring state', function(assert) {
@@ -11,6 +11,19 @@ module('Unit | Utility | soft-fog', function() {
     assert.strictEqual(featherAlpha(0, 12, 1), 1);
     assert.strictEqual(featherAlpha(6, 12, 1), 0.5);
     assert.strictEqual(featherAlpha(12, 12, 1), 0);
+  });
+
+  test('organic widths remain bounded, repeat smoothly and preserve blackout', function(assert) {
+    assert.strictEqual(DEFAULT_FEATHER_WIDTH, 24);
+    for (let x = -100; x < 400; x += 17) {
+      const width = organicWidth(x, 70, DEFAULT_FEATHER_WIDTH);
+      assert.ok(width >= 20 && width <= 28);
+      assert.ok(Math.abs(width - organicWidth(x + 216, 70, DEFAULT_FEATHER_WIDTH)) < 0.00001);
+    }
+    const edge = { x: 0, y: 0, bx: 10, by: 0 };
+    assert.strictEqual(segmentDistance(5, 3, edge), 3);
+    assert.strictEqual(segmentDistance(13, 4, edge), 5);
+    assert.deepEqual(boundarySegments({key: 'hidden'}, new Map(), new Set(), new Set()), []);
   });
 
   test('preserves three visibility states', function(assert) {

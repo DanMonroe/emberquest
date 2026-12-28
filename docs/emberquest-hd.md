@@ -6,7 +6,7 @@ Develop on `feature/emberquest-hd` only. No merge or production release until re
 The initial implementation is the soft-fog renderer, enabled for Royal Castle on this branch.
 Choose `/play?fog=classic` for the original rendering. Default: soft fog. Other maps remain classic.
 The original RexBoard fog polygons and visibility logic remain authoritative; the new layer only adds darkness to revealed tile edges.
-The initial feather is 12 logical pixels and uses small reused canvas textures.
+The organic feather is 24 logical pixels (up from 12), varying smoothly from 20–28 pixels in world space. It uses nearby finite boundary segments instead of infinite edge lines to round corners and reduce seams between equally visible hexes. Undiscovered tiles stay black. Small canvas textures are reused.
 
 ## Art direction and work remaining
 
@@ -37,3 +37,5 @@ Approved visual direction: cosmetic character customization with choices for bod
 ## Engine upgrade evaluation
 
 First validate Royal Castle with the existing Phaser 3.23 / RexBoard 1.1.19 baseline. Evaluate Phaser 3.90 in a separate upgrade branch or commit sequence, including RexBoard compatibility, FOV, scene transitions, animation, input, texture memory and mobile rendering. Do not mix an untested engine upgrade with graphical changes; defer Phaser 4 migration pending a separate evaluation.
+
+- Mobile follow-up: add optional touch-friendly six-direction movement controls without changing existing keyboard controls.
