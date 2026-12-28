@@ -11,6 +11,7 @@ export default class PlayRoute extends Route {
         },
         debug: {
           phaserDebug: params.debug,
+          fog: params.fog,
           level: params.level,
           gold: params.gold,
           speed: params.speed,
