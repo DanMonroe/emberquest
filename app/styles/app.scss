@@ -3841,7 +3841,14 @@ button {
       -webkit-overflow-scrolling: touch;
     }
     .title.title-text, .player-gems, .close-btn-x { display: none; }
-    .left-nav { grid-column: 1 / -1; margin: 0; }
+    .left-nav {
+      position: static;
+      display: flex;
+      align-items: center;
+      width: 100%;
+      grid-column: 1 / -1;
+      margin: 0;
+    }
     .inventory-list {
       position: relative;
       inset: auto;
