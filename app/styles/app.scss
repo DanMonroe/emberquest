@@ -3696,3 +3696,258 @@ button {
   }
   .touch-pad { width: 150px; height: 150px; }
 }
+
+// Phone gameplay is landscape-first. The portrait notice sits above all dialogs
+// without destroying the active scene or dismissing a pending reward.
+.rotate-phone {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  background: #132832;
+  color: #f4dfb3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 28px;
+  box-sizing: border-box;
+  text-align: center;
+  img { width: min(82vw, 300px); margin-bottom: 35px; }
+  h2 { margin: 20px 0 6px; font-size: 30px; }
+  p { font-size: 18px; max-width: 300px; line-height: 1.5; }
+  .rotate-device {
+    width: 90px;
+    height: 54px;
+    border-radius: 9px;
+    border: 3px solid #e2b56b;
+    position: relative;
+    transform: rotate(-12deg);
+    span { position: absolute; top: 16px; bottom: 16px; right: 4px; border-left: 2px solid #e2b56b; }
+    &:before { content: ''; position: absolute; inset: 5px 10px 5px 5px; border: 1px solid #e2b56b88; border-radius: 3px; }
+  }
+}
+.mobile-inventory-title { display: none; }
+.inventory-scroll-content { display: contents; }
+
+// Bound modal chrome to the safe viewport, with a dedicated scrolling region.
+// Keep the action row out of the scroller, not below the scrollable content.
+@media (pointer: coarse), (max-width: 700px) {
+  .game, .elsewhere-modal-container {
+    --eq-modal-width: calc(100vw - max(10px, env(safe-area-inset-left)) - max(10px, env(safe-area-inset-right)));
+    --eq-modal-height: calc(100vh - max(10px, env(safe-area-inset-top)) - max(10px, env(safe-area-inset-bottom)));
+    --eq-modal-height: calc(100dvh - max(10px, env(safe-area-inset-top)) - max(10px, env(safe-area-inset-bottom)));
+  }
+  .game .epm-modal-container .epm-modal {
+    top: 50% !important;
+    left: 50% !important;
+    transform: translate(-50%, -50%);
+    box-sizing: border-box;
+    width: max-content;
+    max-width: var(--eq-modal-width);
+    max-height: var(--eq-modal-height);
+    overflow: hidden;
+    border-radius: 12px;
+  }
+
+  .game .gameMessagesDialog, .game .cachesDialog, .game .configDialog,
+  .game .chestDialog, .game .inventoryDialog {
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    width: min(var(--eq-modal-width), 700px);
+    max-width: 100%;
+    height: auto;
+    max-height: var(--eq-modal-height);
+    min-height: 0;
+    background: #e9ddbb;
+    color: #30271e;
+    border: 2px solid #8c7148;
+    border-radius: 12px;
+    padding: 10px 14px;
+    overflow: hidden;
+    h2.title { flex: 0 0 auto; margin: 0 38px 6px 0; }
+    .close-btn-x { z-index: 6; width: 36px; height: 36px; line-height: 36px; text-align: center; padding: 0; top: 4px; right: 6px; left: auto; }
+    .messages-body, .caches-body, .body {
+      flex: 1 1 auto;
+      min-height: 0;
+      min-width: 0;
+      width: 100%;
+      overflow: auto;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+      .pane { padding: 0; }
+      .scroll { overflow: visible; }
+    }
+    .footer, .chest-footer {
+      flex: 0 0 auto;
+      padding: 6px 0 0;
+      margin-top: 6px;
+      background: #e9ddbb;
+      border-top: 1px solid #8c714866;
+      button { min-height: 42px; }
+    }
+    .left-nav {
+      flex: 0 0 auto;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      overflow-y: hidden;
+      margin: 0 40px 6px 0;
+      gap: 5px;
+      .btn, .btn.active {
+        flex: 0 0 auto;
+        width: auto;
+        min-width: 62px;
+        height: 38px;
+        border-radius: 5px;
+        padding: 0 10px;
+        background: #624c35;
+        span { float: none; font-size: 14px; color: #f4dfb3; padding: 0; line-height: 1; margin: 0; }
+        img { width: 25px; height: 25px; margin: 0 4px 0 0; object-fit: contain; }
+        &.active { background: #2e5360; }
+      }
+    }
+    .cache .content .cacheInfo .coords .terrainDifficulty { float: none; display: block; margin: 0; }
+  }
+  .game .chestDialog {
+    width: min(var(--eq-modal-width), 610px);
+    font-size: 16px;
+    img.closedChest { display: none; }
+    .chest-body { flex: 1 1 auto; overflow: auto; min-height: 0; display: block; padding: 0 4px; }
+    h1 { font-size: 24px; margin: 0 0 8px; }
+    .chestInventory { margin-top: 8px; }
+    .chest-footer { padding: 6px 0 0; }
+  }
+
+  .game .inventoryDialog {
+    width: min(var(--eq-modal-width), 850px);
+    .mobile-inventory-title {
+      display: flex;
+      flex: 0 0 auto;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 6px;
+      font-size: 21px;
+      span { font-size: 16px; }
+    }
+    .inventory-scroll-content {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr);
+      align-content: start;
+      gap: 8px;
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow: auto;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+    }
+    .title.title-text, .player-gems, .close-btn-x { display: none; }
+    .left-nav { grid-column: 1 / -1; margin: 0; }
+    .inventory-list {
+      position: relative;
+      inset: auto;
+      height: auto;
+      width: auto;
+      min-width: 0;
+      overflow: hidden;
+      .pane {
+        position: relative;
+        padding: 0;
+        height: auto;
+        .scroll { position: static; display: flex; flex-wrap: wrap; overflow: visible; }
+        .doll { position: relative; width: 426px; height: 410px; zoom: .68; margin: 0 auto; }
+        .item { flex: 0 0 auto; float: none; max-width: 100%; box-sizing: content-box; }
+      }
+    }
+    .item-details-view {
+      position: static;
+      min-width: 0;
+      .item-title { position: static; width: auto; height: auto; }
+      .item-details-body {
+        position: relative;
+        inset: auto;
+        width: auto;
+        height: auto;
+        .pane { padding: 0; height: auto; }
+        .scroll { position: static; overflow: visible; }
+        .item-description .worldmap { max-width: 100%; }
+      }
+      .stats-container {
+        position: static;
+        width: auto;
+        height: auto;
+        margin: 0;
+        transform: none;
+        background: #624c35;
+        color: white;
+        border-radius: 7px;
+        padding: 10px;
+        .stats { transform: none; padding: 0; }
+      }
+    }
+    .close-btn-big {
+      position: static;
+      flex: 0 0 auto;
+      align-self: center;
+      min-height: 42px;
+      min-width: min(240px, 100%);
+      margin: 6px 0 0;
+      padding: 7px 16px;
+    }
+  }
+  .elsewhere-modal-container {
+    box-sizing: border-box;
+    height: 100vh;
+    height: 100dvh;
+    position: fixed;
+    inset: 0;
+    z-index: 1500;
+    padding: 10px max(10px, env(safe-area-inset-right)) 10px max(10px, env(safe-area-inset-left));
+    .elsewhere-modal-dialog {
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+      width: min(440px, var(--eq-modal-width));
+      max-width: var(--eq-modal-width);
+      max-height: var(--eq-modal-height);
+      padding: 10px 14px;
+      overflow: hidden;
+      background: #e9ddbb;
+      color: #30271e;
+      border: 2px solid #8c7148;
+      .confirmation-dialog { display: flex; flex-direction: column; min-height: 0; max-height: 100%; }
+      .content { min-height: 0; overflow: auto; overscroll-behavior: contain; }
+      h3 { white-space: normal; margin: 0 0 6px; }
+      .confirmfooter { flex: 0 0 auto; padding-top: 4px; text-align: center; button { min-height: 42px; margin-top: 4px; } }
+      img { max-width: 100%; height: auto; }
+    }
+    &.worldmap-large .elsewhere-modal-dialog { width: min(680px, var(--eq-modal-width)); }
+  }
+  .game .victoryDialog, .game .deathDialog {
+    width: min(650px, var(--eq-modal-width));
+    max-height: var(--eq-modal-height);
+    box-sizing: border-box;
+    background: #e9ddbb;
+    color: #30271e;
+    border: 2px solid #8c7148;
+    border-radius: 12px;
+    padding: 10px;
+    .background_wrapper { width: auto; border: 0; background: none; }
+    .modal-content { display: flex; flex-direction: column; margin: 0; max-height: calc(var(--eq-modal-height) - 24px); }
+    .modal-header { position: static; width: auto; height: auto; flex: 0 0 auto; text-align: center; img { max-height: 52px; max-width: 100%; } }
+    .modal-header #victory-header { background: none; }
+    .modal-header #victory-header #victory-title { margin: 0; }
+    .modal-body, .death .modal-body {
+      flex: 1 1 auto;
+      overflow: auto;
+      min-height: 0;
+      height: auto;
+      margin: 0;
+      padding: 4px;
+    }
+    .death img.death { position: static; }
+    .death .modal-body .message-wrapper { display: block; position: static; width: auto; height: auto; }
+    .death .modal-body .message-wrapper .paper { background: none; .message { font-size: 22px; margin: 4px; } }
+    .modal-footer { position: static; flex: 0 0 auto; margin: 0; display: flex; justify-content: center; padding: 6px; }
+    .next-level-buttons { position: static; margin: 0; }
+  }
+}

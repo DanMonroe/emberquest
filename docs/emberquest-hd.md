@@ -45,3 +45,8 @@ First validate Royal Castle with the existing Phaser 3.23 / RexBoard 1.1.19 base
 - A two-finger pinch changes camera zoom; a single short map tap uses the existing tile interaction. Treasure chest collision is unchanged.
 - Compact toolbar and responsive consent/information dialogs; desktop inventory remains scrollable on small screens pending a dedicated mobile inventory redesign.
 - Touch input is cleared on pause, pointer cancellation, focus loss, and route teardown.
+
+## Landscape phone layout
+- Phones show a rotate-to-landscape prompt in portrait. Orientation blocking is separate from dialog pause state; rotating back does not dismiss an active dialog.
+- Landscape dialog panels are constrained to the safe viewport. Their scrollable contents and persistent Close/Continue actions are separate.
+- The phone inventory uses horizontal category tabs and a scrolling list/details area; the desktop arrangement remains unchanged.

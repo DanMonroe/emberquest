@@ -1,5 +1,5 @@
 <ModalTarget />
-<div class="game">
+<div class="game" {{did-insert this.watchOrientation}} {{will-destroy this.unwatchOrientation}}>
   <div class="game-container">
     <div class="epm-modal-container {{this.emberGameService.epmModalContainerClass}}">
       <EpmModalContainer />
@@ -130,6 +130,14 @@
     {{/if}}
   </div>
 
+  {{#if this.emberGameService.gameManager.orientationBlocked}}
+    <div class="rotate-phone" role="status" aria-live="polite">
+      <img src="/images/emberquestlogo.png" alt="EmberQuest">
+      <div class="rotate-device" aria-hidden="true"><span></span></div>
+      <h2>Rotate your phone</h2>
+      <p>EmberQuest is played in landscape mode. Turn your phone sideways to continue.</p>
+    </div>
+  {{/if}}
 </div>
 
 {{#if this.emberGameService.showInfoConfirmer}}

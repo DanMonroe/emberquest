@@ -1,4 +1,6 @@
 <div class="inventoryDialog">
+  <div class="mobile-inventory-title"><strong>Inventory</strong><span>{{this.game.gameManager.player.gold}} gems</span></div>
+  <div class="inventory-scroll-content">
   <h2 class="title title-text">Inventory</h2>
   <div class="player-gems"><span  class="gems-count big-font">{{this.game.gameManager.player.gold}}</span></div>
   <div class="btn close-btn-x" {{action @close}}>X
@@ -231,6 +233,7 @@
 
       </div>
     {{/if}}
+  </div>
   </div>
     <button type="button" class="btn btn-blue big-font close-btn-big" {{on "click" @close}}>
       Close Inventory

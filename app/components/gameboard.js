@@ -68,6 +68,8 @@ export default class GameboardComponent extends Component {
 
     this.modals.set('modalsDuration', config.game.modalsDuration);
 
+    this.orientationQuery = window.matchMedia('(pointer: coarse) and (max-width: 700px) and (orientation: portrait)');
+    this.updateOrientation();
     this.loadSettingsData();
     this.emberGameService.loadPlayerStats();
 
@@ -218,6 +220,28 @@ export default class GameboardComponent extends Component {
       const movement = this.emberGameService.gameManager.touchMovement;
       if (movement.press(key, -1)) movement.release(-1);
     }
+  }
+
+  @action
+  updateOrientation() {
+    const blocked = this.orientationQuery.matches;
+    this.emberGameService.gameManager.setOrientationBlocked(blocked);
+    if (blocked) this.cancelMovement();
+  }
+
+  @action
+  watchOrientation() {
+    if (this.orientationQuery.addEventListener) this.orientationQuery.addEventListener('change', this.updateOrientation);
+    else this.orientationQuery.addListener(this.updateOrientation);
+    window.addEventListener('resize', this.updateOrientation);
+  }
+
+  @action
+  unwatchOrientation() {
+    if (this.orientationQuery.removeEventListener) this.orientationQuery.removeEventListener('change', this.updateOrientation);
+    else this.orientationQuery.removeListener(this.updateOrientation);
+    window.removeEventListener('resize', this.updateOrientation);
+    this.emberGameService.gameManager.setOrientationBlocked(false);
   }
 
   @action

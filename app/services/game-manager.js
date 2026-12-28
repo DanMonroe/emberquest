@@ -31,7 +31,27 @@ export default class GameManagerService extends Service {
   @tracked killCount = 0;
 
   touchMovement = new TouchMovement();
-  @tracked gamePaused = true;
+  @tracked manuallyPaused = true;
+  @tracked orientationBlocked = false;
+
+  get gamePaused() {
+    return this.manuallyPaused || this.orientationBlocked;
+  }
+
+  set gamePaused(paused) {
+    this.manuallyPaused = paused;
+    this.syncPauseState();
+  }
+
+  setOrientationBlocked(blocked) {
+    this.orientationBlocked = blocked;
+    this.syncPauseState();
+  }
+
+  syncPauseState() {
+    if (this.gamePaused) this.touchMovement.cancel();
+    if (this.scene) this.scene.game.paused = this.gamePaused;
+  }
   @tracked loadingNewScene = false;
 
   counterSpeed = 1000;
@@ -162,10 +182,6 @@ export default class GameManagerService extends Service {
 
   pauseGame(paused) {
     this.gamePaused = paused;
-    if (paused) this.touchMovement.cancel();
-    if (this.scene) {
-      this.scene.game.paused = paused;
-    }
   }
 
   async saveSceneData() {
