@@ -125,3 +125,14 @@ A map connectivity audit using the original land travel flags confirmed no
 newly disconnected unoccupied cells, with both geocache chest locations,
 the Ember Chalice, and both exterior gateways remaining reachable in the
 underlying map when their gameplay conditions permit.
+
+### Castle entrances and moats
+
+Four exterior-only artwork patches embellish the north bridge, east entrance
+court and bridge, and the western and southern moat. The original map
+continues to define all collision, water travel, visibility, gate unlocking,
+and game progression. The layers are registered to the original map's
+coordinates and use feathered alpha masks to keep the interior furnishings
+unchanged; paths remain free of new obstacles. Locked iron gates retain
+their existing visibility and movement rules. No change to exploration
+memory or the solid-wall FOV correction.

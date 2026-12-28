@@ -32,7 +32,13 @@ const CASTLE_HD_PATCHES = [
   ] },
   { key: 'west', x: 540, y: 1150, width: 740, height: 770, blockedTiles: [
     { x: 13, y: 20 }, { x: 14, y: 20 }, { x: 16, y: 19, blocksSight: true }
-  ] }
+  ] },
+  // The exterior-only alpha masks protect the established interior furnishings.
+  // These contain no new floor obstacles and do not alter gateways or map data.
+  { key: 'moat-west', x: 0, y: 300, width: 620, height: 1730 },
+  { key: 'moat-south', x: 650, y: 1772, width: 1900, height: 640 },
+  { key: 'entrance-north', x: 1110, y: 0, width: 1240, height: 500 },
+  { key: 'entrance-east', x: 2192, y: 770, width: 850, height: 1050 }
 ];
 
 const CASTLE_HD_DOORS = ['door_wooden_n', 'door_iron_n', 'door_iron_se', 'door_iron_sw'];
