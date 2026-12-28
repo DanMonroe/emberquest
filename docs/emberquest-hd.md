@@ -1,0 +1,31 @@
+# EmberQuest HD — Royal Castle proof of concept
+
+## Scope
+
+Develop on `feature/emberquest-hd` only. No merge or production release until reviewed.
+The initial implementation is the soft-fog renderer, enabled for Royal Castle on this branch.
+Choose `/play?fog=classic` for the original rendering. Default: soft fog. Other maps remain classic.
+The original RexBoard fog polygons and visibility logic remain authoritative; the new layer only adds darkness to revealed tile edges.
+The initial feather is 12 logical pixels and uses small reused canvas textures.
+
+## Art direction and work remaining
+
+- Original high-resolution hand-painted medieval fantasy art; slate-grey stone, plum and gold carpet, warm brass and wood.
+- Target 4x source artwork (288 px per 72 px logical cell), with lower-resolution fallback and exact coordinate alignment. Large map images will need texture-size/GPU memory checks and potentially chunked rendering.
+- Keep terrain, décor, characters, items, and effects separate. Generate new original artwork, not recreations of third-party game assets.
+- Royal Castle decor: throne, banners, suits of armor, shelves, tables, barrels, crates, fireplace, sconces. Keep traversal and puzzle interactions intact.
+- Inventory images and all open/closed world object states must match; preserve existing IDs, stats, hitboxes, and frame naming.
+- Animation: small looping sprites, particles and shader effects instead of animated full-size maps. Prioritize torches, then water, foliage, and weather.
+- Plan a Classic/HD graphics preference once the new assets are production-ready.
+
+## Verification and preview
+
+1. Run existing tests plus the soft-fog unit tests.
+2. Start the application via its existing development command.
+3. Enter Royal Castle with a fresh local save; compare default fog and `?fog=classic`.
+4. Move in all six directions and test sight-blocking walls, doors, saved previously explored tiles, transitions between maps, and camera zoom.
+5. Check for exposed undiscovered tiles, visible seams between equally visible tiles, missing sprites, overlapping dark gradients, and texture leaks.
+6. Verify both WebGL and canvas rendering, including mobile.
+7. Only after validation, construct an exactly aligned replacement castle map with original new textures, and add a small matching gear/decor/animation set.
+
+Concept images in the chat are art studies, not game maps or production-ready sprite atlases. No replacement art is installed in this initial implementation.
