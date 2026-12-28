@@ -1,5 +1,6 @@
 import Service from '@ember/service';
 import { constants } from 'emberquest/services/constants';
+import SoftFog from 'emberquest/utils/soft-fog';
 
 export default class MapService extends Service {
 
@@ -199,6 +200,17 @@ export default class MapService extends Service {
 
     });
 
+    // HD experiment: use the same logical tiles and authoritative fog polygons.
+    // Keep the classic fallback if the renderer is unsupported.
+    scene.softFog = null;
+    if (scene.mapname === 'castle' && (!scene.ember.debug || scene.ember.debug.fog !== 'classic')) {
+      try {
+        scene.softFog = new SoftFog(scene, board);
+      } catch (error) {
+        console.warn('Soft fog unavailable; using classic fog', error);
+      }
+    }
+
     // enable touch events
     if (true || this.boardIsInteractive) {
       board.setInteractive();
@@ -292,6 +304,16 @@ export default class MapService extends Service {
     // Keep track of previously seen tiles and keep all seen tiles
     board.scene.lastSeenTiles = visibleTiles;
     visibleTiles.forEach(board.scene.allSeenTiles.add, board.scene.allSeenTiles);
+
+    if (board.scene.softFog) {
+      try {
+        board.scene.softFog.update(visibleTiles, board.scene.allSeenTiles);
+      } catch (error) {
+        console.warn('Soft fog failed; using classic fog', error);
+        board.scene.softFog.destroy();
+        board.scene.softFog = null;
+      }
+    }
   }
 
   // get a list of specific types with passing in a type ("Polygon", "Chest", etc)
