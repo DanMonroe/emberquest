@@ -169,12 +169,12 @@ export default class GameboardComponent extends Component {
   }
 
   touchDirections = [
-    { key: 'W', label: 'North', arrow: '↑' },
-    { key: 'Q', label: 'Northwest', arrow: '↖' },
-    { key: 'E', label: 'Northeast', arrow: '↗' },
-    { key: 'A', label: 'Southwest', arrow: '↙' },
-    { key: 'D', label: 'Southeast', arrow: '↘' },
-    { key: 'S', label: 'South', arrow: '↓' }
+    { key: 'W', label: 'North' },
+    { key: 'Q', label: 'Northwest' },
+    { key: 'E', label: 'Northeast' },
+    { key: 'A', label: 'Southwest' },
+    { key: 'D', label: 'Southeast' },
+    { key: 'S', label: 'South' }
   ];
 
   @tracked pressedDirection = null;
@@ -224,10 +224,10 @@ export default class GameboardComponent extends Component {
   setup(game) {
     this.phaser = game;
     this.resizeGame = () => {
-      const header = document.querySelector('.game .header');
+      const board = document.querySelector('.game .board');
       const container = document.querySelector('.game-container');
-      if (!header || !container || !game.canvas || !game.scale) return;
-      const height = Math.max(100, Math.floor(container.clientHeight - header.getBoundingClientRect().bottom + container.getBoundingClientRect().top));
+      if (!board || !container || !game.canvas || !game.scale) return;
+      const height = Math.max(100, Math.floor(container.clientHeight - board.getBoundingClientRect().top + container.getBoundingClientRect().top));
       const width = Math.max(100, container.clientWidth);
       if (game.scale.width !== width || game.scale.height !== height) game.scale.resize(width, height);
     };

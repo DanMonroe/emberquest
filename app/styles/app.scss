@@ -3581,6 +3581,12 @@ button {
       font-size: 29px;
       line-height: 1;
       padding: 0;
+      .pad-arrow { display: inline-block; }
+      &.move-Q .pad-arrow { transform: rotate(-45deg); }
+      &.move-E .pad-arrow { transform: rotate(45deg); }
+      &.move-A .pad-arrow { transform: rotate(-135deg); }
+      &.move-D .pad-arrow { transform: rotate(135deg); }
+      &.move-S .pad-arrow { transform: rotate(180deg); }
       &.pressed, &:active { background: #99713b; color: white; }
       &.move-W { grid-area: 1 / 2; }
       &.move-Q { grid-area: 1 / 1; transform: translateY(23px); }

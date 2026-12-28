@@ -116,7 +116,7 @@
                   {{on "pointerup" this.releaseDirection}}
                   {{on "pointercancel" this.cancelMovement}}
                   {{on "lostpointercapture" this.releaseDirection}}
-                  {{on "click" (fn this.directionClick direction.key)}}>{{direction.arrow}}</button>
+                  {{on "click" (fn this.directionClick direction.key)}}><span class="pad-arrow" aria-hidden="true">↑</span></button>
               {{/each}}
             </div>
           {{/if}}
