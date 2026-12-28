@@ -52,16 +52,16 @@
               <span class="gem gem-30{{if this.emberGameService.gameManager.countGems.isRunning " pulse"}}"></span>
               <span class="gems-count">{{if this.emberGameService.gameManager.player.gold this.emberGameService.gameManager.player.gold " "}}</span>
           </div>
-          <button type="button" class="btn inventory" {{on "click" (fn this.showInventory)}} >
+          <button type="button" class="btn inventory" aria-label="Inventory" {{on "click" (fn this.showInventory)}} >
             <EmberTooltip tooltipClass="tooltip-controls" >Inventory</EmberTooltip>
           </button>
-          <button type="button" class="btn trophy" {{on "click" (fn this.showCaches)}}>
+          <button type="button" class="btn trophy" aria-label="Geocaches" {{on "click" (fn this.showCaches)}}>
             <EmberTooltip tooltipClass="tooltip-controls" >Geocaches</EmberTooltip>
           </button>
-          <button type="button" class="btn messages" {{on "click" (fn this.showGameMessagesDialog)}} >
+          <button type="button" class="btn messages" aria-label="Messages" {{on "click" (fn this.showGameMessagesDialog)}} >
             <EmberTooltip tooltipClass="tooltip-controls" >Game Messages</EmberTooltip>
           </button>
-          <button type="button" class="btn settings" {{on "click" (fn this.showConfigDialog)}} >
+          <button type="button" class="btn settings" aria-label="Settings and Help" {{on "click" (fn this.showConfigDialog)}} >
             <EmberTooltip tooltipClass="tooltip-controls" >Settings & Help</EmberTooltip>
           </button>
         <PressAndHoldButton
@@ -88,7 +88,7 @@
                 @press={{perform this.incrementZoomBy}}
                 @release={{cancel-all this.incrementZoomBy}}
           />
-          <button type="button" class="btn empty volume" {{on "click" (fn this.toggleVolume)}} >
+          <button type="button" class="btn empty volume" aria-label="Volume" {{on "click" (fn this.toggleVolume)}} >
             <div class="glyphicon glyphicon-volume-{{this.volumeCSSClass}}"></div>
             <EmberTooltip tooltipClass="tooltip-controls" >Volume</EmberTooltip>
           </button>
@@ -102,10 +102,27 @@
         class="board"
         @phaserContainer="gameContainer"
         @config={{this.config}}
-        @onSetup={{fn this.setup}}
-        @onTeardown={{fn this.teardown}}
+        @setup={{fn this.setup}}
+        @teardown={{fn this.teardown}}
         @ember={{this.emberGameService}}
       />
+      <div class="touch-controls">
+        {{#unless this.emberGameService.gameManager.gamePaused}}
+          {{#if this.touchPadVisible}}
+            <div class="touch-pad" role="group" aria-label="Movement controls">
+              {{#each this.touchDirections as |direction|}}
+                <button type="button" class="move-{{direction.key}} {{if (eq this.pressedDirection direction.key) "pressed"}}" aria-label={{direction.label}}
+                  {{on "pointerdown" (fn this.pressDirection direction.key)}}
+                  {{on "pointerup" this.releaseDirection}}
+                  {{on "pointercancel" this.cancelMovement}}
+                  {{on "lostpointercapture" this.releaseDirection}}
+                  {{on "click" (fn this.directionClick direction.key)}}>{{direction.arrow}}</button>
+              {{/each}}
+            </div>
+          {{/if}}
+          <button class="touch-pad-toggle" type="button" {{on "click" this.toggleTouchPad}} aria-label={{if this.touchPadVisible "Hide movement controls" "Show movement controls"}}>{{if this.touchPadVisible "Hide pad" "Move"}}</button>
+        {{/unless}}
+      </div>
     {{else}}
       {{#if this.emberGameService.cookieDenied}}
         <div>No cookie</div>

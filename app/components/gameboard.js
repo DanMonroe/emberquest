@@ -71,6 +71,9 @@ export default class GameboardComponent extends Component {
     this.loadSettingsData();
     this.emberGameService.loadPlayerStats();
 
+    if (window.matchMedia('(pointer: coarse)').matches && window.innerWidth < 700) {
+      this.emberGameService.cameraMainZoom = 0.95;
+    }
     this.emberGameService.overrideMap = this.args.overrideMap;
     this.emberGameService.debug = this.args.debug;  // debug queryparam
 
@@ -165,14 +168,148 @@ export default class GameboardComponent extends Component {
     this.selectedTestMap = evt.target.value;
   }
 
+  touchDirections = [
+    { key: 'W', label: 'North', arrow: '↑' },
+    { key: 'Q', label: 'Northwest', arrow: '↖' },
+    { key: 'E', label: 'Northeast', arrow: '↗' },
+    { key: 'A', label: 'Southwest', arrow: '↙' },
+    { key: 'D', label: 'Southeast', arrow: '↘' },
+    { key: 'S', label: 'South', arrow: '↓' }
+  ];
+
+  @tracked pressedDirection = null;
+  @tracked touchPadVisible = true;
+
   @action
-  setup(/*element*/) {
-    // console.log('gameboard setup', element, element.clientHeight, element.clientWidth);
+  toggleTouchPad() {
+    this.cancelMovement();
+    this.touchPadVisible = !this.touchPadVisible;
   }
 
   @action
-  teardown(/*element*/) {
-    // console.log('teardown', element);
+  pressDirection(key, event) {
+    if (event.button !== 0 || this.emberGameService.gameManager.gamePaused) return;
+    event.preventDefault();
+    if (this.emberGameService.gameManager.touchMovement.press(key, event.pointerId)) {
+      this.pressedDirection = key;
+      if (event.currentTarget.setPointerCapture) event.currentTarget.setPointerCapture(event.pointerId);
+    }
+  }
+
+  @action
+  releaseDirection(event) {
+    const movement = this.emberGameService.gameManager.touchMovement;
+    if (movement.pointerId === event.pointerId) {
+      movement.release(event.pointerId);
+      this.pressedDirection = null;
+    }
+  }
+
+  @action
+  cancelMovement() {
+    this.emberGameService.gameManager.touchMovement.cancel();
+    this.pressedDirection = null;
+  }
+
+  @action
+  directionClick(key, event) {
+    // Keyboard/assistive-technology activation, not the synthetic click after touch.
+    if (event.detail === 0 && !this.emberGameService.gameManager.gamePaused) {
+      const movement = this.emberGameService.gameManager.touchMovement;
+      if (movement.press(key, -1)) movement.release(-1);
+    }
+  }
+
+  @action
+  setup(game) {
+    this.phaser = game;
+    this.resizeGame = () => {
+      const header = document.querySelector('.game .header');
+      const container = document.querySelector('.game-container');
+      if (!header || !container || !game.canvas || !game.scale) return;
+      const height = Math.max(100, Math.floor(container.clientHeight - header.getBoundingClientRect().bottom + container.getBoundingClientRect().top));
+      const width = Math.max(100, container.clientWidth);
+      if (game.scale.width !== width || game.scale.height !== height) game.scale.resize(width, height);
+    };
+    this.onVisibility = () => { if (document.hidden) this.cancelMovement(); };
+    window.addEventListener('resize', this.resizeGame);
+    window.addEventListener('blur', this.cancelMovement);
+    document.addEventListener('visibilitychange', this.onVisibility);
+    if (window.visualViewport) window.visualViewport.addEventListener('resize', this.resizeGame);
+    const ready = () => {
+      this.resizeGame();
+      this.installCanvasTouch(game.canvas);
+    };
+    if (game.canvas) ready();
+    else game.events.once('ready', ready);
+  }
+
+  installCanvasTouch(canvas) {
+    if (!canvas) return;
+    this.touchCanvas = canvas;
+    let start = null;
+    let pinch = null;
+    let pinched = false;
+    const distance = touches => Math.hypot(touches[0].clientX - touches[1].clientX, touches[0].clientY - touches[1].clientY);
+    const manager = this.emberGameService.gameManager;
+    const camera = () => manager.scene && manager.scene.cameras.main;
+    const block = event => { event.preventDefault(); event.stopImmediatePropagation(); };
+    this.canvasStart = event => {
+      block(event);
+      if (event.touches.length === 1) {
+        start = {x: event.touches[0].clientX, y: event.touches[0].clientY};
+        pinched = false;
+        pinch = null;
+      } else if (event.touches.length >= 2) {
+        this.cancelMovement();
+        pinched = true;
+        if (camera() && !manager.gamePaused) pinch = {distance: distance(event.touches), zoom: camera().zoom};
+      }
+    };
+    this.canvasMove = event => {
+      block(event);
+      if (pinch && event.touches.length >= 2 && !manager.gamePaused && pinch.distance > 0) {
+        camera().zoom = Math.max(0.4, Math.min(3.5, pinch.zoom * distance(event.touches) / pinch.distance));
+      }
+    };
+    this.canvasEnd = event => {
+      block(event);
+      if (event.touches.length) return;
+      if (!pinched && start && event.changedTouches.length && !manager.gamePaused && manager.scene && manager.player) {
+        const touch = event.changedTouches[0];
+        if (Math.hypot(touch.clientX - start.x, touch.clientY - start.y) <= 12) {
+          const bounds = canvas.getBoundingClientRect();
+          const position = camera().getWorldPoint((touch.clientX - bounds.left) * canvas.width / bounds.width,
+            (touch.clientY - bounds.top) * canvas.height / bounds.height);
+          const board = manager.scene.board;
+          const tile = board.worldXYToTileXY(position.x, position.y);
+          if (board.contains(tile.x, tile.y)) manager.processClickedTile(tile, board.tileXYToChessArray(tile.x, tile.y), manager.player.container);
+        }
+      }
+      start = pinch = null;
+      pinched = false;
+    };
+    this.canvasCancel = event => { block(event); start = pinch = null; pinched = false; };
+    canvas.addEventListener('touchstart', this.canvasStart, {capture: true, passive: false});
+    canvas.addEventListener('touchmove', this.canvasMove, {capture: true, passive: false});
+    canvas.addEventListener('touchend', this.canvasEnd, {capture: true, passive: false});
+    canvas.addEventListener('touchcancel', this.canvasCancel, {capture: true, passive: false});
+  }
+
+  @action
+  teardown() {
+    this.cancelMovement();
+    window.removeEventListener('resize', this.resizeGame);
+    window.removeEventListener('blur', this.cancelMovement);
+    document.removeEventListener('visibilitychange', this.onVisibility);
+    if (window.visualViewport) window.visualViewport.removeEventListener('resize', this.resizeGame);
+    if (this.touchCanvas) {
+      this.touchCanvas.removeEventListener('touchstart', this.canvasStart, true);
+      this.touchCanvas.removeEventListener('touchmove', this.canvasMove, true);
+      this.touchCanvas.removeEventListener('touchend', this.canvasEnd, true);
+      this.touchCanvas.removeEventListener('touchcancel', this.canvasCancel, true);
+    }
+    if (this.phaser) this.phaser.destroy(true);
   }
 
   async showDialog(epmModalContainerClass, dialogComponent, options) {

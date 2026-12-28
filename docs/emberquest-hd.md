@@ -39,3 +39,9 @@ Approved visual direction: cosmetic character customization with choices for bod
 First validate Royal Castle with the existing Phaser 3.23 / RexBoard 1.1.19 baseline. Evaluate Phaser 3.90 in a separate upgrade branch or commit sequence, including RexBoard compatibility, FOV, scene transitions, animation, input, texture memory and mobile rendering. Do not mix an untested engine upgrade with graphical changes; defer Phaser 4 migration pending a separate evaluation.
 
 - Mobile follow-up: add optional touch-friendly six-direction movement controls without changing existing keyboard controls.
+
+## Phone preview
+- Six-direction touch pad supplies the same movement keys and existing collision/travel rules. Tap for one move, or hold to continue. Hide/show the pad at any time.
+- A two-finger pinch changes camera zoom; a single short map tap uses the existing tile interaction. Treasure chest collision is unchanged.
+- Compact toolbar and responsive consent/information dialogs; desktop inventory remains scrollable on small screens pending a dedicated mobile inventory redesign.
+- Touch input is cleared on pause, pointer cancellation, focus loss, and route teardown.

@@ -6,6 +6,7 @@ import { timeout } from 'ember-concurrency';
 import { task, enqueueTask, restartableTask } from 'ember-concurrency-decorators';
 import { constants } from 'emberquest/services/constants';
 import config from 'emberquest/config/environment';
+import TouchMovement from 'emberquest/utils/touch-movement';
 
 export default class GameManagerService extends Service {
   @service('spawner') spawnerService;
@@ -29,6 +30,7 @@ export default class GameManagerService extends Service {
   @tracked deathCount = 0;
   @tracked killCount = 0;
 
+  touchMovement = new TouchMovement();
   @tracked gamePaused = true;
   @tracked loadingNewScene = false;
 
@@ -160,6 +162,7 @@ export default class GameManagerService extends Service {
 
   pauseGame(paused) {
     this.gamePaused = paused;
+    if (paused) this.touchMovement.cancel();
     if (this.scene) {
       this.scene.game.paused = paused;
     }

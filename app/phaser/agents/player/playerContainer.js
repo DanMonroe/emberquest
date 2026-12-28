@@ -372,38 +372,40 @@ export default class PlayerContainer extends BasePhaserAgentContainer {
   moveTo(cursors) {
 
     if (!this.moveToObject.isRunning) {
+      const touchKey = this.ember.gameManager.touchMovement.consume();
+      const down = key => cursors[key].isDown || touchKey === key;
 
-      if (cursors.D.isDown) {
+      if (down('D')) {
         this.playAnimation(this.ember.constants.ANIMATION.KEY.EAST);
         this.moveToObject.moveToward(this.ember.constants.DIRECTIONS.SE);
         if (this.boardedTransport && !this.disembarkTransport) {
           this.boardedTransport.moveToObject.moveToward(this.ember.constants.DIRECTIONS.SE);
         }
-      } else if (cursors.S.isDown) {
+      } else if (down('S')) {
         this.playAnimation(this.ember.constants.ANIMATION.KEY.SOUTH);
         this.moveToObject.moveToward(this.ember.constants.DIRECTIONS.S);
         if (this.boardedTransport && !this.disembarkTransport) {
           this.boardedTransport.moveToObject.moveToward(this.ember.constants.DIRECTIONS.S);
         }
-      } else if (cursors.A.isDown) {
+      } else if (down('A')) {
         this.playAnimation(this.ember.constants.ANIMATION.KEY.WEST);
         this.moveToObject.moveToward(this.ember.constants.DIRECTIONS.SW);
         if (this.boardedTransport && !this.disembarkTransport) {
           this.boardedTransport.moveToObject.moveToward(this.ember.constants.DIRECTIONS.SW);
         }
-      } else if (cursors.Q.isDown) {
+      } else if (down('Q')) {
         this.playAnimation(this.ember.constants.ANIMATION.KEY.WEST);
         this.moveToObject.moveToward(this.ember.constants.DIRECTIONS.NW);
         if (this.boardedTransport && !this.disembarkTransport) {
           this.boardedTransport.moveToObject.moveToward(this.ember.constants.DIRECTIONS.NW);
         }
-      } else if (cursors.W.isDown) {
+      } else if (down('W')) {
         this.playAnimation(this.ember.constants.ANIMATION.KEY.NORTH);
         this.moveToObject.moveToward(this.ember.constants.DIRECTIONS.N);
         if (this.boardedTransport && !this.disembarkTransport) {
           this.boardedTransport.moveToObject.moveToward(this.ember.constants.DIRECTIONS.N);
         }
-      } else if (cursors.E.isDown) {
+      } else if (down('E')) {
         this.playAnimation(this.ember.constants.ANIMATION.KEY.EAST);
         this.moveToObject.moveToward(this.ember.constants.DIRECTIONS.NE);
         if (this.boardedTransport && !this.disembarkTransport) {

@@ -1,4 +1,4 @@
-<button type="button" class="{{@btnClass}}" {{on "mousedown" (fn @press @incAmount)}} {{on "mouseup" (fn @release)}} >
+<button type="button" class="{{@btnClass}}" aria-label={{@tooltip}} {{on "pointerdown" this.press}} {{on "pointerup" this.release}} {{on "pointercancel" this.release}} {{on "lostpointercapture" this.release}} >
   <div class="{{@iconClass}}"></div>
   <EmberTooltip tooltipClass="tooltip-controls" >{{@tooltip}}</EmberTooltip>
 </button>
