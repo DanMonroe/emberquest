@@ -6,6 +6,14 @@ import Projectile from "../groups/projectile";
 import SignPost from "../signpost";
 import config from 'emberquest/config/environment';
 
+// Visual patches use the original castle map's logical pixel coordinates.
+const CASTLE_HD_PATCHES = [
+  { key: 'storeroom', x: 1170, y: 70, width: 650, height: 620 },
+  { key: 'banquet', x: 1750, y: 120, width: 850, height: 700 },
+  { key: 'south', x: 1430, y: 1280, width: 840, height: 710 },
+  { key: 'west', x: 540, y: 1150, width: 740, height: 770 }
+];
+
 export class GameboardScene extends Phaser.Scene {
 
   ember = undefined;
@@ -80,8 +88,13 @@ export class GameboardScene extends Phaser.Scene {
     if (mapTexture.key === undefined || mapTexture.key === '__MISSING') {
       this.load.image(`map_${this.mapData.mapKey}`, this.mapData.mapUrl);
     }
-    if (this.useCastleHDArt() && !this.textures.exists('castle_hd_storeroom')) {
-      this.load.image('castle_hd_storeroom', '/images/maps/hd/castle-storeroom.webp');
+    if (this.useCastleHDArt()) {
+      CASTLE_HD_PATCHES.forEach(({ key }) => {
+        const textureKey = `castle_hd_${key}`;
+        if (!this.textures.exists(textureKey)) {
+          this.load.image(textureKey, `/images/maps/hd/castle-${key}.webp`);
+        }
+      });
     }
     // this.textures.remove('map');
     // this.load.image('map', this.mapData.mapUrl);
@@ -533,10 +546,15 @@ export class GameboardScene extends Phaser.Scene {
 
     // Visual-only detail layer, registered to the original map's logical pixels.
     // Add before board creation: fog, agents, doors and chests remain on top.
-    if (this.useCastleHDArt() && this.textures.exists('castle_hd_storeroom')) {
-      this.add.image(1170, 70, 'castle_hd_storeroom')
-        .setOrigin(0, 0)
-        .setDisplaySize(650, 620);
+    if (this.useCastleHDArt()) {
+      CASTLE_HD_PATCHES.forEach(({ key, x, y, width, height }) => {
+        const textureKey = `castle_hd_${key}`;
+        if (this.textures.exists(textureKey)) {
+          this.add.image(x, y, textureKey)
+            .setOrigin(0, 0)
+            .setDisplaySize(width, height);
+        }
+      });
     }
 
     // don't go out of the map

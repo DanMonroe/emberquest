@@ -64,3 +64,24 @@ First validate Royal Castle with the existing Phaser 3.23 / RexBoard 1.1.19 base
 - This is a local, roughly 2× resolution pilot, not yet the 4× whole-map target.
   The rest of the castle, inventory, chest sprites and animations are unchanged.
 - No map-data, collision, geocache, inventory or progression changes.
+
+## Expanded Royal Castle embellishments
+
+The Royal Castle preview now supports several registered artwork patches. The
+original map remains the only gameplay map; `?art=classic` still skips all HD
+patches without changing fog of war.
+
+| Patch | Logical region (x, y, width, height) | Art direction |
+| --- | --- | --- |
+| Storeroom | 1170, 70, 650, 620 | Crates, barrels, sacks, detail |
+| Banquet hall | 1750, 120, 850, 700 | Dressed tables, royal décor |
+| Southern armory | 1430, 1280, 840, 710 | Weapon racks, shields, armor, banners |
+| Western study | 540, 1150, 740, 770 | Bookcase, desk, rug, warm lighting |
+
+All patches are compressed WebP assets with feathered outside edges. They are
+visual-only: new furnishings are not interactive and do not define collision,
+line of sight, loot, equipment or puzzle mechanics. Some decorative furniture may
+overlap an avatar at the edge of a room; the original navigation is intentionally
+unchanged at this stage. Individual patches fail back to the original map if
+unavailable. The art is local to these rooms and their adjoining corridors,
+not a complete castle or world replacement.
