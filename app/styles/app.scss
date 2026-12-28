@@ -3962,3 +3962,25 @@ button {
     .next-level-buttons { position: static; margin: 0; }
   }
 }
+
+
+// Castle cosmetic preferences share the existing responsive settings pane.
+.configDialog .visual-effects {
+  margin: 1rem 0;
+  padding-top: 0.75rem;
+  border-top: 1px solid rgba(64, 43, 24, 0.35);
+  .effect-presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 0.5rem 0;
+  }
+  .effect-option {
+    display: flex;
+    align-items: center;
+    min-height: 40px;
+    gap: 0.65rem;
+    cursor: pointer;
+    input { width: 20px; height: 20px; flex: none; margin: 0; accent-color: #976a22; }
+  }
+}

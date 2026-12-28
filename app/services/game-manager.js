@@ -8,6 +8,7 @@ import { task, enqueueTask, restartableTask } from 'ember-concurrency-decorators
 import { constants } from 'emberquest/services/constants';
 import config from 'emberquest/config/environment';
 import TouchMovement from 'emberquest/utils/touch-movement';
+import { normalizeEffects } from 'emberquest/utils/effect-preferences';
 
 export default class GameManagerService extends Service {
   @service('spawner') spawnerService;
@@ -15,6 +16,8 @@ export default class GameManagerService extends Service {
   @service inventory;
   @service intl;
   @service messages;
+
+  @tracked effectPreferences = normalizeEffects(null, typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
   @tracked player;
   @tracked volume = 0;

@@ -4,6 +4,7 @@ import {action} from '@ember/object';
 import {inject as service} from '@ember/service';
 import { timeout } from 'ember-concurrency';
 import { restartableTask } from 'ember-concurrency-decorators';
+import { EFFECT_KEYS, setAllEffects } from 'emberquest/utils/effect-preferences';
 
 export default class ConfigDialogComponent extends Component {
   tagName = '';
@@ -17,6 +18,24 @@ export default class ConfigDialogComponent extends Component {
   @tracked musicVolume = this.gameManager.musicEffectsVolume * 100;
 
   @tracked faqList = [];
+
+  get effectOptions() {
+    const prefs = this.gameManager.effectPreferences;
+    const labels = {water: 'Water and fountains', foliage: 'Foliage', fire: 'Flames and embers', lighting: 'Dynamic lighting and shadows'};
+    return EFFECT_KEYS.map(key => ({key, label: labels[key], enabled: prefs[key]}));
+  }
+
+  @action
+  async setEffect(key, event) {
+    this.gameManager.effectPreferences = {...this.gameManager.effectPreferences, [key]: event.target.checked};
+    await this.game.saveSettingsData();
+  }
+
+  @action
+  async setEffects(enabled) {
+    this.gameManager.effectPreferences = setAllEffects(enabled);
+    await this.game.saveSettingsData();
+  }
 
   @tracked fixCommand = '';
 

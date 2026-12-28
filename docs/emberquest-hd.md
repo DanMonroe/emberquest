@@ -136,3 +136,30 @@ coordinates and use feathered alpha masks to keep the interior furnishings
 unchanged; paths remain free of new obstacles. Locked iron gates retain
 their existing visibility and movement rules. No change to exploration
 memory or the solid-wall FOV correction.
+
+### Castle ambient animation and dynamic lighting pilot
+
+HD Castle only: a single 768×768 scene-local canvas texture is refreshed at
+no more than 20 frames per second, positioned over the currently visible
+hex region. It is drawn after the map artwork and before fog and agents.
+The renderer has independent current-FOV and black cutaway-art masks, does not run on hidden
+maps, and falls back to static artwork on errors. No new image downloads.
+
+- Water glints on water-only hexes and small moving fountain spray/ripples.
+- Selected foliage crowns and reeds gently sway using small feathered
+  patches sampled from the existing art (not full-map animated textures).
+- Calibrated fire sources add procedural flicker, embers, and luminous
+  halos; the existing gameplay brazier is lit only after its normal action.
+- Local light footprints use a radial gradient clipped by sampled rays
+  that stop at sight-blocking hexes, including tall HD props and walls.
+  The avatar casts directional ground shadows and closed iron gates cast
+  approximate barred shadows when within a light footprint. Baked shadows
+  and static illumination remain. This is a tile-level approximation, not
+  per-pixel physical occlusion; wall-height and moving furniture shadows
+  are not simulated.
+- Settings & Help → Settings → Castle Visual Effects: individual water,
+  foliage, fire, and dynamic lighting toggles, plus all-on/static presets.
+  Persisted in the existing local settings record. Reduced-motion system
+  preference defaults all effects off unless specifically saved otherwise.
+  Fire-disabled freezes the cosmetic brazier sprite, not its gameplay.
+  Classic-art mode skips the HD effects. No gameplay or FOV changes.

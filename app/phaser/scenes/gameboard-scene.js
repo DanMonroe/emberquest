@@ -6,6 +6,7 @@ import Projectile from "../groups/projectile";
 import SignPost from "../signpost";
 import config from 'emberquest/config/environment';
 import applyHDMapCollision from 'emberquest/utils/hd-map-collision';
+import CastleEffects from 'emberquest/utils/castle-effects';
 
 // Visual patches use the original castle map's logical pixel coordinates.
 const CASTLE_HD_PATCHES = [
@@ -599,6 +600,17 @@ export class GameboardScene extends Phaser.Scene {
       });
     }
 
+    // Insert the effects after the registered artwork but before board/fog,
+    // so even the original fog polygons remain above it.
+    this.castleEffects = null;
+    if (this.useCastleHDArt()) {
+      try {
+        this.castleEffects = new CastleEffects(this, CASTLE_HD_PATCHES);
+      } catch (error) {
+        console.warn('Castle effects unavailable; using static artwork', error);
+      }
+    }
+
     // don't go out of the map
     this.physics.world.bounds.width = this.map.width;
     this.physics.world.bounds.height = this.map.height;
@@ -752,9 +764,18 @@ export class GameboardScene extends Phaser.Scene {
     return spriteToReturn;
   }
 
-  update() {
+  update(time) {
     if (this.game.paused) {
       return;
+    }
+    if (this.castleEffects) {
+      try {
+        this.castleEffects.update(time);
+      } catch (error) {
+        console.warn('Castle effects failed; using static artwork', error);
+        this.castleEffects.destroy();
+        this.castleEffects = null;
+      }
     }
     // console.log('agents', this.agents)
     if (this.player) this.player.container.update(this.cursors);

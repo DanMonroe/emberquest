@@ -4,6 +4,7 @@ import {get} from '@ember/object';
 import { htmlSafe } from '@ember/template';
 import { inject as service } from '@ember/service';
 import localforage from 'localforage';
+import { normalizeEffects } from 'emberquest/utils/effect-preferences';
 import {task} from "ember-concurrency-decorators";
 import {timeout} from 'ember-concurrency';
 import Confirmer from 'confirmed';
@@ -275,6 +276,7 @@ export default class GameService extends Service {
       this.gameManager.noPowerWarned = settingsData.noPowerWarned || false;
       this.gameManager.noMovePowerWarned = settingsData.noMovePowerWarned || false;
       this.cookieConfirmed = settingsData.cookieConfirmed || false;
+      this.gameManager.effectPreferences = normalizeEffects(settingsData.effectPreferences, typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
     }
   }
 
@@ -282,6 +284,7 @@ export default class GameService extends Service {
     // console.log('saving settings');
     const settingsData = {
       'cookieConfirmed' : this.cookieConfirmed,
+      'effectPreferences' : this.gameManager.effectPreferences,
       'mutedSoundEffectsVolume' : this.gameManager.mutedSoundEffectsVolume,
       'mutedMusicEffectsVolume' : this.gameManager.mutedMusicEffectsVolume,
       'soundEffectsVolume' : this.gameManager.soundEffectsVolume,
