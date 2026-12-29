@@ -163,3 +163,29 @@ maps, and falls back to static artwork on errors. No new image downloads.
   preference defaults all effects off unless specifically saved otherwise.
   Fire-disabled freezes the cosmetic brazier sprite, not its gameplay.
   Classic-art mode skips the HD effects. No gameplay or FOV changes.
+
+### Royal Ember showcase and inner gate visibility
+
+Use `?emberpreview=true` on the HD preview to display the completed Royal
+Ember flame cosmetically. This renders the same larger, layered golden
+flame, rising embers and occluded room glow as an earned Royal Ember.
+It never changes the placed-brazier state, grants/consumes inventory,
+executes special actions, or removes the final gate. Remove the parameter
+to return to normal play. With flame motion disabled the Ember is rendered
+as a static flame and lighting remains independently configurable.
+Interior road-coded thresholds (including the final gate) are classified
+as interior, so the exterior sight correction no longer hides them.
+
+Add `&gatepreview=true` for a temporary gate-open art tour. When enabled,
+the final gate is omitted from the Castle scene, chests cannot be collected,
+Royal Ember placement is disabled, and game-progress writes are suppressed.
+Only user settings can persist; returning to the ordinary URL restores the
+saved game rather than leaving the player in the locked vault. Art preview
+does not alter the original map data or a normal unlocked gate.
+
+The new vault art is a separate feathered detail layer over the existing
+room. The chest is still the original interactive sprite in normal play,
+not a painted copy. Indoor and outdoor sign images preserve the original
+72×79 logical sprite footprint and all sign interaction/message logic.
+The Castle's current signs are indoors; the outdoor variant is selected
+for outdoor maps, while Classic art retains the original sign.

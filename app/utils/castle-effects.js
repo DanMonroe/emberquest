@@ -2,6 +2,7 @@
 // It is inserted before the board/fog and explicitly clipped to current FOV.
 // Nothing here changes map data, sprite visibility, inventory or progression.
 import { EFFECT_KEYS } from './effect-preferences';
+import { castleTerrainGroup } from './castle-line-of-sight';
 
 const ART_SCALE = 3042 / 1000;
 const TAU = Math.PI * 2;
@@ -10,7 +11,7 @@ const FRAME_MS = 50;
 const point = (x, y) => ({ x: x * ART_SCALE, y: y * ART_SCALE });
 const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 const tileKey = ({ x, y }) => x + '_' + y;
-const terrainGroup = w => w?.startsWith('I') ? 'inside' : /^[GWR]/.test(w || '') ? 'outside' : 'wall';
+const terrainGroup = attrs => attrs ? castleTerrainGroup(attrs, attrs.w) : 'wall';
 
 // Calibrated against the registered 1000px-wide composite map. Anchor is
 // the floor at the foot of the wall, not the raised painted flame.
@@ -108,11 +109,11 @@ export default class CastleEffects {
   lightPolygon(light) {
     const anchor = light.anchor;
     const attrs = this.tileAt(anchor.x,anchor.y);
-    const group = terrainGroup(attrs?.w);
+    const group = terrainGroup(attrs);
     if (group === 'wall' || attrs.sC >= 128) return [];
     const canPass = (x,y) => {
       const tile = this.tileAt(x,y);
-      return !!tile && tile.sC < 128 && terrainGroup(tile.w) === group;
+      return !!tile && tile.sC < 128 && terrainGroup(tile) === group;
     };
     return Array.from({length:72},(_,i)=>lightRayEnd(anchor,i*TAU/72,light.radius,canPass));
   }
@@ -255,6 +256,70 @@ export default class CastleEffects {
     }
   }
 
+  // A broad, layered magical fire. The foot is registered to the painted
+  // chalice rim, not the old sprite's origin/offset. The preview calls only
+  // this renderer: it never awards an item, changes alpha or opens a gate.
+  drawRoyalEmber(light,t,animate) {
+    const c=this.ctx, x=light.x, y=light.y;
+    const phase=animate?t:0.8;
+    const surge=0.9+0.1*Math.sin(phase*3.4);
+    const halo=c.createRadialGradient(x,y-22,2,x,y-22,63);
+    halo.addColorStop(0,'rgba(255,212,94,0.48)');
+    halo.addColorStop(0.45,'rgba(255,116,27,0.22)');
+    halo.addColorStop(1,'rgba(255,76,0,0)');
+    c.fillStyle=halo;c.fillRect(x-64,y-86,128,128);
+    c.save();c.translate(x,y);
+    // Indistinct hot base, outer red-orange tongues and white-gold inner core.
+    const base=c.createRadialGradient(0,-2,1,0,-2,19);
+    base.addColorStop(0,'rgba(255,255,202,0.96)');base.addColorStop(0.5,'rgba(255,146,32,0.88)');base.addColorStop(1,'rgba(255,57,2,0)');
+    c.fillStyle=base;c.beginPath();c.ellipse(0,-2,19,7,0,0,TAU);c.fill();
+    const tongues=[
+      [-11,30,9,0.2,'#ff5114','#ffbd32'],
+      [11,37,9,2.3,'#ff6610','#ffe368'],
+      [0,62,15,0.9,'#ff7b12','#fff7b4'],
+      [-6,43,9,3.1,'#ff9e18','#fff4a6'],
+      [5,44,8,4.1,'#ffc62d','#fff9d3'],
+      [0,31,7,1.7,'#ffe177','#ffffe5']
+    ];
+    // The original painterly flame texture is deformed slightly over time.
+    // Procedural tongues remain as an animated core and a no-asset fallback.
+    const hasFlame=this.scene.textures.exists('castle_hd_royal_flame');
+    if(hasFlame)c.globalAlpha=0.36;
+    tongues.forEach(([offset,height,width,seed,outer,inner])=>{
+      const h=height*surge*(0.87+0.13*Math.sin(phase*8+seed));
+      const bend=Math.sin(phase*5.8+seed)*width*0.7;
+      const twist=Math.sin(phase*9.1+seed)*width*0.47;
+      const g=c.createLinearGradient(offset,1,offset,-h);
+      g.addColorStop(0,inner);g.addColorStop(0.36,'#ffcf49');g.addColorStop(0.78,outer);g.addColorStop(1,'rgba(255,108,19,0.17)');
+      c.fillStyle=g;c.beginPath();
+      c.moveTo(offset-width*0.7,2);
+      c.bezierCurveTo(offset-width,-h*0.2,offset+twist-width,-h*0.46,offset+bend,-h);
+      c.bezierCurveTo(offset+bend-width*0.32,-h*0.54,offset+width*1.3,-h*0.27,offset+width*0.64,2);
+      c.closePath();c.fill();
+    });
+    c.globalAlpha=1;
+    if(hasFlame){
+      const src=this.scene.textures.get('castle_hd_royal_flame').getSourceImage();
+      const height=77*(0.92+0.08*Math.sin(phase*8.3));
+      const width=Math.min(57,height*src.width/src.height)*(0.96+0.04*Math.sin(phase*5.1+1));
+      c.save();c.rotate(Math.sin(phase*5.1)*0.035);
+      c.globalAlpha=0.94+0.055*Math.sin(phase*11.2);
+      c.drawImage(src,-width/2,-height+3,width,height);
+      c.restore();
+    }
+    // Rising sparks with distinct paths, deterministic so reduced motion can
+    // freeze the complete effect rather than hiding the awarded flame.
+    for(let i=0;i<18;i++){
+      const a=(phase*(0.35+i%3*0.12)+i*0.173)%1;
+      const sx=Math.sin(i*2.399+a*3.8)*(7+22*a);
+      const sy=-11-a*(55+(i%4)*8);
+      const radius=0.6+(i%4)*0.32;
+      c.fillStyle='rgba(255,219,125,'+((1-a)*0.9)+')';
+      c.beginPath();c.ellipse(sx,sy,radius,radius*1.45,0,0,TAU);c.fill();
+    }
+    c.restore();
+  }
+
   drawShadow(light,player,strength) {
     const c=this.ctx;
     const d=distance(player,light.anchor);
@@ -291,10 +356,11 @@ export default class CastleEffects {
     if(light.polygon.length<3)return;
     c.save();c.beginPath();polygon(c,light.polygon);c.clip();
     const intensity=animate?flicker(t,light.seed):0.88;
+    const power=light.royal?1.65:1;
     const x=light.anchor.x,y=light.anchor.y;
     const gradient=c.createRadialGradient(x,y,0,x,y,light.radius);
-    gradient.addColorStop(0,'rgba(255,179,72,'+(intensity*0.33)+')');
-    gradient.addColorStop(0.42,'rgba(255,147,45,'+(intensity*0.17)+')');
+    gradient.addColorStop(0,'rgba(255,179,72,'+(intensity*0.33*power)+')');
+    gradient.addColorStop(0.42,'rgba(255,147,45,'+(intensity*0.17*power)+')');
     gradient.addColorStop(1,'rgba(255,122,27,0)');
     c.fillStyle=gradient;c.fillRect(x-light.radius,y-light.radius,light.radius*2,light.radius*2);
     if(player)this.drawShadow(light,player,0.4*intensity);
@@ -312,7 +378,8 @@ export default class CastleEffects {
       if(!prefs.fire && !brazier.anims.isPaused)brazier.anims.pause();
       if(prefs.fire && brazier.anims.isPaused)brazier.anims.resume();
     }
-    const enabled=EFFECT_KEYS.some(k=>prefs[k]);
+    const royalLit=!!(this.scene.ember.placedBrazier || this.scene.ember.debug?.emberpreview);
+    const enabled=royalLit || EFFECT_KEYS.some(k=>prefs[k]);
     if(!enabled){this.image.setVisible(false);return;}
     const changed=this.visibleSet!==this.scene.lastSeenTiles || this.previousPrefs!==prefs;
     if(!changed && time-this.lastFrame<FRAME_MS)return;
@@ -329,12 +396,20 @@ export default class CastleEffects {
     // A hidden flame may illuminate a visible floor through an unoccluded
     // ray; the flame itself never renders outside the current FOV.
     let lights=this.lights.filter(l=>this.tiles.some(tile=>distance(tile,l.anchor)<l.radius+40));
-    // The real brazier emits light only when existing gameplay has placed it.
-    if(this.scene.ember.placedBrazier && brazier?.alpha>0 && this.visibleAt(brazier.x,brazier.y)){
-      lights=lights.concat([{x:brazier.x,y:brazier.y-10,anchor:{x:brazier.x,y:brazier.y+10},radius:185,size:1.7,seed:19}]);
+    // Cosmetic preview is intentionally not a gameplay flag. Render the same
+    // cinematic flame on an earned Ember, including after a saved-game reload.
+    let royal=null;
+    if(royalLit){
+      const pos=this.scene.board.tileXYToWorldXY(32,12);
+      if(this.visibleAt(pos.x,pos.y)){
+        if(!this.royalLight)this.royalLight={x:pos.x-2,y:pos.y-7,anchor:{x:pos.x,y:pos.y+4},radius:222,seed:19,royal:true};
+        royal=this.royalLight;
+        lights=lights.concat([royal]);
+      }
     }
     if(prefs.lighting)lights.forEach(l=>this.drawLighting(l,t,this.scene.player?.container,prefs.fire));
-    if(prefs.fire)lights.filter(l=>this.visibleAt(l.x,l.y)||this.visibleAt(l.anchor.x,l.anchor.y)).forEach(l=>this.drawFlame(l,t));
+    if(prefs.fire)lights.filter(l=>!l.royal&&(this.visibleAt(l.x,l.y)||this.visibleAt(l.anchor.x,l.anchor.y))).forEach(l=>this.drawFlame(l,t));
+    if(royal)this.drawRoyalEmber(royal,t,prefs.fire);
     c.restore();
     if(!this.artMask)this.initializeArtMask();
     c.globalCompositeOperation='destination-in';

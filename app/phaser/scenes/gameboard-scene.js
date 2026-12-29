@@ -7,6 +7,7 @@ import SignPost from "../signpost";
 import config from 'emberquest/config/environment';
 import applyHDMapCollision from 'emberquest/utils/hd-map-collision';
 import CastleEffects from 'emberquest/utils/castle-effects';
+import { castleTerrainGroup } from 'emberquest/utils/castle-line-of-sight';
 
 // Visual patches use the original castle map's logical pixel coordinates.
 const CASTLE_HD_PATCHES = [
@@ -39,7 +40,8 @@ const CASTLE_HD_PATCHES = [
   { key: 'moat-west', x: 0, y: 300, width: 620, height: 1730 },
   { key: 'moat-south', x: 650, y: 1772, width: 1900, height: 640 },
   { key: 'entrance-north', x: 1110, y: 0, width: 1240, height: 500 },
-  { key: 'entrance-east', x: 2192, y: 770, width: 850, height: 1050 }
+  { key: 'entrance-east', x: 2192, y: 770, width: 850, height: 1050 },
+  { key: 'royal-vault', x: 1120, y: 995, width: 410, height: 380 }
 ];
 
 const CASTLE_HD_DOORS = ['door_wooden_n', 'door_iron_n', 'door_iron_se', 'door_iron_sw'];
@@ -125,11 +127,21 @@ export class GameboardScene extends Phaser.Scene {
           this.load.image(textureKey, `/images/maps/hd/castle-${key}.webp`);
         }
       });
+      if (!this.textures.exists('castle_hd_royal_flame')) {
+        this.load.image('castle_hd_royal_flame', '/images/maps/hd/royal-flame.webp');
+      }
       CASTLE_HD_DOORS.forEach(key => {
         const textureKey = `castle_hd_${key}`;
         if (!this.textures.exists(textureKey)) {
           this.load.image(textureKey, `/images/maps/hd/gates/${key}.webp`);
         }
+      });
+    }
+    // HD signage follows the sign's actual terrain, including outdoor maps.
+    if (this.ember.debug?.art !== 'classic' && this.mapData.signs?.length) {
+      ['indoor', 'outdoor'].forEach(kind => {
+        const key = 'hd_sign_' + kind;
+        if (!this.textures.exists(key)) this.load.image(key, `/images/maps/hd/signs/${kind}.webp`);
       });
     }
     // this.textures.remove('map');
@@ -385,6 +397,7 @@ export class GameboardScene extends Phaser.Scene {
           // don't add door
           return;
         }
+        if (doorObj.hideIfRoyalEmberFound && this.mapname === 'castle' && this.ember.debug?.gatepreview) return;
         if (doorObj.hideIfRoyalEmberFound && this.storedData.storedPlayerAttrs && this.storedData.storedPlayerAttrs.re) {
           // don't add door
           return;
@@ -424,7 +437,15 @@ export class GameboardScene extends Phaser.Scene {
           return;
         }
 
-        let sign = new SignPost(this, 0, 0, signObj.texture, 1, signObj);
+        const tile = this.mapData.sceneTiles?.[signObj.y]?.[signObj.x];
+        const interiorMap = /cave|cabin|hut|igloo|pyramid|castle|arena|final/.test(this.mapname) && this.mapname !== 'castle';
+        const indoor = this.mapname === 'castle'
+          ? castleTerrainGroup(tile || signObj, tile?.w) === 'inside'
+          : interiorMap || tile?.w?.startsWith('I');
+        const texture = 'hd_sign_' + (indoor ? 'indoor' : 'outdoor');
+        const hd = signObj.texture === 'signpost' && this.ember.debug?.art !== 'classic' && this.textures.exists(texture);
+        let sign = new SignPost(this, 0, 0, hd ? texture : signObj.texture, 1, signObj);
+        if (hd) sign.setScale(signObj.scale / 4);
         sign.setAlpha(0);
 
         this.signs.add(sign);

@@ -89,7 +89,7 @@ export default class GameManagerService extends Service {
     this.scene = scene;
     this.ember = scene.ember;
     this.storedData = scene.storedData;
-    this.mapDisplayName = scene.mapData.mapDisplayName;
+    this.mapDisplayName = scene.mapData.mapDisplayName + (scene.ember.debug?.gatepreview ? ' • Art preview' : '');
     this.showMapDisplayName = scene.mapData.showMapDisplayName;
     this.ember.showAgentSelector = config.game.showAgentSelector;
     this.ember.thisIsDan = this.ember.debug.thisIsDan;
