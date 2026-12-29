@@ -35,14 +35,16 @@ export default class Chest {
       chestObj.spriteConfig = Object.assign({}, this.defaultSpriteConfig);
     }
     const spriteConfig = chestObj.spriteConfig;
-    // Only replace the default treasure chest; special map sprites are untouched.
+    // Preserve special map chests; only replace the registered chest and coffin.
+    const hdPrefix = spriteConfig.prefix === 'items/chest' ? 'hd-chest' :
+      spriteConfig.prefix === 'items/coffin' ? 'hd-coffin' : null;
     const useHD = this.scene.ember.debug?.art !== 'classic' &&
-      spriteConfig.prefix === 'items/chest' &&
+      !!hdPrefix &&
       spriteConfig.animeframes.length === 2 &&
       spriteConfig.animeframes[0].start === 1 && spriteConfig.animeframes[0].end === 1 &&
       spriteConfig.animeframes[1].start === 2 && spriteConfig.animeframes[1].end === 2 &&
-      this.scene.textures.exists('hd-chest-closed') && this.scene.textures.exists('hd-chest-open');
-    const texture = useHD ? 'hd-chest-closed' : this.scene.ember.constants.SPRITES_TEXTURE;
+      this.scene.textures.exists(hdPrefix+'-closed') && this.scene.textures.exists(hdPrefix+'-open');
+    const texture = useHD ? hdPrefix+'-closed' : this.scene.ember.constants.SPRITES_TEXTURE;
     const chest = this.scene.add.sprite(chestObj.x, chestObj.y, texture);
 
     // The HD source is exactly 4× the original logical frame dimensions.
@@ -53,7 +55,7 @@ export default class Chest {
       const key = useHD ? 'hd-' + animation.key : animation.key;
       if (!this.scene.anims.exists(key)) {
         const frames = useHD ?
-          [{ key: index === 0 ? 'hd-chest-closed' : 'hd-chest-open', frame: '__BASE' }] :
+          [{ key: hdPrefix + (index === 0 ? '-closed' : '-open'), frame: '__BASE' }] :
           this.scene.anims.generateFrameNames(texture, {
             start: animation.start, end: animation.end, zeroPad: 0,
             prefix: spriteConfig.prefix, suffix: '.png'

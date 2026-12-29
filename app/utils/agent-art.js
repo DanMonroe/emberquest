@@ -1,3 +1,4 @@
+import { ICEWILDE_HD_ART } from './icewilde-art';
 import { VOLCANIC_HD_ART } from './volcanic-art';
 import { CATCHUP_HD_ART } from './catchup-art';
 // HD enemy assets are presentation-only. Keep the same logical 72px
@@ -24,6 +25,7 @@ export const WOSE_HD_ART = {
 const HD_ART = {
   ...CATCHUP_HD_ART,
   ...VOLCANIC_HD_ART,
+  ...ICEWILDE_HD_ART,
   ...Object.fromEntries(Object.entries(WOSE_HD_ART).map(([name,frames])=>[
     name,{key:WOSE_HD_TEXTURE,frames:frames.map(frame=>'woses/'+frame+'.png'),scale:4}
   ])),

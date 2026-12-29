@@ -1,3 +1,4 @@
+import { ICEWILDE_HD_ART } from 'emberquest/utils/icewilde-art';
 import { VOLCANIC_HD_ART } from 'emberquest/utils/volcanic-art';
 import { HD_CHEST_CLOSED, HD_CHEST_OPEN } from 'emberquest/utils/item-art';
 import Phaser from 'phaser';
@@ -99,6 +100,8 @@ export class BootScene extends Phaser.Scene {
     if (this.ember.debug?.art !== 'classic') {
       this.load.image('hd-chest-closed', HD_CHEST_CLOSED);
       this.load.image('hd-chest-open', HD_CHEST_OPEN);
+      this.load.image('hd-coffin-closed','/images/items/hd/chests/coffin-closed.webp');
+      this.load.image('hd-coffin-open','/images/items/hd/chests/coffin-open.webp');
     }
 
     // signs
@@ -127,7 +130,7 @@ export class BootScene extends Phaser.Scene {
       this.load.atlas('hd-catchup-volcanic', '/images/agents/hd/catchup-volcanic.webp', '/images/agents/hd/catchup-volcanic.json');
       this.load.atlas('hd-catchup-ships', '/images/agents/hd/catchup-ships.webp', '/images/agents/hd/catchup-ships.json');
       this.load.atlas('hd-catchup-heavy-ships', '/images/agents/hd/catchup-heavy-ships.webp', '/images/agents/hd/catchup-heavy-ships.json');
-      for (const key of new Set(Object.values(VOLCANIC_HD_ART).map(art => art.key))) {
+      for (const key of new Set(Object.values({...VOLCANIC_HD_ART,...ICEWILDE_HD_ART}).map(art => art.key))) {
         const name=key.slice(3);
         this.load.atlas(key, '/images/agents/hd/'+name+'.webp', '/images/agents/hd/'+name+'.json');
       }

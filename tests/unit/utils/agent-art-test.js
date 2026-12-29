@@ -1,3 +1,4 @@
+import { ICEWILDE_HD_ART } from 'emberquest/utils/icewilde-art';
 import { VOLCANIC_HD_ART } from 'emberquest/utils/volcanic-art';
 import { CATCHUP_HD_ART } from 'emberquest/utils/catchup-art';
 import { module, test } from 'qunit';
@@ -57,6 +58,17 @@ module('Unit | Utility | agent-art', function() {
     }
     assert.strictEqual(VOLCANIC_HD_ART['hd-volcanic-elemental-fireghost'].frames.filter(name=>name.includes('death')).length,6);
     assert.strictEqual(VOLCANIC_HD_ART['hd-volcanic-winged-demon'].frames.length,6);
+  });
+  test('Icewilde and cemetery encounters retain every active frame and Classic fallback', function(assert) {
+    assert.strictEqual(Object.keys(ICEWILDE_HD_ART).length,16);
+    assert.strictEqual(Object.values(ICEWILDE_HD_ART).reduce((n,a)=>n+a.frames.length,0),68);
+    for(const [id,asset] of Object.entries(ICEWILDE_HD_ART)) {
+      const config={hdArt:id};
+      const textures={exists:key=>key===asset.key,get:()=>({has:name=>asset.frames.includes(name)})};
+      assert.deepEqual(getHDArt(textures,config,'hd'),asset,id);
+      assert.strictEqual(getHDArt(textures,config,'classic'),null);
+      assert.strictEqual(getHDArt({...textures,get:()=>({has:()=>false})},config,'hd'),null);
+    }
   });
   test('animation timing is unchanged in HD', function(assert) {
     const config = {key: 'young-ogreattack', rate: 12, start: 1, end: 5, delays: {frameNum: 3, delay:300}};
