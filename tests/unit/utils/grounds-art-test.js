@@ -20,11 +20,12 @@ module('Unit | Utility | grounds-art', function() {
     assert.strictEqual(outdoorHDPatches('m4'), WORLD_HD_PATCHES);
     assert.strictEqual(outdoorHDPatches('m8'), WORLD_HD_PATCHES);
     assert.strictEqual(outdoorHDPatches('m5'), WORLD_HD_PATCHES);
+    assert.strictEqual(outdoorHDPatches('m6'), WORLD_HD_PATCHES);
     assert.deepEqual(WORLD_HD_PATCHES.map(p => [p.x,p.y,p.width,p.height]), [
       [0,0,1763,1782], [1763,0,1764,1782], [0,1782,1763,1782], [1763,1782,1764,1782]
     ]);
-    assert.strictEqual(new Set(['intro2','intro3','m4','m5','m8'].flatMap(n =>
-      outdoorHDPatches(n).map(p=>groundsTextureKey(p.key,n)))).size,20);
+    assert.strictEqual(new Set(['intro2','intro3','m4','m5','m6','m8'].flatMap(n =>
+      outdoorHDPatches(n).map(p=>groundsTextureKey(p.key,n)))).size,24);
   });
   test('water effects do not render on bridge tiles', function(assert) {
     ['Ww','Wwt','Wwg','Wot','Wwrt','Wwf','Ww^Ewl'].forEach(w => assert.true(isGroundsWater(w)));
@@ -32,7 +33,7 @@ module('Unit | Utility | grounds-art', function() {
   });
   test('lava effects follow molten terrain, not safe volcanic soil', function(assert) {
     ['Ql','Qlf'].forEach(w=>assert.true(isGroundsLava(w)));
-    ['ZwsL','ZvW','Ww','Gg',undefined].forEach(w=>assert.false(isGroundsLava(w)));
+    ['Ql^B','Ql^Bw|','ZwsL','ZvW','Ww','Gg',undefined].forEach(w=>assert.false(isGroundsLava(w)));
   });
   test('foliage effects respect forest codes', function(assert) {
     ['Gll^Fp','Gll^Fmf','Gs^Fds'].forEach(w => assert.true(isGroundsFoliage(w)));

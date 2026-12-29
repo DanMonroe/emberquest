@@ -25,7 +25,7 @@ export const WORLD_HD_PATCHES = [
 export function outdoorHDPatches(mapName) {
   if(mapName === 'intro2') return GROUNDS_HD_PATCHES;
   if(mapName === 'intro3') return ISLAND_HD_PATCHES;
-  if (['m4','m5','m8'].includes(mapName)) return WORLD_HD_PATCHES;
+  if (['m4','m5','m6','m8'].includes(mapName)) return WORLD_HD_PATCHES;
   return [];
 }
 
@@ -43,4 +43,4 @@ export function isGroundsFoliage(terrain) {
 }
 
 // Only genuine molten terrain receives animated lava highlights.
-export function isGroundsLava(terrain) { return /^Ql/.test(terrain || ""); }
+export function isGroundsLava(terrain) { return /^Ql/.test(terrain || '') && !/\^B/.test(terrain || ''); }
