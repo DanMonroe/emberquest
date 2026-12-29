@@ -1,3 +1,4 @@
+import { VOLCANIC_HD_ART } from 'emberquest/utils/volcanic-art';
 import { HD_CHEST_CLOSED, HD_CHEST_OPEN } from 'emberquest/utils/item-art';
 import Phaser from 'phaser';
 
@@ -126,6 +127,10 @@ export class BootScene extends Phaser.Scene {
       this.load.atlas('hd-catchup-volcanic', '/images/agents/hd/catchup-volcanic.webp', '/images/agents/hd/catchup-volcanic.json');
       this.load.atlas('hd-catchup-ships', '/images/agents/hd/catchup-ships.webp', '/images/agents/hd/catchup-ships.json');
       this.load.atlas('hd-catchup-heavy-ships', '/images/agents/hd/catchup-heavy-ships.webp', '/images/agents/hd/catchup-heavy-ships.json');
+      for (const key of new Set(Object.values(VOLCANIC_HD_ART).map(art => art.key))) {
+        const name=key.slice(3);
+        this.load.atlas(key, '/images/agents/hd/'+name+'.webp', '/images/agents/hd/'+name+'.json');
+      }
     }
   }
 
