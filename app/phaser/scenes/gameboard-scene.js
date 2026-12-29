@@ -7,6 +7,7 @@ import SignPost from "../signpost";
 import config from 'emberquest/config/environment';
 import applyHDMapCollision from 'emberquest/utils/hd-map-collision';
 import CastleEffects from 'emberquest/utils/castle-effects';
+import RegionalTerrain, { regionalPatches } from 'emberquest/utils/regional-terrain';
 import { outdoorHDPatches, groundsTextureKey } from 'emberquest/utils/grounds-art';
 import { castleTerrainGroup } from 'emberquest/utils/castle-line-of-sight';
 
@@ -644,6 +645,17 @@ export class GameboardScene extends Phaser.Scene {
       });
     }
 
+    // The regional container precedes all effects, agents and fog. Its
+    // asynchronous textures never change board data or visibility.
+    this.regionalTerrain = null;
+    if (groundsReady && regionalPatches(this.mapname).length) {
+      try {
+        this.regionalTerrain = new RegionalTerrain(this, this.mapname);
+      } catch (error) {
+        console.warn('Regional terrain unavailable; using base map', error);
+      }
+    }
+
     // Insert the effects after the registered artwork but before board/fog,
     // so even the original fog polygons remain above it.
     this.castleEffects = null;
@@ -811,6 +823,15 @@ export class GameboardScene extends Phaser.Scene {
   update(time) {
     if (this.game.paused) {
       return;
+    }
+    if (this.regionalTerrain) {
+      try {
+        this.regionalTerrain.update(time);
+      } catch (error) {
+        console.warn('Regional terrain streaming failed; using base map', error);
+        this.regionalTerrain.destroy();
+        this.regionalTerrain = null;
+      }
     }
     if (this.castleEffects) {
       try {
