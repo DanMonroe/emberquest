@@ -345,3 +345,22 @@ movement speed, attack stats, cannon equipment, or saved state. Other
 enemy and transport types continue using classic art unless already
 remastered. See `scripts/render-island-agents-hd.cjs` and
 `scripts/register-intro2-painting.cjs <painting> <output-dir> intro3`.
+
+### Silverwood Forest (m5) — regional forest and volcanic terrain
+
+The original 3527 × 3564 map is painted in sixteen overlapping regions,
+registered to original terrain, then exported at 4409 × 4455 resolution
+as camera-streamed WebP chunks and four lower-resolution fallback quadrants.
+The source raster controls shoreline and lava boundaries; low-confidence
+areas retain original geography, with the original long bridge especially
+protected. Depth shading uses a world-wide distance-to-shore transform:
+shallow shelves lighten toward turquoise while wide deep water darkens
+toward blue. The gradient is a visual approximation, not new depth data,
+and is baked into the art rather than adding a phone-side animation cost.
+
+Wose sapling, elder and shaman use a 12-frame HD atlas with classic
+footprint anchoring and existing combat timing. The shaman ranged frame
+key is distinct from melee. Lava highlights are clipped both to visible
+molten terrain and the original raster hazard and respect the fire
+effect preference. No changes to map collision, visibility, portals,
+equipment, ship rules or combat balance.

@@ -458,7 +458,9 @@ export class GameboardScene extends Phaser.Scene {
           : interiorMap || tile?.w?.startsWith('I');
         const texture = 'hd_sign_' + (indoor ? 'indoor' : 'outdoor');
         const hd = signObj.texture === 'signpost' && this.ember.debug?.art !== 'classic' && this.textures.exists(texture);
-        let sign = new SignPost(this, 0, 0, hd ? texture : signObj.texture, 1, signObj);
+        const signTexture = hd ? texture : signObj.texture;
+        const signFrame = this.textures.get(signTexture).has(1) ? 1 : undefined;
+        let sign = new SignPost(this, 0, 0, signTexture, signFrame, signObj);
         if (hd) sign.setScale(signObj.scale / 4);
         sign.setAlpha(0);
 

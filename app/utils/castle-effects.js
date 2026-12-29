@@ -4,7 +4,7 @@
 import { cabinLights, cabinTextureKey, cabinLightPassable } from './cabin-art';
 import { EFFECT_KEYS } from './effect-preferences';
 import { castleTerrainGroup } from './castle-line-of-sight';
-import { groundsTextureKey, isGroundsFoliage, isGroundsWater } from './grounds-art';
+import { groundsTextureKey, isGroundsFoliage, isGroundsWater, isGroundsLava } from './grounds-art';
 
 const ART_SCALE = 3042 / 1000;
 const TAU = Math.PI * 2;
@@ -269,6 +269,51 @@ export default class CastleEffects {
     };
   }
 
+  drawLava(t) {
+    const tiles=this.tiles.filter(tile=>isGroundsLava(tile.attrs.w));
+    if(!tiles.length)return;
+    if(!this.lavaMask){
+      // Source raster has final authority: do not animate any new molten pixels
+      // outside the original hazard even if AI paint extends beyond it.
+      const map=this.scene.map.texture.getSourceImage();
+      const mask=document.createElement('canvas');
+      mask.width=Math.ceil(map.width/2);mask.height=Math.ceil(map.height/2);
+      const mc=mask.getContext('2d',{willReadFrequently:true});
+      mc.drawImage(map,0,0,mask.width,mask.height);
+      const pixels=mc.getImageData(0,0,mask.width,mask.height);
+      for(let i=0;i<pixels.data.length;i+=4){
+        const r=pixels.data[i],g=pixels.data[i+1],b=pixels.data[i+2];
+        pixels.data[i+3]=r>105&&r>g*1.55&&r>b*1.7&&g>b*1.1?255:0;
+        pixels.data[i]=pixels.data[i+1]=pixels.data[i+2]=255;
+      }
+      mc.putImageData(pixels,0,0);this.lavaMask=mask;
+      this.lavaMaskSize={width:map.width,height:map.height};
+      this.lavaLayer=document.createElement('canvas');
+      this.lavaLayer.width=SIZE;this.lavaLayer.height=SIZE;
+    }
+    const {x,y,w,h}=this.bounds,extent=Math.max(w,h),scale=SIZE/extent;
+    const layer=this.lavaLayer,c=layer.getContext('2d');
+    c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,SIZE,SIZE);
+    c.setTransform(scale,0,0,scale,-x*scale,-y*scale);
+    tiles.forEach(tile=>{
+      c.save();c.beginPath();polygon(c,tile.points);c.clip();
+      for(let i=0;i<3;i++){
+        const phase=(t*.28+i/3+tile.x*.002+tile.y*.003)%1;
+        const px=tile.x-30+phase*60,py=tile.y+Math.sin(i*3+tile.x*.04)*18;
+        const a=.12+.24*Math.sin(phase*Math.PI);
+        const g=c.createRadialGradient(px,py,0,px,py,15);
+        g.addColorStop(0,'rgba(255,218,105,'+a+')');
+        g.addColorStop(1,'rgba(255,85,0,0)');
+        c.fillStyle=g;c.fillRect(px-15,py-15,30,30);
+      }
+      c.restore();
+    });
+    c.globalCompositeOperation='destination-in';
+    c.drawImage(this.lavaMask,0,0,this.lavaMaskSize.width,this.lavaMaskSize.height);
+    c.globalCompositeOperation='source-over';
+    this.ctx.drawImage(layer,x,y,extent,extent);
+  }
+
   drawWater(t) {
     const c=this.ctx;
     this.tiles.filter(tile=>this.outdoors ? isGroundsWater(tile.attrs.w) : tile.attrs.w==='Wot' || tile.attrs.w==='Ww^Ewf').forEach(tile=>{
@@ -494,7 +539,7 @@ export default class CastleEffects {
       if(prefs.fire && brazier.anims.isPaused)brazier.anims.resume();
     }
     const royalLit=!this.outdoors && !this.cabin && !!this.scene.ember.placedBrazier;
-    const enabled=this.cabin ? prefs.fire || prefs.lighting : this.outdoors ? prefs.water || prefs.foliage : royalLit || EFFECT_KEYS.some(k=>prefs[k]);
+    const enabled=this.cabin ? prefs.fire || prefs.lighting : this.outdoors ? prefs.water || prefs.foliage || (this.scene.mapname==='m5' && prefs.fire) : royalLit || EFFECT_KEYS.some(k=>prefs[k]);
     if(!enabled){this.image.setVisible(false);return;}
     const changed=this.visibleSet!==this.scene.lastSeenTiles || this.previousPrefs!==prefs;
     if(!changed && time-this.lastFrame<FRAME_MS)return;
@@ -509,6 +554,7 @@ export default class CastleEffects {
     if(!this.cabin && prefs.water)this.drawWater(t);
     else {this.wake=[];this.lastShipPosition=null;}
     if(!this.cabin && prefs.foliage)this.drawFoliage(t);
+    if(this.outdoors && this.scene.mapname==='m5' && prefs.fire)this.drawLava(t);
     // A hidden flame may illuminate a visible floor through an unoccluded
     // ray; the flame itself never renders outside the current FOV.
     let lights=this.lights.filter(l=>this.tiles.some(tile=>distance(tile,l.anchor)<l.radius+40));
@@ -537,6 +583,6 @@ export default class CastleEffects {
   destroy() {
     if(this.image?.scene)this.image.destroy();
     if(this.scene.textures.exists(this.textureKey))this.scene.textures.remove(this.textureKey);
-    this.crowns=[];this.tiles=[];this.artMask=null;this.outdoorCanopyMask=null;this.outdoorFoliageLayer=null;this.image=null;
+    this.crowns=[];this.tiles=[];this.artMask=null;this.outdoorCanopyMask=null;this.outdoorFoliageLayer=null;this.lavaMask=null;this.lavaLayer=null;this.image=null;
   }
 }

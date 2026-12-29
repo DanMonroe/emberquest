@@ -7,6 +7,7 @@ module('Unit | Utility | regional-terrain', function() {
     assert.strictEqual(patches.reduce((sum,p)=>sum+p.width*p.height,0),3527*3564);
     assert.strictEqual(new Set(patches.map(p=>p.key)).size,16);
     assert.deepEqual(regionalPatches('m4'),patches);
+    assert.deepEqual(regionalPatches('m5'),patches);
     assert.deepEqual(regionalPatches('castle'),[]);
   });
   test('visible regions get priority and low zoom uses base terrain', function(assert) {

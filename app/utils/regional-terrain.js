@@ -7,7 +7,7 @@ export const REGION_LIMIT = 9;
 export const REGION_LOAD_LIMIT = 2;
 
 export function regionalPatches(mapName) {
-  if (!['m4','m8'].includes(mapName)) return [];
+  if (!['m4','m5','m8'].includes(mapName)) return [];
   return Array.from({length: GRID * GRID}, (_, i) => {
     const col = i % GRID, row = Math.floor(i / GRID);
     const x = Math.floor(col * WORLD_WIDTH / GRID);

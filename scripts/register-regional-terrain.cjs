@@ -6,7 +6,7 @@
 // artwork may be marked detail:true and is feathered over the mosaic.
 const fs=require('fs'), path=require('path'), os=require('os'), {execFileSync}=require('child_process');
 const [mapName,manifestPath,basePath,fullPath]=process.argv.slice(2);
-if(!['m4','m8'].includes(mapName)||!manifestPath||!basePath||!fullPath)throw Error('Specify map, manifest, previous full painting and output.');
+if(!['m4','m5','m8'].includes(mapName)||!manifestPath||!basePath||!fullPath)throw Error('Specify map, manifest, previous full painting and output.');
 const W=3527,H=3564,S=1.25, P=x=>Math.round(x*S), PW=P(W), PH=P(H);
 const mapRoot=path.resolve(__dirname,'../public/images/maps'), original=path.join(mapRoot,mapName+'-min.png');
 const output=path.join(mapRoot,'hd/regions',mapName);
@@ -16,11 +16,17 @@ const rgb=(file,args=[])=>magick([file,...args,'-alpha','off','-depth','8','rgb:
 const clamp=(n,a=0,b=1)=>Math.max(a,Math.min(b,n)), smooth=n=>{n=clamp(n);return n*n*(3-2*n)};
 const water=(r,g,b)=>b>r*1.17&&g>r*1.07&&b>g*.8;
 const tan=(r,g,b)=>r>g*.95&&g>b*1.12;
+const lava=(r,g,b)=>r>105&&r>g*1.55&&r>b*1.7&&g>b*1.1;
+const ash=(r,g,b)=>!lava(r,g,b)&&Math.max(r,g,b)-Math.min(r,g,b)<65&&r>45&&b>30;
 const rock=(r,g,b)=>Math.min(r,g,b)>70&&Math.max(r,g,b)-Math.min(r,g,b)<55;
 const tree=(r,g,b)=>g>r*.9&&g>b*1.01&&((g<99&&r<82)||(b>r*.92&&g<110));
 const src=fs.readFileSync(path.resolve(__dirname,'../node_modules/emberquest-map-data/tiledata',mapName+'.js'),'utf8');
-const map=Function('constants',src.replace(/^import.*\n/,'').replace('export default','return'))({FLAGS:{SPECIAL:new Proxy({}, {get:(_,k)=>({value:k})})}});
+const constants=Function(fs.readFileSync(path.resolve(__dirname,'../node_modules/emberquest-map-data/tiledata/constants.js'),'utf8').replace(/export\s*\{\s*constants\s*\};?/, 'return constants;'))();
+const map=Function('constants',src.replace(/^import.*\n/,'').replace('export default','return'))(constants);
 function kind(w){
+  if(mapName==='m5' && /^Ql/.test(w))return 'lava';
+  if(mapName==='m5' && /^Z/.test(w))return 'ash';
+  if(mapName==='m5' && /^S/.test(w))return 'swamp';
   if(w.includes('^B'))return 'bridge';
   if(/\^(?:V|L|Q|G)/.test(w))return 'feature';
   if(w.startsWith('W'))return 'water';
@@ -36,6 +42,37 @@ const cores=regions.filter(r=>!r.detail);
 if(cores.length!==16||cores.reduce((s,r)=>s+r.width*r.height,0)!==W*H||new Set(cores.map(r=>r.key)).size!==16)throw Error('Expected sixteen covering regions.');
 const source=rgb(original,['-resize',PW+'x'+PH+'!']);
 const base=rgb(basePath,['-resize',PW+'x'+PH+'!']);
+// Estimate bathymetry from the authoritative coastline, not the painting.
+// Work on a coarse world-wide grid to ensure smooth depth across chunk seams.
+const DEPTH_STEP=4, DW=Math.ceil(PW/DEPTH_STEP), DH=Math.ceil(PH/DEPTH_STEP);
+const depth=new Float32Array(DW*DH);
+for(let y=0;y<DH;y++)for(let x=0;x<DW;x++){
+  const i=(Math.min(PH-1,y*DEPTH_STEP)*PW+Math.min(PW-1,x*DEPTH_STEP))*3;
+  depth[y*DW+x]=water(source[i],source[i+1],source[i+2])?1e6:0;
+}
+// A two-pass chamfer transform with diagonal weights approximates distance
+// from land without creating separate bands in narrow rivers.
+for(let y=0;y<DH;y++)for(let x=0;x<DW;x++){
+  const i=y*DW+x; let d=depth[i];
+  if(x>0)d=Math.min(d,depth[i-1]+1);
+  if(y>0){d=Math.min(d,depth[i-DW]+1);
+    if(x>0)d=Math.min(d,depth[i-DW-1]+Math.SQRT2);
+    if(x<DW-1)d=Math.min(d,depth[i-DW+1]+Math.SQRT2);}
+  depth[i]=d;
+}
+for(let y=DH-1;y>=0;y--)for(let x=DW-1;x>=0;x--){
+  const i=y*DW+x; let d=depth[i];
+  if(x<DW-1)d=Math.min(d,depth[i+1]+1);
+  if(y<DH-1){d=Math.min(d,depth[i+DW]+1);
+    if(x>0)d=Math.min(d,depth[i+DW-1]+Math.SQRT2);
+    if(x<DW-1)d=Math.min(d,depth[i+DW+1]+Math.SQRT2);}
+  depth[i]=d;
+}
+function waterDepth(x,y){
+  const fx=x/DEPTH_STEP,fy=y/DEPTH_STEP,ix=Math.min(DW-1,Math.floor(fx)),iy=Math.min(DH-1,Math.floor(fy));
+  const jx=Math.min(DW-1,ix+1),jy=Math.min(DH-1,iy+1),a=fx-ix,b=fy-iy;
+  return DEPTH_STEP/S*((depth[iy*DW+ix]*(1-a)+depth[iy*DW+jx]*a)*(1-b)+(depth[jy*DW+ix]*(1-a)+depth[jy*DW+jx]*a)*b);
+}
 function sample(buf,w,h,x,y,c){
   x=clamp(x,0,w-1);y=clamp(y,0,h-1);
   const xx=Math.floor(x),yy=Math.floor(y),x2=Math.min(w-1,xx+1),y2=Math.min(h-1,yy+1),fx=x-xx,fy=y-yy;
@@ -52,6 +89,9 @@ function score(buf,w,h,x,y,predicate){
 }
 function likelihood(k,r,g,b){
   const w=water(r,g,b),f=tree(r,g,b),d=tan(r,g,b),m=rock(r,g,b);
+  if(k==='lava')return lava(r,g,b)?4:-5;
+  if(k==='ash')return ash(r,g,b)&&!w?2:-3;
+  if(k==='swamp')return !w&&d?1:-.5;
   if(k==='water')return w?3:-4;
   if(w)return -3;
   if(k==='forest')return f?1.5:-1;
@@ -93,13 +133,16 @@ function register(r){
     const [dx,dy]=offset(clamp(x,0,r.sw-1),clamp(y,0,r.sh-1)), a=Math.round(x+dx),b=Math.round(y+dy);
     const w=score(low,r.sw,r.sh,a,b,water),f=score(low,r.sw,r.sh,a,b,tree),d=score(low,r.sw,r.sh,a,b,tan),m=score(low,r.sw,r.sh,a,b,rock);
     let confidence=.95;
+    if(t.k==='lava')confidence=score(low,r.sw,r.sh,a,b,lava)>.35?.85:.12;
+    if(t.k==='ash')confidence=score(low,r.sw,r.sh,a,b,ash)>.5&&w<.1?.95:.25;
+    if(t.k==='swamp')confidence=(d+f)>.3&&w<.1?.8:.2;
     if(t.k==='water')confidence=w>.5?1:.15;
     if(t.k==='grass')confidence=w>.15||m>.5||f>.65?.12:.98;
     if(t.k==='forest')confidence=f>.25&&w<.1?.95:.3;
     if(t.k==='road')confidence=(d+m)>.45&&w<.1?.95:.2;
     if(t.k==='mountain')confidence=m>.35&&w<.1?.92:.35;
     if(t.k==='feature')confidence=.35; // preserve fortification shapes
-    if(t.k==='bridge')confidence=(d+m)>.35&&w<.45?.9:.15;
+    if(t.k==='bridge')confidence=mapName==='m5'?.25:(d+m)>.35&&w<.45?.9:.15;
     if(t.k==='hill')confidence=w<.1&&f<.5?.9:.2;
     if(confidence<.4)mismatches++;total++;
     for(let j=-36;j<=36;j++){
@@ -119,6 +162,8 @@ function register(r){
     // The original raster shoreline has final authority. Preserve original
     // water/land correspondence rather than letting AI shift water hexes.
     if(water(source[k],source[k+1],source[k+2])!==water(ar,ag,ab))a*=.08;
+    // Volcanic danger pixels must never appear on an originally safe tile.
+    if(mapName==='m5' && lava(source[k],source[k+1],source[k+2])!==lava(ar,ag,ab))a=0;
     sum+=a;
     out[j]=Math.round(base[k]*(1-a)+ar*a);
     out[j+1]=Math.round(base[k+1]*(1-a)+ag*a);
@@ -162,7 +207,16 @@ try{
         const i=((gy-r.oy)*r.rw+gx-r.ox)*3;
         red=red*(1-a)+r.rgb[i]*a;green=green*(1-a)+r.rgb[i+1]*a;blue=blue*(1-a)+r.rgb[i+2]*a;
       }
-      chunk[j]=complete[k]=Math.round(red);chunk[j+1]=complete[k+1]=Math.round(green);chunk[j+2]=complete[k+2]=Math.round(blue);
+      // Water color is baked into each region but computed in global coordinates.
+// Light aqua shelves and dark blue depths preserve original water boundaries
+// and the texture of the painting. A soft ramp avoids banding.
+      if(water(source[k],source[k+1],source[k+2]) && water(red,green,blue)){
+        const d=waterDepth(gx,gy), shallow=1-smooth(d/80), deep=smooth((d-65)/160);
+        red=red*(1-.18*deep)+12*shallow;
+        green=green*(1-.37*deep)+39*shallow;
+        blue=blue*(1-.13*deep)+30*shallow;
+      }
+      chunk[j]=complete[k]=Math.round(clamp(red,0,255));chunk[j+1]=complete[k+1]=Math.round(clamp(green,0,255));chunk[j+2]=complete[k+2]=Math.round(clamp(blue,0,255));
     }
     const raw=path.join(tmp,'chunk.rgb');fs.writeFileSync(raw,chunk);
     magick(['-size',w+'x'+h,'-depth','8','rgb:'+raw,'-quality','87',path.join(output,core.key+'.webp')]);

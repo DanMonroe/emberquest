@@ -1701,6 +1701,7 @@ export default class AgentPoolService extends Service {
       Object.assign(baseAgentclone, {
         id: agentId++,
         name: 'Wose Sapling',
+        hdArt: 'hd-wose-sapling',
         animeframes: {
           rest: {yoyo: true, key: 'wose-sapling-rest', prefix: 'woses/wose-sapling', start: 1, end: 1, rate: 3},
           attack: {key: 'wose-sapling-attack', prefix: 'woses/wose-sapling', start: 2, end: 3, rate: 3, repeat: -1, delays: { frameNum: 3, delay: 300 }}
@@ -1713,6 +1714,7 @@ export default class AgentPoolService extends Service {
       Object.assign(baseAgentclone, {
         id: agentId++,
         name: 'Wose Elder',
+        hdArt: 'hd-wose-elder',
         animeframes: {
           rest: {yoyo: true, key: 'wose-elder-rest', prefix: 'woses/wose-elder', start: 1, end: 1, rate: 3},
           attack: {key: 'wose-elder-attack', prefix: 'woses/wose-elder-attack-', start: 1, end: 2, rate: 3, repeat: -1, delays: { frameNum: 2, delay: 300 }}
@@ -1725,10 +1727,11 @@ export default class AgentPoolService extends Service {
       Object.assign(baseAgentclone, {
         id: agentId++,
         name: 'Wose Shaman',
+        hdArt: 'hd-wose-shaman',
         animeframes: {
           rest: {yoyo: true, key: 'wose-shaman-rest', prefix: 'woses/wose-shaman', start: 1, end: 1, rate: 3},
           attack: {key: 'wose-shaman-attack', prefix: 'woses/wose-shaman-attack-', start: 1, end: 2, rate: 3, repeat: -1, delays: { frameNum: 2, delay: 300 }},
-          range: {key: 'wose-shaman-attack', prefix: 'woses/wose-shaman-ranged-', start: 1, end: 2, rate: 3, repeat: -1, delays: { frameNum: 4, delay: 300 }}
+          range: {key: 'wose-shaman-range', prefix: 'woses/wose-shaman-ranged-', start: 1, end: 2, rate: 3, repeat: -1, delays: { frameNum: 4, delay: 300 }}
         },
         inventory: [
           { bodypart: constants.INVENTORY.BODYPART.RIGHT_HAND, items: [{ itemId: 5006 } ]},

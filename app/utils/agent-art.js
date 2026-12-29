@@ -13,7 +13,16 @@ export const CUTTER_HD_TEXTURE = 'hd-cutter';
 export const CUTTER_HD_FRAMES = ['ships/cutter1.png'];
 export const WOODLAND_HD_TEXTURE = 'hd-woodland-animals';
 export const WOODLAND_HD_FRAMES = ['animals/bear1.png', ...Array.from({length:3},(_,i)=>'animals/rabbit-attack'+(i+1)+'.png')];
+export const WOSE_HD_TEXTURE = 'hd-woses';
+export const WOSE_HD_ART = {
+  'hd-wose-sapling': ['wose-sapling1','wose-sapling2','wose-sapling3'],
+  'hd-wose-elder': ['wose-elder1','wose-elder-attack-1','wose-elder-attack-2'],
+  'hd-wose-shaman': ['wose-shaman1','wose-shaman-attack-1','wose-shaman-attack-2','wose-shaman-ranged-1','wose-shaman-ranged-2']
+};
 const HD_ART = {
+  ...Object.fromEntries(Object.entries(WOSE_HD_ART).map(([name,frames])=>[
+    name,{key:WOSE_HD_TEXTURE,frames:frames.map(frame=>'woses/'+frame+'.png'),scale:4}
+  ])),
   [WOODLAND_HD_TEXTURE]: {key:WOODLAND_HD_TEXTURE,frames:WOODLAND_HD_FRAMES,scale:4},
   [OGRE_HD_TEXTURE]: {key:OGRE_HD_TEXTURE,frames:OGRE_HD_FRAMES,scale:4},
   [DOG_HD_TEXTURE]: {key:DOG_HD_TEXTURE,frames:DOG_HD_FRAMES,scale:4},
