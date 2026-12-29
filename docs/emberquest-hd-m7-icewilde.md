@@ -19,3 +19,9 @@ The existing `/play?map=…&x=…&y=…&fog=soft` URL parameters select the star
 
 ## Encounter art
 16 previously unrepainted enemy types (68 active original frame IDs), three HD atlases, and closed/open coffin textures are included. The remaining three types already have HD art. Original action names, frame cadence, logical frame size and collision stay unchanged. Longer original actions reuse the new key poses. The original Classic sprites remain available. Static checks validated the map dimensions, coordinate links, and every atlas frame; live-device gameplay verification remains a review task.
+
+## Review polish
+- Igloo: compact bedroll, woven rug, wall-side supplies, brazier and two animated lanterns. The three light anchors use existing walkable tiles; the existing exit, chest and collision topology are untouched. The props are decorative, not new obstacles.
+- Hill Cemetery: moonlit gray-green grass, skeletal trees, weathered stones, subtle painted ground mist. Preserve gates, paths, cache and existing tile/encounter data.
+- Existing skeletons in the cemetery use six HD ground-emergence poses, then the same HD idle. The first patrol is delayed by 875 ms for the animation, and combat/despawn cancels any return-to-patrol action. No changes to encounter rates, levels, damage or other skeletons. Classic or missing assets retain the original immediate spawn.
+- Soft fog applies to all maps (no per-map allowlist), with the original darkness/FOV authoritative; use `fog=classic` to compare.

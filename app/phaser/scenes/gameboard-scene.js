@@ -7,6 +7,7 @@ import SignPost from "../signpost";
 import config from 'emberquest/config/environment';
 import applyHDMapCollision from 'emberquest/utils/hd-map-collision';
 import CastleEffects from 'emberquest/utils/castle-effects';
+import { startCemeteryEmergence } from 'emberquest/utils/cemetery-emergence';
 import { cabinArt, cabinTextureKey } from 'emberquest/utils/cabin-art';
 import RegionalTerrain, { regionalPatches } from 'emberquest/utils/regional-terrain';
 import { outdoorHDPatches, groundsTextureKey } from 'emberquest/utils/grounds-art';
@@ -398,10 +399,10 @@ export class GameboardScene extends Phaser.Scene {
 
     agentContainer.setVisibility();
 
-    // if (agentObject.objectConfig.patrol.tiles.length) {
-    if (agentObject.objectConfig.patrol.method !== 'static') {
-      agentContainer.transitionToPatrol();
-    }
+    const startPatrol=()=>{
+      if (agentObject.objectConfig.patrol.method !== 'static') agentContainer.transitionToPatrol();
+    };
+    if (!startCemeteryEmergence(agentContainer,startPatrol)) startPatrol();
   }
 
   createDoors() {

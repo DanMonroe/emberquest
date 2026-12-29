@@ -1,3 +1,4 @@
+import { CEMETERY_EMERGENCE_TEXTURE } from 'emberquest/utils/cemetery-emergence';
 import { ICEWILDE_HD_ART } from 'emberquest/utils/icewilde-art';
 import { VOLCANIC_HD_ART } from 'emberquest/utils/volcanic-art';
 import { HD_CHEST_CLOSED, HD_CHEST_OPEN } from 'emberquest/utils/item-art';
@@ -120,6 +121,7 @@ export class BootScene extends Phaser.Scene {
 
     this.load.multiatlas('eq_sprites', '/images/sprites/eq_sprites.json', '/images/sprites');
     if (this.ember.debug?.art !== 'classic') {
+      this.load.atlas(CEMETERY_EMERGENCE_TEXTURE, '/images/agents/hd/cemetery-emergence.webp', '/images/agents/hd/cemetery-emergence.json');
       this.load.atlas('hd-young-ogre', '/images/agents/hd/young-ogre.webp', '/images/agents/hd/young-ogre.json');
       this.load.atlas('hd-dog', '/images/agents/hd/dog.webp', '/images/agents/hd/dog.json');
       this.load.atlas('hd-woodland-animals', '/images/agents/hd/woodland-animals.webp', '/images/agents/hd/woodland-animals.json');
