@@ -203,7 +203,7 @@ export default class MapService extends Service {
     // HD experiment: use the same logical tiles and authoritative fog polygons.
     // Keep the classic fallback if the renderer is unsupported.
     scene.softFog = null;
-    if (scene.mapname === 'castle' && (!scene.ember.debug || scene.ember.debug.fog !== 'classic')) {
+    if (['castle', 'intro2'].includes(scene.mapname) && (!scene.ember.debug || scene.ember.debug.fog !== 'classic')) {
       try {
         scene.softFog = new SoftFog(scene, board);
       } catch (error) {

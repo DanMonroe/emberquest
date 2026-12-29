@@ -23,8 +23,8 @@
               <input type="range" min="0" step="10" max="100" value="{{this.musicVolume}}" class="ui-slider" id="myRange" {{on "input" (fn this.setMusicVolume this)}}>
               <span class="glyphicon glyphicon-volume-up"></span>
             </div>
-            <section class="visual-effects" aria-label="Castle visual effects">
-              <h4>Castle Visual Effects</h4>
+            <section class="visual-effects" aria-label="Map visual effects">
+              <h4>Map Visual Effects</h4>
               <p>Disable effects to reduce motion or improve performance. Gameplay and fog are unchanged.</p>
               <div class="effect-presets">
                 <button class="btn styled btn-primary" type="button" {{on "click" (fn this.setEffects true)}}>All effects</button>

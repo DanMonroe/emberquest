@@ -3,6 +3,7 @@
 // Nothing here changes map data, sprite visibility, inventory or progression.
 import { EFFECT_KEYS } from './effect-preferences';
 import { castleTerrainGroup } from './castle-line-of-sight';
+import { groundsTextureKey, isGroundsFoliage, isGroundsWater } from './grounds-art';
 
 const ART_SCALE = 3042 / 1000;
 const TAU = Math.PI * 2;
@@ -75,7 +76,9 @@ export function flicker(time, seed) {
 }
 
 export default class CastleEffects {
-  constructor(scene, patches) {
+  constructor(scene, patches, outdoors = false) {
+    this.outdoors = outdoors;
+    this.patchTextureKey = outdoors ? groundsTextureKey : key => 'castle_hd_' + key;
     this.scene = scene;
     this.patches = patches;
     this.lastFrame = -Infinity;
@@ -85,7 +88,7 @@ export default class CastleEffects {
     this.texture.setFilter(0);
     this.ctx = this.texture.getContext();
     this.image = scene.add.image(0, 0, this.textureKey).setOrigin(0).setVisible(false);
-    this.lights = TORCHES.map(t => ({ ...t }));
+    this.lights = outdoors ? [] : TORCHES.map(t => ({ ...t }));
     this.crowns = [];
     this.visibleSet = null;
     this.tiles = [];
@@ -119,9 +122,18 @@ export default class CastleEffects {
   }
 
   initializeCrowns() {
-    this.crowns = SWAY.flatMap(item => {
+    // Register foliage only to sight-cost forest tiles, not open paths.
+    const sway = this.outdoors ? this.scene.data.get('tileAttributes').flatMap(row =>
+      row.filter(tile => isGroundsFoliage(tile.w)).flatMap(tile => {
+        const p = this.scene.board.tileXYToWorldXY(tile.x, tile.y);
+        const x = p.x, y = p.y - 4, rx = 19, ry = 23;
+        const patch = this.patches.find(q => x-rx >= q.x && x+rx <= q.x+q.width &&
+          y-ry >= q.y && y+ry <= q.y+q.height);
+        return patch ? [{ key: patch.key, x, y, rx, ry, seed: tile.x*1.7+tile.y*2.1 }] : [];
+      })) : SWAY;
+    this.crowns = sway.flatMap(item => {
       const patch = this.patches.find(p => p.key === item.key);
-      const key = 'castle_hd_'+item.key;
+      const key = this.patchTextureKey(item.key);
       if (!patch || !this.scene.textures.exists(key)) return [];
       const src = this.scene.textures.get(key).getSourceImage();
       const {x,y,rx,ry}=item;
@@ -151,7 +163,7 @@ export default class CastleEffects {
     const c = mask.getContext('2d', {willReadFrequently:true});
     c.drawImage(map,0,0,mask.width,mask.height);
     this.patches.forEach(p=>{
-      const key='castle_hd_'+p.key;
+      const key=this.patchTextureKey(p.key);
       if(this.scene.textures.exists(key)){
         c.drawImage(this.scene.textures.get(key).getSourceImage(),p.x/2,p.y/2,p.width/2,p.height/2);
       }
@@ -189,7 +201,7 @@ export default class CastleEffects {
 
   drawWater(t) {
     const c=this.ctx;
-    this.tiles.filter(tile=>tile.attrs.w==='Wot' || tile.attrs.w==='Ww^Ewf').forEach(tile=>{
+    this.tiles.filter(tile=>this.outdoors ? isGroundsWater(tile.attrs.w) : tile.attrs.w==='Wot' || tile.attrs.w==='Ww^Ewf').forEach(tile=>{
       c.save(); c.beginPath(); polygon(c,tile.points); c.clip();
       for(let i=0;i<4;i++){
         const seed=tile.x*0.013+tile.y*0.021+i*2.13;
@@ -202,6 +214,7 @@ export default class CastleEffects {
       }
       c.restore();
     });
+    if (this.outdoors) return;
     FOUNTAINS.forEach((p,i)=>{
       if(!this.visibleAt(p.x,p.y)) return;
       for(let j=0;j<7;j++){
@@ -371,15 +384,15 @@ export default class CastleEffects {
   update(time) {
     const prefs=this.scene.ember.gameManager.effectPreferences;
     if(!this.scene.board || !prefs || !this.scene.lastSeenTiles) return;
-    const brazier=this.scene.getSpriteByName('brazier');
+    const brazier=this.outdoors ? null : this.scene.getSpriteByName('brazier');
     // Existing gameplay brazier frame animation may be paused cosmetically,
     // never hide or expose the object, change its alpha or trigger its actions.
     if(brazier?.anims?.currentAnim) {
       if(!prefs.fire && !brazier.anims.isPaused)brazier.anims.pause();
       if(prefs.fire && brazier.anims.isPaused)brazier.anims.resume();
     }
-    const royalLit=!!this.scene.ember.placedBrazier;
-    const enabled=royalLit || EFFECT_KEYS.some(k=>prefs[k]);
+    const royalLit=!this.outdoors && !!this.scene.ember.placedBrazier;
+    const enabled=this.outdoors ? prefs.water || prefs.foliage : royalLit || EFFECT_KEYS.some(k=>prefs[k]);
     if(!enabled){this.image.setVisible(false);return;}
     const changed=this.visibleSet!==this.scene.lastSeenTiles || this.previousPrefs!==prefs;
     if(!changed && time-this.lastFrame<FRAME_MS)return;

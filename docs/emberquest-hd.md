@@ -234,3 +234,32 @@ data specifies it), and opaque blockers need distinct visual cues. Confirm
 fog of war from both sides of walls, doors, cliffs, foliage and other tall
 objects, and preserve equipment-based visibility effects. A slow tile
 may still be transparent; a fast/passable tile need not be transparent.
+
+### Castle Grounds North (intro2) — outdoor remaster
+
+The map has 22 columns × 19 rows. The source terrain data remains unchanged.
+The original grid is flat-top, with center coordinates
+`(10 + 54*x, 36 + 72*y - 36*(x % 2))`. New art is assembled from a generated
+terrain atlas and feathered across the registered hex boundaries. Four
+1728 × 1998 WebP quadrants display at 576 × 666 logical pixels. Load all four
+or fall back to Classic; `?art=classic` also selects the original directly.
+
+- Road: speed 1.2, sight cost 1; open dirt and small stones.
+- Meadow: speed 1, sight cost 1; low varied grass and flowers.
+- Forest: usually speed 0.65, sight cost 5; tall firs and broadleaf crowns.
+  One forest hex has speed 1 but the same sight cost.
+- Hills: speed 0.7, sight cost 1; low grassy or dry rocky terrain.
+- Swamp: speed 0.3, sight cost 1; low wet reeds, not a tall obstacle.
+- Mountain: distinguish partial sight cost 7, full blocker 128, and
+  air-only terrain with sight cost 1. Travel flags remain authoritative.
+- Water: original sea/air travel flags; bridge tiles permit land travel.
+  Keep the two bridge approaches, the castle entrance, north exit,
+  sign and chest positions, and the young ogre's original patrol.
+- Soft fog now runs on this map; `?fog=classic` remains available.
+- Existing water and foliage preferences animate only visible terrain
+  with the same capped canvas budget. Water effects exclude bridge tiles.
+  Castle-only flame and light effects are not carried into the grounds.
+  Daylight shadows are painted into the art.
+
+The enemy's current animated sprite and all combat logic are unchanged.
+No progression, agent stats, map data, chest, loot or portal changes.

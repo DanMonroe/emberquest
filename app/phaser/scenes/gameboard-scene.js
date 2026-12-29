@@ -7,6 +7,7 @@ import SignPost from "../signpost";
 import config from 'emberquest/config/environment';
 import applyHDMapCollision from 'emberquest/utils/hd-map-collision';
 import CastleEffects from 'emberquest/utils/castle-effects';
+import { GROUNDS_HD_PATCHES, groundsTextureKey } from 'emberquest/utils/grounds-art';
 import { castleTerrainGroup } from 'emberquest/utils/castle-line-of-sight';
 
 // Visual patches use the original castle map's logical pixel coordinates.
@@ -134,6 +135,14 @@ export class GameboardScene extends Phaser.Scene {
         const textureKey = `castle_hd_${key}`;
         if (!this.textures.exists(textureKey)) {
           this.load.image(textureKey, `/images/maps/hd/gates/${key}.webp`);
+        }
+      });
+    }
+    if (this.useGroundsHDArt()) {
+      GROUNDS_HD_PATCHES.forEach(({ key }) => {
+        const textureKey = groundsTextureKey(key);
+        if (!this.textures.exists(textureKey)) {
+          this.load.image(textureKey, `/images/maps/hd/intro2-${key}.webp`);
         }
       });
     }
@@ -600,6 +609,10 @@ export class GameboardScene extends Phaser.Scene {
     return this.mapname === 'castle' && (!this.ember.debug || this.ember.debug.art !== 'classic');
   }
 
+  useGroundsHDArt() {
+    return this.mapname === 'intro2' && this.ember.debug?.art !== 'classic';
+  }
+
   configureBoard() {
     this.cameras.main.zoom = this.ember.cameraMainZoom;
 
@@ -620,14 +633,24 @@ export class GameboardScene extends Phaser.Scene {
       });
     }
 
+    // All four quadrants must load; never mix a partial terrain replacement
+    // with classic terrain on one map.
+    const groundsReady = this.useGroundsHDArt() && GROUNDS_HD_PATCHES.every(({key}) =>
+      this.textures.exists(groundsTextureKey(key)));
+    if (groundsReady) {
+      GROUNDS_HD_PATCHES.forEach(({ key, x, y, width, height }) => {
+        this.add.image(x, y, groundsTextureKey(key)).setOrigin(0).setDisplaySize(width, height);
+      });
+    }
+
     // Insert the effects after the registered artwork but before board/fog,
     // so even the original fog polygons remain above it.
     this.castleEffects = null;
-    if (this.useCastleHDArt()) {
+    if (this.useCastleHDArt() || groundsReady) {
       try {
-        this.castleEffects = new CastleEffects(this, CASTLE_HD_PATCHES);
+        this.castleEffects = new CastleEffects(this, groundsReady ? GROUNDS_HD_PATCHES : CASTLE_HD_PATCHES, groundsReady);
       } catch (error) {
-        console.warn('Castle effects unavailable; using static artwork', error);
+        console.warn('Map effects unavailable; using static artwork', error);
       }
     }
 
@@ -792,7 +815,7 @@ export class GameboardScene extends Phaser.Scene {
       try {
         this.castleEffects.update(time);
       } catch (error) {
-        console.warn('Castle effects failed; using static artwork', error);
+        console.warn('Map effects failed; using static artwork', error);
         this.castleEffects.destroy();
         this.castleEffects = null;
       }
