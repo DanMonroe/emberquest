@@ -25,3 +25,7 @@ The existing `/play?map=…&x=…&y=…&fog=soft` URL parameters select the star
 - Hill Cemetery: moonlit gray-green grass, skeletal trees, weathered stones, subtle painted ground mist. Preserve gates, paths, cache and existing tile/encounter data.
 - Existing skeletons in the cemetery use six HD ground-emergence poses, then the same HD idle. The first patrol is delayed by 875 ms for the animation, and combat/despawn cancels any return-to-patrol action. No changes to encounter rates, levels, damage or other skeletons. Classic or missing assets retain the original immediate spawn.
 - Soft fog applies to all maps (no per-map allowlist), with the original darkness/FOV authoritative; use `fog=classic` to compare.
+
+## Deterministic special-spawn review
+[Watch a skeleton emerge in the cemetery](https://deploy-preview-42--eager-shaw-5f97a8.netlify.app/play?map=cemetery&x=20&y=16&fog=soft&spawnpreview=skeleton).
+The explicit `spawnpreview=skeleton` option is restricted to the PR 42 Netlify deploy host, cemetery, and HD art. It selects the existing (21,15) skeleton-capable location, suppresses random encounters for the review scene, and triggers the real skeleton spawn after 2.5 seconds. The preview has four frames per second (half speed) so the poses are easy to see; regular gameplay remains eight frames per second. Refresh to replay. The same review registry can support future special entries or death animations; production and ordinary links retain normal encounters.

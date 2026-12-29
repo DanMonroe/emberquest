@@ -1,0 +1,20 @@
+// Deliberate review scenarios are opt-in and restricted to the HD draft deploy.
+export const PREVIEW_HOST='deploy-preview-42--eager-shaw-5f97a8.netlify.app';
+export const PREVIEW_SPAWN_DELAY=2500;
+export function specialSpawnPreview(hostname,map,kind,art){
+  if(hostname!==PREVIEW_HOST||art==='classic')return null;
+  if(map==='cemetery'&&kind==='skeleton')return {agent:'skeleton',x:21,y:15,rate:4};
+  return null;
+}
+export function sceneSpawnPreview(scene){
+  return specialSpawnPreview(typeof window==='undefined'?'':window.location.hostname,scene.mapname,scene.ember?.debug?.spawnpreview,scene.ember?.debug?.art);
+}
+// Never fabricate a location or an enemy not in the original encounter pool.
+export function findPreviewSpawn(groups,preview){
+  if(!preview||!Array.isArray(groups))return null;
+  for(let i=0;i<groups.length;i++){
+    const location=groups[i].locations?.find(p=>p.x===preview.x&&p.y===preview.y&&(p.pool||groups[i].globalPool||[]).includes(preview.agent));
+    if(location)return {groupIndex:i,location,agent:preview.agent};
+  }
+  return null;
+}

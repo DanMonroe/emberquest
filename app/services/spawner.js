@@ -6,6 +6,7 @@ import { timeout } from 'ember-concurrency';
 import { task } from 'ember-concurrency-decorators';
 import {Transport} from "../objects/models/transport";
 import {Agent} from "../objects/models/agent";
+import { sceneSpawnPreview, findPreviewSpawn, PREVIEW_SPAWN_DELAY } from 'emberquest/utils/spawn-preview';
 import { v4 } from "ember-uuid";
 // import { A as emberArray } from '@ember/array';
 
@@ -130,6 +131,19 @@ export default class SpawnerService extends Service {
       })
     }
 
+    // An explicit draft-deploy-only review scenario uses the real spawner,
+    // but replaces the random group for this scene with one nearby skeleton.
+    const preview=findPreviewSpawn(this.spawnLocations.agents,sceneSpawnPreview(scene));
+    if(preview){
+      scene.time.delayedCall(PREVIEW_SPAWN_DELAY,()=>{
+        if(this.scene!==scene || !scene.sys.isActive())return;
+        const player=scene.ember.playerContainer?.rexChess?.tileXYZ;
+        if(!player || (player.x===preview.location.x&&player.y===preview.location.y))return;
+        this.spawnAgent({agentSpawnerIndex:preview.groupIndex,type:constants.SPAWNER_TYPE.AGENT},preview);
+      });
+      return;
+    }
+
     // start all the spawners
     this.spawners.forEach(spawnerConfig => {
       this.spawnerTask.perform(spawnerConfig);
@@ -201,13 +215,13 @@ export default class SpawnerService extends Service {
     }
   }
 
-  spawnAgent(spawnerConfig) {
+  spawnAgent(spawnerConfig, preview=null) {
     try {
-      const location = this.pickRandomLocation(spawnerConfig);
+      const location = preview ? new LocationConfig(preview.location) : this.pickRandomLocation(spawnerConfig);
 
       if (location) {
 
-        const randomAgentFromPoolConfig = this.pickRandomAgentFromPool(location.config, spawnerConfig)
+        const randomAgentFromPoolConfig = preview ? new AgentConfig(this.agentPool.getAgentConfig(preview.agent)) : this.pickRandomAgentFromPool(location.config, spawnerConfig)
 
         // check any overriding properties from the map file spawner location and copy over base agent config
         if (location.config.patrol) {

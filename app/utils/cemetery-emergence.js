@@ -1,3 +1,5 @@
+import { sceneSpawnPreview } from './spawn-preview';
+
 // Presentation-only entrance for the existing cemetery skeleton. The real
 // agent stays on its original spawn tile and retains its original combat data.
 export const CEMETERY_EMERGENCE_TEXTURE = 'hd-cemetery-emergence';
@@ -23,20 +25,24 @@ export function startCemeteryEmergence(agent, startPatrol) {
   if (!frames || !sprite?.anims) return false;
   const idle=agent.ember.constants.AGENTSTATE.IDLE;
   const rest=agent.ember.constants.ANIMATION.KEY.REST;
-  const event='animationcomplete-'+CEMETERY_EMERGENCE_KEY;
+  const preview=sceneSpawnPreview(scene);
+  const key=preview?.agent==='skeleton' ? CEMETERY_EMERGENCE_KEY+'-preview' : CEMETERY_EMERGENCE_KEY;
+  const rate=preview?.agent==='skeleton' ? preview.rate : CEMETERY_EMERGENCE_RATE;
+  const duration=Math.ceil(frames.length*1000/rate);
+  const event='animationcomplete-'+key;
   const restore=()=>{
-    if (agent.active && sprite.scene && sprite.anims.currentAnim?.key===CEMETERY_EMERGENCE_KEY) agent.playAnimation(rest);
+    if (agent.active && sprite.scene && sprite.anims.currentAnim?.key===key) agent.playAnimation(rest);
   };
   try {
-    if (!scene.anims.exists(CEMETERY_EMERGENCE_KEY)) {
-      if (!scene.anims.create({key:CEMETERY_EMERGENCE_KEY,frames,frameRate:CEMETERY_EMERGENCE_RATE,repeat:0})) return false;
+    if (!scene.anims.exists(key)) {
+      if (!scene.anims.create({key,frames,frameRate:rate,repeat:0})) return false;
     }
     sprite.once(event,restore);
-    sprite.anims.play(CEMETERY_EMERGENCE_KEY);
+    sprite.anims.play(key);
     // Keep a stationary ground contact while this short entrance plays.
     // The normal combat system can immediately replace the animation; do
     // not override a pursuit, attack or death with the delayed patrol.
-    scene.time.delayedCall(CEMETERY_EMERGENCE_MS,()=>{
+    scene.time.delayedCall(duration,()=>{
       sprite.off(event,restore);
       if (!agent.active || agent.scene!==scene || !sprite.scene) return;
       restore();
