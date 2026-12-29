@@ -123,14 +123,9 @@ export default class CastleEffects {
 
   initializeCrowns() {
     // Register foliage only to sight-cost forest tiles, not open paths.
-    const sway = this.outdoors ? this.scene.data.get('tileAttributes').flatMap(row =>
-      row.filter(tile => isGroundsFoliage(tile.w)).flatMap(tile => {
-        const p = this.scene.board.tileXYToWorldXY(tile.x, tile.y);
-        const x = p.x, y = p.y - 4, rx = 19, ry = 23;
-        const patch = this.patches.find(q => x-rx >= q.x && x+rx <= q.x+q.width &&
-          y-ry >= q.y && y+ry <= q.y+q.height);
-        return patch ? [{ key: patch.key, x, y, rx, ry, seed: tile.x*1.7+tile.y*2.1 }] : [];
-      })) : SWAY;
+    // Outdoor canopies use a continuous transparent light mask instead of
+    // moving copies of painted ground. Keep the castle's existing sway.
+    const sway = SWAY;
     this.crowns = sway.flatMap(item => {
       const patch = this.patches.find(p => p.key === item.key);
       const key = this.patchTextureKey(item.key);
@@ -169,6 +164,7 @@ export default class CastleEffects {
       }
     });
     const pixels=c.getImageData(0,0,mask.width,mask.height);
+    if(this.outdoors) this.initializeOutdoorCanopyMask(pixels,mask.width,mask.height);
     for(let i=0;i<pixels.data.length;i+=4){
       const brightness=Math.max(pixels.data[i],pixels.data[i+1],pixels.data[i+2]);
       pixels.data[i+3]=Math.min(255,Math.max(0,(brightness-12)*255/32));
@@ -177,6 +173,61 @@ export default class CastleEffects {
     c.putImageData(pixels,0,0);
     this.artMask=mask;
     this.artMaskSize={width:map.width,height:map.height};
+  }
+
+  initializeOutdoorCanopyMask(pixels,width,height) {
+    // Build once from the flattened HD image. Green foliage is selected by
+    // its actual painted color, AND by the original forest tile data.
+    const mask=document.createElement('canvas');
+    mask.width=width;mask.height=height;
+    const c=mask.getContext('2d');
+    const color=c.createImageData(width,height);
+    for(let i=0;i<pixels.data.length;i+=4){
+      const r=pixels.data[i],g=pixels.data[i+1],b=pixels.data[i+2];
+      const green=Math.max(0,Math.min(1,(g-Math.max(r,b)+3)/25));
+      const light=Math.max(0,Math.min(1,(g-22)/55));
+      color.data[i]=color.data[i+1]=color.data[i+2]=255;
+      color.data[i+3]=Math.round(255*green*light);
+    }
+    c.putImageData(color,0,0);
+    const forest=document.createElement('canvas');
+    forest.width=width;forest.height=height;
+    const f=forest.getContext('2d');
+    f.scale(0.5,0.5);f.fillStyle='white';f.beginPath();
+    this.scene.data.get('tileAttributes').forEach(row=>row.forEach(tile=>{
+      if(isGroundsFoliage(tile.w)) polygon(f,this.scene.board.getGridPoints(tile.x,tile.y,true));
+    }));
+    f.fill();
+    c.globalCompositeOperation='destination-in';
+    c.filter='blur(3px)';c.drawImage(forest,0,0);
+    c.filter='none';c.globalCompositeOperation='source-over';
+    this.outdoorCanopyMask=mask;
+    this.outdoorFoliageLayer=document.createElement('canvas');
+    this.outdoorFoliageLayer.width=SIZE;this.outdoorFoliageLayer.height=SIZE;
+  }
+
+  drawOutdoorFoliage(t) {
+    if(!this.outdoorCanopyMask)this.initializeArtMask();
+    const {x,y,w,h}=this.bounds,extent=Math.max(w,h),scale=SIZE/extent;
+    const layer=this.outdoorFoliageLayer, c=layer.getContext('2d');
+    c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,SIZE,SIZE);
+    c.setTransform(scale,0,0,scale,-x*scale,-y*scale);
+    // Slow, irregular bands of faint sunlight pass through a continuous
+    // canopy. No pixels of the painted landscape are copied or displaced.
+    const spacing=120, phase=(t*9)%spacing;
+    for(let n=Math.floor((x-phase)/spacing)-1;n<=Math.ceil((x+w-phase)/spacing)+1;n++){
+      const p=n*spacing+phase;
+      const g=c.createLinearGradient(p-45,0,p+45,0);
+      g.addColorStop(0,'rgba(216,224,144,0)');
+      g.addColorStop(.45,'rgba(216,224,144,0.055)');
+      g.addColorStop(.65,'rgba(216,224,144,0.035)');
+      g.addColorStop(1,'rgba(216,224,144,0)');
+      c.fillStyle=g;c.fillRect(x,y,w,h);
+    }
+    c.globalCompositeOperation='destination-in';
+    c.drawImage(this.outdoorCanopyMask,0,0,this.artMaskSize.width,this.artMaskSize.height);
+    c.globalCompositeOperation='source-over';
+    this.ctx.drawImage(layer,x,y,extent,extent);
   }
 
   rebuildVisible() {
@@ -207,7 +258,7 @@ export default class CastleEffects {
         const seed=tile.x*0.013+tile.y*0.021+i*2.13;
         const phase=(t*0.34+seed)%1;
         const x=tile.x-20+phase*39, y=tile.y+Math.sin(seed*2)*19;
-        const a=0.09+0.21*Math.pow(Math.sin(phase*Math.PI),2);
+        const a=this.outdoors ? 0.018+0.07*Math.pow(Math.sin(phase*Math.PI),2) : 0.09+0.21*Math.pow(Math.sin(phase*Math.PI),2);
         c.strokeStyle='rgba(169,226,220,'+a+')';
         c.lineWidth=0.9;
         c.beginPath(); c.moveTo(x-7,y); c.quadraticCurveTo(x,y-1.8,x+9,y+0.3); c.stroke();
@@ -231,6 +282,7 @@ export default class CastleEffects {
   }
 
   drawFoliage(t) {
+    if(this.outdoors){this.drawOutdoorFoliage(t);return;}
     if (!this.crownsReady) {this.initializeCrowns();this.crownsReady=true;}
     const c=this.ctx;
     this.crowns.forEach(p=>{
@@ -434,6 +486,6 @@ export default class CastleEffects {
   destroy() {
     if(this.image?.scene)this.image.destroy();
     if(this.scene.textures.exists(this.textureKey))this.scene.textures.remove(this.textureKey);
-    this.crowns=[];this.tiles=[];this.artMask=null;this.image=null;
+    this.crowns=[];this.tiles=[];this.artMask=null;this.outdoorCanopyMask=null;this.outdoorFoliageLayer=null;this.image=null;
   }
 }

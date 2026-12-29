@@ -286,3 +286,29 @@ patrol, attributes, physics container, and damage/experience handling.
 Classic mode or any missing frame selects the original sprite. Other
 enemy types continue using the original atlas. See
 `scripts/render-ogre-hd.cjs` for reproducible frame assembly.
+
+### Castle Grounds North — continuous painting / no sticker overlays
+
+The third pass uses a single original AI-assisted landscape repaint, not
+individual scenery stamps. Natural shorelines, continuous tracks, tree
+canopies and woodland shadows, rock outcrops, and bridge abutments are
+painted together. The source canvas is 1166 × 1349; the registered image is
+resampled as one 2304 × 2664 canvas before splitting into four
+1152 × 1332 WebP quadrants (2× logical dimensions). This is a cohesive
+repaint, not a claim of 2× native generated detail.
+
+`scripts/register-intro2-painting.cjs` verifies center-color alignment
+against the original terrain and exports the four chunks. The current
+painting passed all 35 interior road centers and all 235 non-water/road
+centers; three of 88 water centers flagged for manual review are
+submerged reeds visually surrounded by water. Both bridge alignments,
+the source map's coastline and forest footprints were visually reviewed.
+No changes to tile data, agent patrol, movement, sight or game state.
+
+The outdoors foliage preference now produces a subtle transparent
+moving-light layer masked by actual painted green canopy and original
+forest terrain. It no longer displaces duplicated patches of trees,
+grass or roads. This is an ambient wind/light impression rather than
+individual branch deformation. Outdoor water glints have lower opacity.
+Castle animation is unchanged; both outdoor preferences still work
+independently and are clipped to current visible tiles.
