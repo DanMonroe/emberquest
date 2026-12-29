@@ -258,6 +258,7 @@ export default class AgentPoolService extends Service {
       Object.assign(baseAgentclone, {
         id: agentId++,
         name: 'Young Cyclop',
+        hdArt: 'hd-catchup-youngcyclop',
         animeframes: {
           rest: {yoyo: true, key: 'youngcycloprest', prefix: 'cyclops/youngcyclop/cyclop-', start: 1, end: 2, rate: 3, repeat: -1},
           attack: {key: 'youngcyclopattack', prefix: 'cyclops/youngcyclop/cyclop-attack-', start: 1, end: 3, rate: 12, delays: { frameNum: 2, delay: 300 }}
@@ -303,6 +304,7 @@ export default class AgentPoolService extends Service {
       Object.assign(baseAgentclone, {
         id: agentId++,
         name: 'Bandit',
+        hdArt: 'hd-catchup-humanoid_bandit',
         animeframes: {
           rest: {yoyo: true, key: 'humanoid_banditrest', prefix: 'humanoid/bandit/bandit', start: 1, end: 1, rate: 3, repeat: -1},
           attack: {key: 'humanoid_banditattack', prefix: 'humanoid/bandit/bandit-melee-', start: 1, end: 8, rate: 12, delays: { frameNum: 8, delay: 300 }}
@@ -316,6 +318,7 @@ export default class AgentPoolService extends Service {
       Object.assign(baseAgentclone, {
         id: agentId++,
         name: 'Outlaw',
+        hdArt: 'hd-catchup-humanoid_outlaw',
         animeframes: {
           rest: {yoyo: true, key: 'humanoid_outlawrest', prefix: 'humanoid/outlaw/outlaw', start: 1, end: 1, rate: 3, repeat: -1},
           attack: {key: 'humanoid_outlawattack', prefix: 'humanoid/outlaw/outlaw-melee-', start: 1, end: 3, rate: 12, delays: { frameNum: 3, delay: 300 }}
@@ -329,6 +332,7 @@ export default class AgentPoolService extends Service {
       Object.assign(baseAgentclone, {
         id: agentId++,
         name: 'Footpad',
+        hdArt: 'hd-catchup-humanoid_footpad',
         animeframes: {
           rest: {yoyo: true, key: 'humanoid_footpadrest', prefix: 'humanoid/footpad/footpad', start: 1, end: 1, rate: 3, repeat: -1},
           attack: {key: 'humanoid_footpadattack', prefix: 'humanoid/footpad/footpad-melee-', start: 1, end: 4, rate: 12, delays: { frameNum: 4, delay: 300 }}
@@ -342,6 +346,7 @@ export default class AgentPoolService extends Service {
       Object.assign(baseAgentclone, {
         id: agentId++,
         name: 'Peasant',
+        hdArt: 'hd-catchup-humanoid_peasant',
         animeframes: {
           rest: {yoyo: true, key: 'humanoid_peasantrest', prefix: 'humanoid/peasant/peasant', start: 1, end: 1, rate: 3, repeat: -1},
           attack: {key: 'humanoid_peasantattack', prefix: 'humanoid/peasant/peasant-attack', start: 1, end: 4, rate: 12, delays: { frameNum: 4, delay: 300 }}
@@ -560,6 +565,7 @@ export default class AgentPoolService extends Service {
       Object.assign(baseAgentclone, {
         id: agentId++,
         name: 'Owl',
+        hdArt: 'hd-catchup-owl',
         flagAttributes: {
           sF: 0,
           tF: 3
@@ -634,6 +640,7 @@ export default class AgentPoolService extends Service {
       Object.assign(baseAgentclone, {
         id: agentId++,
         name: 'Mutant Rat',
+        hdArt: 'hd-catchup-mutant-rat',
         animeframes: {
           rest: {yoyo: true, key: 'mutant-ratrest', prefix: 'rat/mutant-rat', start: 1, end: 1, rate: 3, repeat: -1},
           attack: {key: 'mutant-ratattack', prefix: 'rat/mutant-rat-attack-', start: 1, end: 7, rate: 12, delays: { frameNum: 7, delay: 300 }}
@@ -705,6 +712,7 @@ export default class AgentPoolService extends Service {
       Object.assign(baseAgentclone, {
         id: agentId++,
         name: 'Hell Hound',
+        hdArt: 'hd-catchup-hellhound',
         scale: 1.5,
         animeframes: {
           rest: {yoyo: true, key: 'hellhound-rest', prefix: 'dog/rabid-hound-attack', start: 3, end: 3, rate: 3, repeat: -1},
@@ -723,6 +731,7 @@ export default class AgentPoolService extends Service {
       Object.assign(baseAgentclone, {
         id: agentId++,
         name: 'Myriapod',
+        hdArt: 'hd-catchup-myriapod',
         animeframes: {
           rest: {yoyo: true, key: 'myriapodrest', prefix: 'bugs/myriapod/myriapod-se', start: 1, end: 3, rate: 3, repeat: -1},
           attack: {key: 'myriapodattack', prefix: 'bugs/myriapod/myriapod-attack', start: 1, end: 2, rate: 12, delays: { frameNum: 2, delay: 300 }}
@@ -762,6 +771,7 @@ export default class AgentPoolService extends Service {
       Object.assign(baseAgentclone, {
         id: agentId++,
         name: 'Spider',
+        hdArt: 'hd-catchup-spider',
         animeframes: {
           rest: {yoyo: true, key: 'spider-rest', prefix: 'bugs/spider-little2-melee-', start: 1, end: 3, rate: 3, repeat: -1},
           attack: {key: 'spider-attack', prefix: 'bugs/spider-little2-melee-', start: 1, end: 13, rate: 7, delays: { frameNum: 13, delay: 300 }},
@@ -970,6 +980,7 @@ export default class AgentPoolService extends Service {
       Object.assign(baseAgentclone, {
         id: agentId++,
         name: 'Fire Wisp',
+        hdArt: 'hd-catchup-elemental-firewisp',
         animeframes: {
           rest: {yoyo: true, key: 'elemental-firewisp-rest', prefix: 'elementals/firewisp/firewisp', start: 1, end: 1, rate: 3},
           range: {key: 'elemental-firewisp-range', prefix: 'elementals/firewisp/firewisp-ranged', start: 1, end: 2, rate: 3, delays: { frameNum: 2, delay: 300 }}
@@ -986,6 +997,7 @@ export default class AgentPoolService extends Service {
       Object.assign(baseAgentclone, {
         id: agentId++,
         name: 'Golem',
+        hdArt: 'hd-catchup-elemental-golem',
         animeframes: {
           rest: {yoyo: true, key: 'elemental-golem-rest', prefix: 'elementals/golem/golem', start: 1, end: 2, rate: 1},
           attack: {key: 'elemental-golem-attack', prefix: 'elementals/golem/golem-attack', start: 1, end: 1}
@@ -1064,6 +1076,7 @@ export default class AgentPoolService extends Service {
       Object.assign(baseAgentclone, {
         id: agentId++,
         name: 'Elf Fighter',
+        hdArt: 'hd-catchup-elf-fighter',
         animeframes: {
           rest: {yoyo: true, key: 'elf-fighter-rest', prefix: 'elves/fighter/fighter', start: 1, end: 1, rate: 1},
           attack: {key: 'elf-fighter-attack', prefix: 'elves/fighter/fighter-melee-', start: 1, end: 2}
@@ -1078,6 +1091,7 @@ export default class AgentPoolService extends Service {
       Object.assign(baseAgentclone, {
         id: agentId++,
         name: 'Elf Archer',
+        hdArt: 'hd-catchup-elf-archer',
         animeframes: {
           rest: {yoyo: true, key: 'elf-archer-rest', prefix: 'elves/hunter/hunter', start: 1, end: 1, rate: 1},
           attack: {key: 'elf-archer-attack', prefix: 'elves/hunter/hunter-sword-', start: 1, end: 4, rate: 5},
@@ -1294,6 +1308,7 @@ export default class AgentPoolService extends Service {
       Object.assign(baseAgentclone, {
         id: agentId++,
         name: 'Mud Crawler',
+        hdArt: 'hd-catchup-mudcrawler',
         animeframes: {
           rest: {yoyo: true, key: 'mudcrawler-rest', prefix: 'mudcrawler/mudcrawler', start: 1, end: 1, rate: 1},
           attack: {key: 'mudcrawler-attack', prefix: 'mudcrawler/mudcrawler-attack-', start: 1, end: 5, rate: 4}

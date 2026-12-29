@@ -1,0 +1,792 @@
+{
+  "frames": {
+    "bugs/spider-little2-melee-1.png": {
+      "frame": {
+        "x": 4,
+        "y": 4,
+        "w": 288,
+        "h": 288
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 288,
+        "h": 288
+      },
+      "sourceSize": {
+        "w": 288,
+        "h": 288
+      }
+    },
+    "bugs/spider-little2-melee-2.png": {
+      "frame": {
+        "x": 296,
+        "y": 4,
+        "w": 288,
+        "h": 288
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 288,
+        "h": 288
+      },
+      "sourceSize": {
+        "w": 288,
+        "h": 288
+      }
+    },
+    "bugs/spider-little2-melee-3.png": {
+      "frame": {
+        "x": 588,
+        "y": 4,
+        "w": 288,
+        "h": 288
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 288,
+        "h": 288
+      },
+      "sourceSize": {
+        "w": 288,
+        "h": 288
+      }
+    },
+    "bugs/spider-little2-melee-4.png": {
+      "frame": {
+        "x": 880,
+        "y": 4,
+        "w": 312,
+        "h": 288
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 312,
+        "h": 288
+      },
+      "sourceSize": {
+        "w": 312,
+        "h": 288
+      }
+    },
+    "bugs/spider-little2-melee-5.png": {
+      "frame": {
+        "x": 1196,
+        "y": 4,
+        "w": 328,
+        "h": 288
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 328,
+        "h": 288
+      },
+      "sourceSize": {
+        "w": 328,
+        "h": 288
+      }
+    },
+    "bugs/spider-little2-melee-6.png": {
+      "frame": {
+        "x": 1528,
+        "y": 4,
+        "w": 328,
+        "h": 288
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 328,
+        "h": 288
+      },
+      "sourceSize": {
+        "w": 328,
+        "h": 288
+      }
+    },
+    "bugs/spider-little2-melee-7.png": {
+      "frame": {
+        "x": 4,
+        "y": 296,
+        "w": 288,
+        "h": 288
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 288,
+        "h": 288
+      },
+      "sourceSize": {
+        "w": 288,
+        "h": 288
+      }
+    },
+    "bugs/spider-little2-melee-8.png": {
+      "frame": {
+        "x": 296,
+        "y": 296,
+        "w": 288,
+        "h": 288
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 288,
+        "h": 288
+      },
+      "sourceSize": {
+        "w": 288,
+        "h": 288
+      }
+    },
+    "bugs/spider-little2-melee-9.png": {
+      "frame": {
+        "x": 588,
+        "y": 296,
+        "w": 288,
+        "h": 288
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 288,
+        "h": 288
+      },
+      "sourceSize": {
+        "w": 288,
+        "h": 288
+      }
+    },
+    "bugs/spider-little2-melee-10.png": {
+      "frame": {
+        "x": 880,
+        "y": 296,
+        "w": 288,
+        "h": 288
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 288,
+        "h": 288
+      },
+      "sourceSize": {
+        "w": 288,
+        "h": 288
+      }
+    },
+    "bugs/spider-little2-melee-11.png": {
+      "frame": {
+        "x": 1172,
+        "y": 296,
+        "w": 288,
+        "h": 288
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 288,
+        "h": 288
+      },
+      "sourceSize": {
+        "w": 288,
+        "h": 288
+      }
+    },
+    "bugs/spider-little2-melee-12.png": {
+      "frame": {
+        "x": 1464,
+        "y": 296,
+        "w": 288,
+        "h": 288
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 288,
+        "h": 288
+      },
+      "sourceSize": {
+        "w": 288,
+        "h": 288
+      }
+    },
+    "bugs/spider-little2-melee-13.png": {
+      "frame": {
+        "x": 1756,
+        "y": 296,
+        "w": 288,
+        "h": 288
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 288,
+        "h": 288
+      },
+      "sourceSize": {
+        "w": 288,
+        "h": 288
+      }
+    },
+    "bugs/spider-little2-ranged-1.png": {
+      "frame": {
+        "x": 4,
+        "y": 588,
+        "w": 288,
+        "h": 288
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 288,
+        "h": 288
+      },
+      "sourceSize": {
+        "w": 288,
+        "h": 288
+      }
+    },
+    "bugs/spider-little2-ranged-2.png": {
+      "frame": {
+        "x": 296,
+        "y": 588,
+        "w": 288,
+        "h": 288
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 288,
+        "h": 288
+      },
+      "sourceSize": {
+        "w": 288,
+        "h": 288
+      }
+    },
+    "bugs/spider-little2-ranged-3.png": {
+      "frame": {
+        "x": 588,
+        "y": 588,
+        "w": 288,
+        "h": 288
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 288,
+        "h": 288
+      },
+      "sourceSize": {
+        "w": 288,
+        "h": 288
+      }
+    },
+    "bugs/spider-little2-ranged-4.png": {
+      "frame": {
+        "x": 880,
+        "y": 588,
+        "w": 288,
+        "h": 288
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 288,
+        "h": 288
+      },
+      "sourceSize": {
+        "w": 288,
+        "h": 288
+      }
+    },
+    "bugs/spider-little2-ranged-5.png": {
+      "frame": {
+        "x": 1172,
+        "y": 588,
+        "w": 288,
+        "h": 288
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 288,
+        "h": 288
+      },
+      "sourceSize": {
+        "w": 288,
+        "h": 288
+      }
+    },
+    "bugs/spider-little2-ranged-6.png": {
+      "frame": {
+        "x": 1464,
+        "y": 588,
+        "w": 288,
+        "h": 288
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 288,
+        "h": 288
+      },
+      "sourceSize": {
+        "w": 288,
+        "h": 288
+      }
+    },
+    "bugs/spider-little2-ranged-7.png": {
+      "frame": {
+        "x": 1756,
+        "y": 588,
+        "w": 288,
+        "h": 288
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 288,
+        "h": 288
+      },
+      "sourceSize": {
+        "w": 288,
+        "h": 288
+      }
+    },
+    "rat/mutant-rat1.png": {
+      "frame": {
+        "x": 4,
+        "y": 880,
+        "w": 288,
+        "h": 288
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 288,
+        "h": 288
+      },
+      "sourceSize": {
+        "w": 288,
+        "h": 288
+      }
+    },
+    "rat/mutant-rat-attack-1.png": {
+      "frame": {
+        "x": 296,
+        "y": 880,
+        "w": 288,
+        "h": 288
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 288,
+        "h": 288
+      },
+      "sourceSize": {
+        "w": 288,
+        "h": 288
+      }
+    },
+    "rat/mutant-rat-attack-2.png": {
+      "frame": {
+        "x": 588,
+        "y": 880,
+        "w": 288,
+        "h": 288
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 288,
+        "h": 288
+      },
+      "sourceSize": {
+        "w": 288,
+        "h": 288
+      }
+    },
+    "rat/mutant-rat-attack-3.png": {
+      "frame": {
+        "x": 880,
+        "y": 880,
+        "w": 288,
+        "h": 288
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 288,
+        "h": 288
+      },
+      "sourceSize": {
+        "w": 288,
+        "h": 288
+      }
+    },
+    "rat/mutant-rat-attack-4.png": {
+      "frame": {
+        "x": 1172,
+        "y": 880,
+        "w": 288,
+        "h": 288
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 288,
+        "h": 288
+      },
+      "sourceSize": {
+        "w": 288,
+        "h": 288
+      }
+    },
+    "rat/mutant-rat-attack-5.png": {
+      "frame": {
+        "x": 1464,
+        "y": 880,
+        "w": 288,
+        "h": 288
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 288,
+        "h": 288
+      },
+      "sourceSize": {
+        "w": 288,
+        "h": 288
+      }
+    },
+    "rat/mutant-rat-attack-6.png": {
+      "frame": {
+        "x": 1756,
+        "y": 880,
+        "w": 288,
+        "h": 288
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 288,
+        "h": 288
+      },
+      "sourceSize": {
+        "w": 288,
+        "h": 288
+      }
+    },
+    "rat/mutant-rat-attack-7.png": {
+      "frame": {
+        "x": 4,
+        "y": 1172,
+        "w": 288,
+        "h": 288
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 288,
+        "h": 288
+      },
+      "sourceSize": {
+        "w": 288,
+        "h": 288
+      }
+    },
+    "animals/owl-s0.png": {
+      "frame": {
+        "x": 296,
+        "y": 1172,
+        "w": 288,
+        "h": 288
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 288,
+        "h": 288
+      },
+      "sourceSize": {
+        "w": 288,
+        "h": 288
+      }
+    },
+    "animals/owl-s1.png": {
+      "frame": {
+        "x": 588,
+        "y": 1172,
+        "w": 288,
+        "h": 288
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 288,
+        "h": 288
+      },
+      "sourceSize": {
+        "w": 288,
+        "h": 288
+      }
+    },
+    "animals/owl-s2.png": {
+      "frame": {
+        "x": 880,
+        "y": 1172,
+        "w": 288,
+        "h": 288
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 288,
+        "h": 288
+      },
+      "sourceSize": {
+        "w": 288,
+        "h": 288
+      }
+    },
+    "animals/owl-s3.png": {
+      "frame": {
+        "x": 1172,
+        "y": 1172,
+        "w": 288,
+        "h": 288
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 288,
+        "h": 288
+      },
+      "sourceSize": {
+        "w": 288,
+        "h": 288
+      }
+    },
+    "animals/owl-s4.png": {
+      "frame": {
+        "x": 1464,
+        "y": 1172,
+        "w": 288,
+        "h": 288
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 288,
+        "h": 288
+      },
+      "sourceSize": {
+        "w": 288,
+        "h": 288
+      }
+    },
+    "animals/owl-s5.png": {
+      "frame": {
+        "x": 1756,
+        "y": 1172,
+        "w": 288,
+        "h": 288
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 288,
+        "h": 288
+      },
+      "sourceSize": {
+        "w": 288,
+        "h": 288
+      }
+    },
+    "cyclops/youngcyclop/cyclop-1.png": {
+      "frame": {
+        "x": 4,
+        "y": 1464,
+        "w": 288,
+        "h": 288
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 288,
+        "h": 288
+      },
+      "sourceSize": {
+        "w": 288,
+        "h": 288
+      }
+    },
+    "cyclops/youngcyclop/cyclop-2.png": {
+      "frame": {
+        "x": 296,
+        "y": 1464,
+        "w": 288,
+        "h": 288
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 288,
+        "h": 288
+      },
+      "sourceSize": {
+        "w": 288,
+        "h": 288
+      }
+    },
+    "cyclops/youngcyclop/cyclop-attack-1.png": {
+      "frame": {
+        "x": 588,
+        "y": 1464,
+        "w": 288,
+        "h": 288
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 288,
+        "h": 288
+      },
+      "sourceSize": {
+        "w": 288,
+        "h": 288
+      }
+    },
+    "cyclops/youngcyclop/cyclop-attack-2.png": {
+      "frame": {
+        "x": 880,
+        "y": 1464,
+        "w": 288,
+        "h": 288
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 288,
+        "h": 288
+      },
+      "sourceSize": {
+        "w": 288,
+        "h": 288
+      }
+    },
+    "cyclops/youngcyclop/cyclop-attack-3.png": {
+      "frame": {
+        "x": 1172,
+        "y": 1464,
+        "w": 288,
+        "h": 288
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 288,
+        "h": 288
+      },
+      "sourceSize": {
+        "w": 288,
+        "h": 288
+      }
+    }
+  },
+  "meta": {
+    "image": "catchup-creatures.webp",
+    "size": {
+      "w": 2048,
+      "h": 1756
+    },
+    "scale": "1"
+  }
+}

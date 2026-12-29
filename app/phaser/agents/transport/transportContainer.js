@@ -75,6 +75,17 @@ export default class TransportContainer extends BasePhaserAgentContainer {
     // console.log('sprite config', this.config)
     transportSprite.setScale(this.config.scale / (this.hdTransportArt?.scale || 1));
 
+    // A larger silhouette is cosmetic. Keep the health indicator above the
+    // HD sails rather than increasing the physics container or travel footprint.
+    if (this.hdTransportArt?.key.startsWith('hd-catchup-')) {
+      const offsets = this.config.offsets;
+      const barY = Math.floor(transportSprite.y - transportSprite.displayHeight / 2 - 5 -
+        this.ember.constants.healthBarOffsetY);
+      this.config = { ...this.config, offsets: { ...offsets,
+        healthbar: { ...offsets.healthbar, y: Math.min(offsets.healthbar.y, barY) }
+      }};
+    }
+
     this.add(transportSprite);
 
     this.phaserAgentSprite = transportSprite;

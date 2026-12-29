@@ -1,3 +1,4 @@
+import { CATCHUP_HD_ART } from './catchup-art';
 // HD enemy assets are presentation-only. Keep the same logical 72px
 // sprites, animation timing, combat logic and collision container.
 export const OGRE_HD_TEXTURE = 'hd-young-ogre';
@@ -20,6 +21,7 @@ export const WOSE_HD_ART = {
   'hd-wose-shaman': ['wose-shaman1','wose-shaman-attack-1','wose-shaman-attack-2','wose-shaman-ranged-1','wose-shaman-ranged-2']
 };
 const HD_ART = {
+  ...CATCHUP_HD_ART,
   ...Object.fromEntries(Object.entries(WOSE_HD_ART).map(([name,frames])=>[
     name,{key:WOSE_HD_TEXTURE,frames:frames.map(frame=>'woses/'+frame+'.png'),scale:4}
   ])),

@@ -1,3 +1,4 @@
+import { CATCHUP_HD_ART } from 'emberquest/utils/catchup-art';
 import { module, test } from 'qunit';
 import { hasOgreHDArt, getHDArt, enemyAnimation, OGRE_HD_TEXTURE, OGRE_HD_FRAMES, DOG_HD_TEXTURE, DOG_HD_FRAMES, CUTTER_HD_TEXTURE, CUTTER_HD_FRAMES, WOODLAND_HD_TEXTURE, WOODLAND_HD_FRAMES, WOSE_HD_TEXTURE, WOSE_HD_ART } from 'emberquest/utils/agent-art';
 
@@ -29,6 +30,19 @@ module('Unit | Utility | agent-art', function() {
       assert.strictEqual(art.scale,4);
       assert.strictEqual(getHDArt(textures,{hdArt:id},'classic'),null);
     }
+  });
+  test('catch-up encounters and ships require all configured frames and use original keys', function(assert) {
+    assert.strictEqual(Object.keys(CATCHUP_HD_ART).length, 27);
+    for (const [id, asset] of Object.entries(CATCHUP_HD_ART)) {
+      const textures = {exists: key => key === asset.key, get: () => ({has: name => asset.frames.includes(name)})};
+      const config = {hdArt: id};
+      assert.deepEqual(getHDArt(textures, config, 'hd'), asset, id);
+      assert.strictEqual(getHDArt(textures, config, 'classic'), null, id + ' Classic fallback');
+      const missingFrame = {...textures, get: () => ({has: name => name !== asset.frames[asset.frames.length-1]})};
+      assert.strictEqual(getHDArt(missingFrame, config, 'hd'), null, id + ' incomplete atlas fallback');
+    }
+    assert.deepEqual(CATCHUP_HD_ART['hd-ship-rhinoreme'].frames,
+      ['ships/rhinoreme-1.png','ships/rhinoreme-2.png','ships/rhinoreme-3.png']);
   });
   test('animation timing is unchanged in HD', function(assert) {
     const config = {key: 'young-ogreattack', rate: 12, start: 1, end: 5, delays: {frameNum: 3, delay:300}};

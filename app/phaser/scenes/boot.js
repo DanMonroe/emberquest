@@ -121,6 +121,11 @@ export class BootScene extends Phaser.Scene {
       this.load.atlas('hd-woodland-animals', '/images/agents/hd/woodland-animals.webp', '/images/agents/hd/woodland-animals.json');
       this.load.atlas('hd-woses', '/images/agents/hd/woses.webp', '/images/agents/hd/woses.json');
       this.load.atlas('hd-cutter', '/images/agents/hd/cutter.webp', '/images/agents/hd/cutter.json');
+      this.load.atlas('hd-catchup-humanoids', '/images/agents/hd/catchup-humanoids.webp', '/images/agents/hd/catchup-humanoids.json');
+      this.load.atlas('hd-catchup-creatures', '/images/agents/hd/catchup-creatures.webp', '/images/agents/hd/catchup-creatures.json');
+      this.load.atlas('hd-catchup-volcanic', '/images/agents/hd/catchup-volcanic.webp', '/images/agents/hd/catchup-volcanic.json');
+      this.load.atlas('hd-catchup-ships', '/images/agents/hd/catchup-ships.webp', '/images/agents/hd/catchup-ships.json');
+      this.load.atlas('hd-catchup-heavy-ships', '/images/agents/hd/catchup-heavy-ships.webp', '/images/agents/hd/catchup-heavy-ships.json');
     }
   }
 
