@@ -46,6 +46,7 @@ export default class TransportPoolService extends Service {
     this.transportpool.set('intro3_1',
       Object.assign(Object.assign({}, this.baseTransport), {
         id: 1,
+        hdArt: 'hd-cutter',
         // texture: 'cutter',
         scale: 1.2,
         animeframes: {

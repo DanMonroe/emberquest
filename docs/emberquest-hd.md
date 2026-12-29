@@ -312,3 +312,36 @@ grass or roads. This is an ambient wind/light impression rather than
 individual branch deformation. Outdoor water glints have lower opacity.
 Castle animation is unchanged; both outdoor preferences still work
 independently and are clipped to current visible tiles.
+
+### Castle Island (intro3) — continuous coastal repaint
+
+Castle Island uses the same complete-map repaint and four-chunk fallback
+as Grounds North, with map-specific texture keys to avoid stale texture
+reuse on transitions. Its original 2340 × 1044 logical map is registered
+to a 4680 × 2088 display canvas and exported as four 2340 × 1044 WebP
+chunks. The generated painting's native width is 1877 pixels; the 2×
+display files are resampled, not 2× native generated detail. Three existing
+docks are repainted in their original locations: (6,7), (18,9), (34,8).
+The cutter spawn at (34,7), treasure chest, all portal locations, dog
+spawn pool, land/water travel flags, movement/sight costs, and combat
+logic remain untouched.
+
+The center-color audit verified 37 road and 310 other interior centers
+plus 237 of 238 water centers. The only flagged center (2,6) is the
+original shallow lily pond, visually confirmed as water. All three
+dock orientations and their land/water approaches were reviewed.
+Soft fog and the continuous canopy/water effects are now available on
+intro3. Water effects exclude all bridge/dock terrain. A subtle wake
+tracks the actual boarded cutter's recent movement, clipped to visible
+water, and is disabled by the existing water effect preference.
+
+The Dog has a separate five-frame 864 × 576 WebP atlas, four idle poses
+(including the attack-ready crouch) and the existing two-frame attack
+sequence. The Cutter uses a separate 200 × 140 WebP atlas and its
+original 50 × 35 logical footprint. Both use the same frame names,
+existing logical sprite scale, hitboxes, animation keys/rates and classic
+fallback as before. HD art does not change ship boarding, disembarking,
+movement speed, attack stats, cannon equipment, or saved state. Other
+enemy and transport types continue using classic art unless already
+remastered. See `scripts/render-island-agents-hd.cjs` and
+`scripts/register-intro2-painting.cjs <painting> <output-dir> intro3`.

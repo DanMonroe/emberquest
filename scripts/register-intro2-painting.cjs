@@ -1,5 +1,5 @@
-// Register one continuous AI-painted scene to intro2 without changing map data.
-// Usage: node scripts/register-intro2-painting.cjs <painting.png> [output-dir]
+// Register one continuous AI-painted outdoor scene without changing map data.
+// Usage: node scripts/register-intro2-painting.cjs <painting.png> [output-dir] [intro2|intro3]
 // A single resize BEFORE splitting avoids independent quadrant seams.
 const fs = require('fs');
 const path = require('path');
@@ -7,10 +7,13 @@ const { execFileSync } = require('child_process');
 const painting = process.argv[2];
 if (!painting) throw new Error('Specify the full-map painting.');
 const output = process.argv[3] || path.resolve(__dirname, '../public/images/maps/hd');
-const W = 1152, H = 1332, scale = 2;
+const mapName=process.argv[4] || "intro2";
+if(!["intro2","intro3"].includes(mapName))throw new Error("Unsupported outdoor map");
+const [W,H]=mapName==="intro3"?[2340,1044]:[1152,1332];
+const scale=2;
 const magick = args => execFileSync('magick', args, {maxBuffer: 40*1024*1024});
-const src = fs.readFileSync(path.resolve(__dirname,'../node_modules/emberquest-map-data/tiledata/intro2.js'),'utf8');
-const map = Function('constants',src.replace(/^import.*\n/,'').replace('export default','return'))({FLAGS:{SPECIAL:{PORTAL:{value:2}}}});
+const src = fs.readFileSync(path.resolve(__dirname,'../node_modules/emberquest-map-data/tiledata/'+mapName+'.js'),'utf8');
+const map = Function('constants',src.replace(/^import.*\n/,'').replace('export default','return'))({FLAGS:{SPECIAL:new Proxy({}, {get:(_,k)=>({value:k})})}});
 const preview = magick([painting,'-resize',W+'x'+H+'!','-alpha','off','-depth','8','rgb:-']);
 function measure(x,y) {
   let water=0,dirt=0,n=0;
@@ -41,10 +44,10 @@ console.log('Terrain center color audit:',counts,'manual review:',review);
 // all flagged centers, forest boundaries and the final scene at game zoom.
 if(review.length>10)throw new Error('Painting differs materially from source terrain. Review/repaint before exporting.');
 fs.mkdirSync(output,{recursive:true});
-const tmp=path.join(output,'.intro2-painting-registered.miff');
+const tmp=path.join(output,'.'+mapName+'-painting-registered.miff');
 try {
   magick([painting,'-filter','Lanczos','-resize',W*scale+'x'+H*scale+'!','-alpha','off',tmp]);
-  for(const [name,x,y] of [['northwest',0,0],['northeast',576,0],['southwest',0,666],['southeast',576,666]]){
-    magick([tmp,'-crop',576*scale+'x'+666*scale+'+'+x*scale+'+'+y*scale,'+repage','-quality','87',path.join(output,'intro2-'+name+'.webp')]);
+  for(const [name,x,y] of [['northwest',0,0],['northeast',W/2,0],['southwest',0,H/2],['southeast',W/2,H/2]]){
+    magick([tmp,'-crop',W/2*scale+'x'+H/2*scale+'+'+x*scale+'+'+y*scale,'+repage','-quality','87',path.join(output,mapName+'-'+name+'.webp')]);
   }
 } finally { if(fs.existsSync(tmp))fs.unlinkSync(tmp); }

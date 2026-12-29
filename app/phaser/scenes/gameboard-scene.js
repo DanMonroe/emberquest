@@ -7,7 +7,7 @@ import SignPost from "../signpost";
 import config from 'emberquest/config/environment';
 import applyHDMapCollision from 'emberquest/utils/hd-map-collision';
 import CastleEffects from 'emberquest/utils/castle-effects';
-import { GROUNDS_HD_PATCHES, groundsTextureKey } from 'emberquest/utils/grounds-art';
+import { outdoorHDPatches, groundsTextureKey } from 'emberquest/utils/grounds-art';
 import { castleTerrainGroup } from 'emberquest/utils/castle-line-of-sight';
 
 // Visual patches use the original castle map's logical pixel coordinates.
@@ -139,10 +139,10 @@ export class GameboardScene extends Phaser.Scene {
       });
     }
     if (this.useGroundsHDArt()) {
-      GROUNDS_HD_PATCHES.forEach(({ key }) => {
-        const textureKey = groundsTextureKey(key);
+      outdoorHDPatches(this.mapname).forEach(({ key }) => {
+        const textureKey = groundsTextureKey(key, this.mapname);
         if (!this.textures.exists(textureKey)) {
-          this.load.image(textureKey, `/images/maps/hd/intro2-${key}.webp`);
+          this.load.image(textureKey, `/images/maps/hd/${this.mapname}-${key}.webp`);
         }
       });
     }
@@ -610,7 +610,7 @@ export class GameboardScene extends Phaser.Scene {
   }
 
   useGroundsHDArt() {
-    return this.mapname === 'intro2' && this.ember.debug?.art !== 'classic';
+    return outdoorHDPatches(this.mapname).length > 0 && this.ember.debug?.art !== 'classic';
   }
 
   configureBoard() {
@@ -635,11 +635,12 @@ export class GameboardScene extends Phaser.Scene {
 
     // All four quadrants must load; never mix a partial terrain replacement
     // with classic terrain on one map.
-    const groundsReady = this.useGroundsHDArt() && GROUNDS_HD_PATCHES.every(({key}) =>
-      this.textures.exists(groundsTextureKey(key)));
+    const outdoorPatches = outdoorHDPatches(this.mapname);
+    const groundsReady = this.useGroundsHDArt() && outdoorPatches.every(({key}) =>
+      this.textures.exists(groundsTextureKey(key, this.mapname)));
     if (groundsReady) {
-      GROUNDS_HD_PATCHES.forEach(({ key, x, y, width, height }) => {
-        this.add.image(x, y, groundsTextureKey(key)).setOrigin(0).setDisplaySize(width, height);
+      outdoorPatches.forEach(({ key, x, y, width, height }) => {
+        this.add.image(x, y, groundsTextureKey(key, this.mapname)).setOrigin(0).setDisplaySize(width, height);
       });
     }
 
@@ -648,7 +649,7 @@ export class GameboardScene extends Phaser.Scene {
     this.castleEffects = null;
     if (this.useCastleHDArt() || groundsReady) {
       try {
-        this.castleEffects = new CastleEffects(this, groundsReady ? GROUNDS_HD_PATCHES : CASTLE_HD_PATCHES, groundsReady);
+        this.castleEffects = new CastleEffects(this, groundsReady ? outdoorPatches : CASTLE_HD_PATCHES, groundsReady);
       } catch (error) {
         console.warn('Map effects unavailable; using static artwork', error);
       }

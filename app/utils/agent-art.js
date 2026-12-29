@@ -7,10 +7,25 @@ export const OGRE_HD_FRAMES = [
   ...Array.from({length:5},(_,i)=>'ogres/young-ogre-attack'+(i+1)+'.png')
 ];
 
+export const DOG_HD_TEXTURE = 'hd-dog';
+export const DOG_HD_FRAMES = Array.from({length:5},(_,i)=>'dog/dog-'+i+'.png');
+export const CUTTER_HD_TEXTURE = 'hd-cutter';
+export const CUTTER_HD_FRAMES = ['ships/cutter1.png'];
+const HD_ART = {
+  [OGRE_HD_TEXTURE]: {key:OGRE_HD_TEXTURE,frames:OGRE_HD_FRAMES,scale:4},
+  [DOG_HD_TEXTURE]: {key:DOG_HD_TEXTURE,frames:DOG_HD_FRAMES,scale:4},
+  [CUTTER_HD_TEXTURE]: {key:CUTTER_HD_TEXTURE,frames:CUTTER_HD_FRAMES,scale:4}
+};
+
+export function getHDArt(textures, config, art) {
+  const asset=HD_ART[config.hdArt];
+  if (art === 'classic' || !asset || !textures.exists(asset.key)) return null;
+  const texture=textures.get(asset.key);
+  return asset.frames.every(name=>texture.has(name)) ? asset : null;
+}
+
 export function hasOgreHDArt(textures, config, art) {
-  if (art === 'classic' || config.hdArt !== OGRE_HD_TEXTURE || !textures.exists(OGRE_HD_TEXTURE)) return false;
-  const texture = textures.get(OGRE_HD_TEXTURE);
-  return OGRE_HD_FRAMES.every(name=>texture.has(name));
+  return config.hdArt === OGRE_HD_TEXTURE && !!getHDArt(textures,config,art);
 }
 
 export function enemyAnimation(config, hd) {

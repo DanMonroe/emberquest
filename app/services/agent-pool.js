@@ -672,6 +672,7 @@ export default class AgentPoolService extends Service {
       Object.assign(baseAgentclone, {
         id: agentId++,
         name: 'Dog',
+        hdArt: 'hd-dog',
         scale: 1.5,
         animeframes: {
           rest: {yoyo: true, key: 'dogrest', prefix: 'dog/dog-', start: 0, end: 3, rate: 3, repeat: -1},

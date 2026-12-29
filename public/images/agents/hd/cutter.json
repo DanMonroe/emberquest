@@ -1,0 +1,32 @@
+{
+  "frames": {
+    "ships/cutter1.png": {
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 140
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 140
+      },
+      "sourceSize": {
+        "w": 200,
+        "h": 140
+      }
+    }
+  },
+  "meta": {
+    "image": "cutter.webp",
+    "size": {
+      "w": 200,
+      "h": 140
+    },
+    "scale": "1"
+  }
+}

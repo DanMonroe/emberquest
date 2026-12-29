@@ -1,5 +1,6 @@
 import BasePhaserAgentContainer from "../base-phaser-agent-container";
 import {tracked} from '@glimmer/tracking';
+import {getHDArt, enemyAnimation} from 'emberquest/utils/agent-art';
 
 export default class TransportContainer extends BasePhaserAgentContainer {
 
@@ -63,14 +64,16 @@ export default class TransportContainer extends BasePhaserAgentContainer {
 
 
   setupSprite() {
-    const transportSprite = this.scene.add.sprite(0, 0, this.config.texture || this.ember.constants.SPRITES_TEXTURE);
+    this.hdTransportArt=getHDArt(this.scene.textures,this.config,this.ember.debug?.art);
+    const texture=this.hdTransportArt?.key || this.config.texture || this.ember.constants.SPRITES_TEXTURE;
+    const transportSprite = this.scene.add.sprite(0, 0, texture, this.hdTransportArt?.frames[0]);
     if (this.config.offsets.img) {
       transportSprite.x += this.config.offsets.img.x;
       transportSprite.y += this.config.offsets.img.y;
     }
 
     // console.log('sprite config', this.config)
-    transportSprite.setScale(this.config.scale);
+    transportSprite.setScale(this.config.scale / (this.hdTransportArt?.scale || 1));
 
     this.add(transportSprite);
 
@@ -78,10 +81,10 @@ export default class TransportContainer extends BasePhaserAgentContainer {
 
     if (this.config.animeframes) {
       if (this.config.animeframes.rest) {
-        this.scene.createAnimation(this.config.animeframes.rest);
+        this.scene.createAnimation(enemyAnimation(this.config.animeframes.rest,this.hdTransportArt),this.hdTransportArt?.key);
       }
       if (this.config.animeframes.move) {
-        this.scene.createAnimation(this.config.animeframes.move);
+        this.scene.createAnimation(enemyAnimation(this.config.animeframes.move,this.hdTransportArt),this.hdTransportArt?.key);
       }
     }
 
@@ -113,12 +116,12 @@ export default class TransportContainer extends BasePhaserAgentContainer {
       case this.ember.constants.ANIMATION.KEY.REST:
         // start playing the rest animation
         if (this.config.animeframes.rest) {
-          this.phaserAgentSprite.anims.play(this.config.animeframes.rest.key);
+          this.phaserAgentSprite.anims.play(enemyAnimation(this.config.animeframes.rest,this.hdTransportArt).key);
         }
         break;
       case this.ember.constants.ANIMATION.KEY.MOVE:
         if (this.config.animeframes.move) {
-          this.phaserAgentSprite.anims.play(this.config.animeframes.move.key);
+          this.phaserAgentSprite.anims.play(enemyAnimation(this.config.animeframes.move,this.hdTransportArt).key);
         }
         break;
       default:

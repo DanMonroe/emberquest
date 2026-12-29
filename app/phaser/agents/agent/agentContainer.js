@@ -3,7 +3,7 @@ import {task} from "ember-concurrency-decorators";
 import {timeout,waitForProperty } from "ember-concurrency";
 import {tracked} from '@glimmer/tracking';
 import {isPresent} from '@ember/utils';
-import { hasOgreHDArt, enemyAnimation, OGRE_HD_TEXTURE, OGRE_HD_SCALE, OGRE_HD_FRAMES } from 'emberquest/utils/agent-art';
+import { getHDArt, enemyAnimation } from 'emberquest/utils/agent-art';
 
 export default class AgentContainer extends BasePhaserAgentContainer {
 
@@ -82,16 +82,16 @@ export default class AgentContainer extends BasePhaserAgentContainer {
   // }
 
   setupSprite() {
-    this.hdEnemyArt = hasOgreHDArt(this.scene.textures, this.config, this.ember.debug?.art);
-    const texture = this.hdEnemyArt ? OGRE_HD_TEXTURE : this.config.texture || this.ember.constants.SPRITES_TEXTURE;
-    const agentSprite = this.scene.add.sprite(0, 0, texture, this.hdEnemyArt ? OGRE_HD_FRAMES[0] : undefined);
+    this.hdEnemyArt = getHDArt(this.scene.textures, this.config, this.ember.debug?.art);
+    const texture = this.hdEnemyArt ? this.hdEnemyArt.key : this.config.texture || this.ember.constants.SPRITES_TEXTURE;
+    const agentSprite = this.scene.add.sprite(0, 0, texture, this.hdEnemyArt?.frames[0]);
     if (this.config.offsets.img) {
       agentSprite.x += this.config.offsets.img.x;
       agentSprite.y += this.config.offsets.img.y;
     }
 
     // console.log('sprite config', this.config)
-    agentSprite.setScale(this.config.scale / (this.hdEnemyArt ? OGRE_HD_SCALE : 1));
+    agentSprite.setScale(this.config.scale / (this.hdEnemyArt?.scale || 1));
 // debugger;
     this.add(agentSprite);
 
@@ -99,16 +99,16 @@ export default class AgentContainer extends BasePhaserAgentContainer {
 
     if (this.config.animeframes) {
       if (this.config.animeframes.rest) {
-        this.scene.createAnimation(enemyAnimation(this.config.animeframes.rest, this.hdEnemyArt), this.hdEnemyArt ? OGRE_HD_TEXTURE : undefined);
+        this.scene.createAnimation(enemyAnimation(this.config.animeframes.rest, this.hdEnemyArt), this.hdEnemyArt ? this.hdEnemyArt.key : undefined);
       }
       if (this.config.animeframes.attack) {
-        this.scene.createAnimation(enemyAnimation(this.config.animeframes.attack, this.hdEnemyArt), this.hdEnemyArt ? OGRE_HD_TEXTURE : undefined);
+        this.scene.createAnimation(enemyAnimation(this.config.animeframes.attack, this.hdEnemyArt), this.hdEnemyArt ? this.hdEnemyArt.key : undefined);
       }
       if (this.config.animeframes.range) {
-        this.scene.createAnimation(enemyAnimation(this.config.animeframes.range, this.hdEnemyArt), this.hdEnemyArt ? OGRE_HD_TEXTURE : undefined);
+        this.scene.createAnimation(enemyAnimation(this.config.animeframes.range, this.hdEnemyArt), this.hdEnemyArt ? this.hdEnemyArt.key : undefined);
       }
       if (this.config.animeframes.death) {
-        this.scene.createAnimation(enemyAnimation(this.config.animeframes.death, this.hdEnemyArt), this.hdEnemyArt ? OGRE_HD_TEXTURE : undefined);
+        this.scene.createAnimation(enemyAnimation(this.config.animeframes.death, this.hdEnemyArt), this.hdEnemyArt ? this.hdEnemyArt.key : undefined);
       }
     }
 

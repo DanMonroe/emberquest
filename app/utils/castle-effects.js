@@ -78,7 +78,7 @@ export function flicker(time, seed) {
 export default class CastleEffects {
   constructor(scene, patches, outdoors = false) {
     this.outdoors = outdoors;
-    this.patchTextureKey = outdoors ? groundsTextureKey : key => 'castle_hd_' + key;
+    this.patchTextureKey = outdoors ? key => groundsTextureKey(key, scene.mapname) : key => 'castle_hd_' + key;
     this.scene = scene;
     this.patches = patches;
     this.lastFrame = -Infinity;
@@ -265,7 +265,7 @@ export default class CastleEffects {
       }
       c.restore();
     });
-    if (this.outdoors) return;
+    if (this.outdoors) { this.drawShipWake(t); return; }
     FOUNTAINS.forEach((p,i)=>{
       if(!this.visibleAt(p.x,p.y)) return;
       for(let j=0;j<7;j++){
@@ -279,6 +279,37 @@ export default class CastleEffects {
       c.strokeStyle='rgba(160,225,242,'+(0.3*(1-(t%1)))+')';
       c.beginPath();c.ellipse(p.x,p.y+2,5+(t%1)*12,2+(t%1)*4,0,0,TAU);c.stroke();
     });
+  }
+
+  drawShipWake(t) {
+    // The wake is purely cosmetic and follows the actual boarded cutter's
+    // movement. Never draw water effects on the dock or land.
+    if(this.scene.mapname !== 'intro3') return;
+    const ship=this.scene.player?.container?.boardedTransport;
+    if(!ship){this.wake=[];this.lastShipPosition=null;return;}
+    const current={x:ship.x,y:ship.y,t};
+    this.wake=(this.wake||[]).filter(p=>t-p.t<1.1);
+    const previous=this.lastShipPosition;
+    if(previous){
+      const dx=current.x-previous.x,dy=current.y-previous.y,d=Math.hypot(dx,dy);
+      if(d>1 && d<75){
+        this.wake.push({x:current.x-dx/d*18,y:current.y-dy/d*18,dx:dx/d,dy:dy/d,t});
+      }else if(d>=75){this.wake=[];}
+    }
+    this.lastShipPosition=current;
+    const c=this.ctx;
+    c.save();c.beginPath();
+    this.tiles.filter(tile=>isGroundsWater(tile.attrs.w)).forEach(tile=>polygon(c,tile.points));
+    c.clip();
+    this.wake.forEach(p=>{
+      const age=(t-p.t)/1.1,spread=5+16*age;
+      c.strokeStyle='rgba(195,231,223,'+(0.18*(1-age))+')';
+      c.lineWidth=1.3;
+      c.beginPath();c.moveTo(p.x-p.dy*spread,p.y+p.dx*spread);
+      c.quadraticCurveTo(p.x-p.dx*(5+age*8),p.y-p.dy*(5+age*8),p.x+p.dy*spread,p.y-p.dx*spread);
+      c.stroke();
+    });
+    c.restore();
   }
 
   drawFoliage(t) {
@@ -457,6 +488,7 @@ export default class CastleEffects {
     c.setTransform(scale,0,0,scale,-x*scale,-y*scale);
     c.save();c.beginPath();this.tiles.forEach(tile=>polygon(c,tile.points));c.clip();
     if(prefs.water)this.drawWater(t);
+    else {this.wake=[];this.lastShipPosition=null;}
     if(prefs.foliage)this.drawFoliage(t);
     // A hidden flame may illuminate a visible floor through an unoccluded
     // ray; the flame itself never renders outside the current FOV.

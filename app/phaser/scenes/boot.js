@@ -117,6 +117,8 @@ export class BootScene extends Phaser.Scene {
     this.load.multiatlas('eq_sprites', '/images/sprites/eq_sprites.json', '/images/sprites');
     if (this.ember.debug?.art !== 'classic') {
       this.load.atlas('hd-young-ogre', '/images/agents/hd/young-ogre.webp', '/images/agents/hd/young-ogre.json');
+      this.load.atlas('hd-dog', '/images/agents/hd/dog.webp', '/images/agents/hd/dog.json');
+      this.load.atlas('hd-cutter', '/images/agents/hd/cutter.webp', '/images/agents/hd/cutter.json');
     }
   }
 
