@@ -1,5 +1,8 @@
 // Experimental, one-sided fog feathering. The original RexBoard fog polygons
 // remain authoritative: this renderer can only add darkness, never reveal tiles.
+// Fog styling is independent of the current map's art or map name.
+export const softFogEnabled = debug => debug?.fog !== 'classic';
+
 export const fogKey = ({ x, y }) => `${x}_${y}`;
 
 export function extraFogAlpha(base, neighbor) {

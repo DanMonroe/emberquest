@@ -1,7 +1,16 @@
 import { module, test } from 'qunit';
-import { extraFogAlpha, featherAlpha, tileFogAlpha, buildFogGeometry, organicWidth, segmentDistance, DEFAULT_FEATHER_WIDTH, boundarySegments } from 'emberquest/utils/soft-fog';
+import { softFogEnabled, extraFogAlpha, featherAlpha, tileFogAlpha, buildFogGeometry, organicWidth, segmentDistance, DEFAULT_FEATHER_WIDTH, boundarySegments } from 'emberquest/utils/soft-fog';
 
 module('Unit | Utility | soft-fog', function() {
+  test('soft fog is the default on every map unless Classic is requested', function(assert) {
+    for (const map of ['castle','m4','m5','m6','m7','m8','igloo','cemetery','final','m10']) {
+      assert.true(softFogEnabled({map, fog:'soft'}), map);
+      assert.false(softFogEnabled({map, fog:'classic'}), map);
+    }
+    assert.true(softFogEnabled(undefined));
+    assert.true(softFogEnabled({}));
+  });
+
   test('only darkens a tile toward a darker neighboring state', function(assert) {
     assert.strictEqual(extraFogAlpha(1, 0), 0);
     assert.strictEqual(extraFogAlpha(0, 0), 0);

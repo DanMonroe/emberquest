@@ -1,6 +1,6 @@
 import Service from '@ember/service';
 import { constants } from 'emberquest/services/constants';
-import SoftFog from 'emberquest/utils/soft-fog';
+import SoftFog, { softFogEnabled } from 'emberquest/utils/soft-fog';
 
 export default class MapService extends Service {
 
@@ -200,10 +200,10 @@ export default class MapService extends Service {
 
     });
 
-    // HD experiment: use the same logical tiles and authoritative fog polygons.
-    // Keep the classic fallback if the renderer is unsupported.
+    // Soft edges apply to every board, including newly repainted and linked maps.
+    // The original fog polygons remain authoritative; fall back if unsupported.
     scene.softFog = null;
-    if (['castle', 'intro2', 'intro3', 'm4', 'm8'].includes(scene.mapname) && (!scene.ember.debug || scene.ember.debug.fog !== 'classic')) {
+    if (softFogEnabled(scene.ember.debug)) {
       try {
         scene.softFog = new SoftFog(scene, board);
       } catch (error) {
