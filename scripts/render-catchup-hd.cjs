@@ -1,5 +1,5 @@
 /* Render original generated pose sheets to exact EmberQuest atlas frame IDs.
- * Inputs: <humanoids.png> <woodland.png> <volcanic.png> <ships.png> <elf-melee.png>
+ * Inputs: <humanoids.png> <woodland.png> <volcanic.png> <ships.png> <elf-melee.png> <lava-ferry.png>
  * Run from repository root; optional EQ_SOURCE / EQ_OUTPUT for a staged audit.
  * ImageMagick 7 required. Atlas assembly only; no gameplay data changes.
  */
@@ -9,7 +9,7 @@ const src=process.env.EQ_SOURCE||path.join(root,'public/images/sprites');
 const poolDir=process.env.EQ_SOURCE||path.join(root,'app/services');
 const out=process.env.EQ_OUTPUT||path.join(root,'public/images/agents/hd');
 const args=process.argv.slice(2);
-if(args.length!==5)throw Error('provide humanoids, woodland, volcanic, ships, and elf melee reference sheets');
+if(args.length!==6)throw Error('provide humanoids, woodland, volcanic, ships, elf melee, and lava ferry reference images');
 const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'eq-hd-catchup-'));
 const run=(args)=>execFileSync('magick',args,{maxBuffer:64*1024*1024}).toString().trim();
 const dim=f=>run(['identify','-format','%w %h',f]).split(/\s+/).map(Number);
@@ -48,6 +48,13 @@ function cropSheets(file,cols,rows,expected=cols*rows,alphaLevel="65%,100%"){
   }
   console.log(path.basename(file),results.map(p=>p.cell));
   return results;
+}
+function singlePose(file){
+  const cleaned=path.join(tmp,'single'+seq++ +'.png');
+  run([file,'-channel','A','-level','12%,98%','+channel',cleaned]);
+  const b=bound(cleaned), result=path.join(tmp,'pose'+seq++ +'.png');
+  run([cleaned,'-crop',b.geo,'+repage',result]);
+  return {file:result,w:b.w,h:b.h};
 }
 function animations(id){
   const i=pool.indexOf("this.agentpool.set('"+id+"'");
@@ -142,7 +149,7 @@ try{
     ['galleon',10,96,90,92,86],['lava_boat',11,300,250,292,242],
     ['rhinoreme',12,88,82,84,78],
   ];
-  const normal=[],heavy=[];
+  const normal=[],heavy=[],lavaFerry=singlePose(args[5]);
   for(const [id,index,w,h,lw,lh] of specs){
     const n=id==='rhinoreme'?3:1,pack=['frigate','galleon','lava_boat','rhinoreme'].includes(id)?heavy:normal;
     const key=pack===heavy?'hd-catchup-heavy-ships':'hd-catchup-ships';
@@ -150,7 +157,7 @@ try{
     for(let i=0;i<n;i++){
       const name='ships/'+id+(id==='rhinoreme'?'-':'')+(i+1)+'.png';
       if(!original.has(name))throw Error('Unknown classic ship frame '+name);
-      frames.push(name);pack.push(renderShipFrame(name,ships[index+i],w,h,lw,lh));
+      frames.push(name);pack.push(renderShipFrame(name,id==='lava_boat'?lavaFerry:ships[index+i],w,h,lw,lh));
     }
     registry['hd-ship-'+id]={key,frames,scale:4};
   }

@@ -1,9 +1,15 @@
 import BasePhaserAgentContainer from "../base-phaser-agent-container";
 import {tracked} from '@glimmer/tracking';
+import {syncShipBoarding} from 'emberquest/utils/ship-boarding';
 
 export default class PlayerContainer extends BasePhaserAgentContainer {
 
-  @tracked boardedTransport;
+  @tracked _boardedTransport;
+  get boardedTransport() { return this._boardedTransport; }
+  set boardedTransport(transport) {
+    this._boardedTransport = transport;
+    syncShipBoarding(this, transport);
+  }
   @tracked config;
 
   constructor(scene, config, agent) {

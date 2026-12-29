@@ -1,6 +1,7 @@
 import BasePhaserAgentContainer from "../base-phaser-agent-container";
 import {tracked} from '@glimmer/tracking';
 import {getHDArt, enemyAnimation} from 'emberquest/utils/agent-art';
+import {shipPassengerPlacement} from 'emberquest/utils/ship-boarding';
 
 export default class TransportContainer extends BasePhaserAgentContainer {
 
@@ -116,6 +117,37 @@ export default class TransportContainer extends BasePhaserAgentContainer {
     // start playing the rest animation
     // this.playAnimation(this.ember.constants.ANIMATION.KEY.MOVE);
     this.playAnimation(this.ember.constants.ANIMATION.KEY.REST);
+  }
+
+  // A visual child only: the existing player still drives the transport.
+  setBoardedPassenger(player) {
+    if (!this.scene) return false;
+    if (this.boardedPassenger && player) return true;
+    if (this.boardedPassenger) {
+      this.boardedPassenger.destroy();
+      this.boardingMarker.destroy();
+      this.boardedPassenger = null;
+      this.boardingMarker = null;
+    }
+
+    if (!player || !this.scene || !this.hdTransportArt) return false;
+    const deck = shipPassengerPlacement(this.config.hdArt, this.phaserAgentSprite);
+    const texture = player.phaserAgentSprite.texture;
+    const frame = player.spriteConfig.firstFrame;
+    if (!deck || !texture?.has(frame)) return false;
+
+    // A subtle brass foot marker distinguishes the occupied ship at map zoom.
+    const marker = this.scene.add.graphics();
+    marker.lineStyle(.7, 0xffd187, .9);
+    marker.strokeEllipse(deck.x, deck.y, deck.height * .48, deck.height * .18);
+    const passenger = this.scene.add.sprite(deck.x, deck.y, texture.key, frame);
+    // The classic idle frame has asymmetric transparent padding; align its feet.
+    passenger.setOrigin(.45, .965);
+    passenger.setScale(deck.height / passenger.height);
+    this.add([marker, passenger]);
+    this.boardingMarker = marker;
+    this.boardedPassenger = passenger;
+    return true;
   }
 
   stopAnimation() {

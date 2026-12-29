@@ -236,14 +236,15 @@ export default class BasePhaserAgentContainer extends Phaser.GameObjects.Contain
   }
 
   updateHealthBar() {
+    const statusBarOffsetY = this.statusBarOffsetY || 0;
     if (this.showHealthBar) {
       let healthPercentage = this.agent.health / this.agent.maxHealth;
       healthPercentage = healthPercentage <= 1 ? healthPercentage : 1;
       this.healthBar.clear();
       this.healthBar.fillStyle(0xffffff, 0.4);
-      this.healthBar.fillRect(this.x + this.ember.constants.healthBarOffsetX + this.config.offsets.healthbar.x, this.y + this.ember.constants.healthBarOffsetY + this.config.offsets.healthbar.y, this.ember.constants.healthBarWidth, this.ember.constants.healthBarHeight);
+      this.healthBar.fillRect(this.x + this.ember.constants.healthBarOffsetX + this.config.offsets.healthbar.x, this.y + statusBarOffsetY + this.ember.constants.healthBarOffsetY + this.config.offsets.healthbar.y, this.ember.constants.healthBarWidth, this.ember.constants.healthBarHeight);
       this.healthBar.fillStyle(healthPercentage <= this.ember.constants.healthBarColorTippingPoint ? this.ember.constants.healthBarColorDanger : this.ember.constants.healthBarColorGood, 1);
-      this.healthBar.fillRect(this.x + this.ember.constants.healthBarOffsetX + this.config.offsets.healthbar.x, this.y + this.ember.constants.healthBarOffsetY + this.config.offsets.healthbar.y, this.ember.constants.healthBarWidth * healthPercentage, this.ember.constants.healthBarHeight);
+      this.healthBar.fillRect(this.x + this.ember.constants.healthBarOffsetX + this.config.offsets.healthbar.x, this.y + statusBarOffsetY + this.ember.constants.healthBarOffsetY + this.config.offsets.healthbar.y, this.ember.constants.healthBarWidth * healthPercentage, this.ember.constants.healthBarHeight);
     }
 
     if (this.showPowerBar) {
@@ -253,9 +254,9 @@ export default class BasePhaserAgentContainer extends Phaser.GameObjects.Contain
 
       this.powerBar.clear();
       this.powerBar.fillStyle(0xffffff, 0.4);
-      this.powerBar.fillRect(this.x + this.ember.constants.powerBarOffsetX + this.config.offsets.powerbar.x, this.y + this.ember.constants.powerBarOffsetY + this.config.offsets.powerbar.y, this.ember.constants.powerBarWidth, this.ember.constants.powerBarHeight);
+      this.powerBar.fillRect(this.x + this.ember.constants.powerBarOffsetX + this.config.offsets.powerbar.x, this.y + statusBarOffsetY + this.ember.constants.powerBarOffsetY + this.config.offsets.powerbar.y, this.ember.constants.powerBarWidth, this.ember.constants.powerBarHeight);
       this.powerBar.fillStyle(this.ember.constants.powerBarColor, 1);
-      this.powerBar.fillRect(this.x + this.ember.constants.powerBarOffsetX + this.config.offsets.powerbar.x, this.y + this.ember.constants.powerBarOffsetY + this.config.offsets.powerbar.y, this.ember.constants.powerBarWidth * powerPercentage, this.ember.constants.powerBarHeight);
+      this.powerBar.fillRect(this.x + this.ember.constants.powerBarOffsetX + this.config.offsets.powerbar.x, this.y + statusBarOffsetY + this.ember.constants.powerBarOffsetY + this.config.offsets.powerbar.y, this.ember.constants.powerBarWidth * powerPercentage, this.ember.constants.powerBarHeight);
     }
   }
 
