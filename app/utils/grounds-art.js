@@ -22,9 +22,14 @@ export const WORLD_HD_PATCHES = [
   { key: 'southeast', x: 1763, y: 1782, width: 1764, height: 1782 }
 ];
 
+export const MARAUDER_HD_PATCHES = Array.from({length:6},(_,i)=>({
+  key: 'r'+Math.floor(i/2)+'c'+i%2, x: (i%2)*1332, y: Math.floor(i/2)*1572, width: 1332, height: 1572
+}));
+
 export function outdoorHDPatches(mapName) {
   if(mapName === 'intro2') return GROUNDS_HD_PATCHES;
   if(mapName === 'intro3') return ISLAND_HD_PATCHES;
+  if(mapName === 'final') return MARAUDER_HD_PATCHES;
   if (['m4','m5','m6','m8'].includes(mapName)) return WORLD_HD_PATCHES;
   return [];
 }

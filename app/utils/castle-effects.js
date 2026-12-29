@@ -539,7 +539,7 @@ export default class CastleEffects {
       if(prefs.fire && brazier.anims.isPaused)brazier.anims.resume();
     }
     const royalLit=!this.outdoors && !this.cabin && !!this.scene.ember.placedBrazier;
-    const enabled=this.cabin ? prefs.fire || prefs.lighting : this.outdoors ? prefs.water || prefs.foliage || (['m5','m6'].includes(this.scene.mapname) && prefs.fire) : royalLit || EFFECT_KEYS.some(k=>prefs[k]);
+    const enabled=this.cabin ? prefs.fire || prefs.lighting : this.outdoors ? prefs.water || prefs.foliage || (['m5','m6','final'].includes(this.scene.mapname) && prefs.fire) : royalLit || EFFECT_KEYS.some(k=>prefs[k]);
     if(!enabled){this.image.setVisible(false);return;}
     const changed=this.visibleSet!==this.scene.lastSeenTiles || this.previousPrefs!==prefs;
     if(!changed && time-this.lastFrame<FRAME_MS)return;
@@ -554,7 +554,7 @@ export default class CastleEffects {
     if(!this.cabin && prefs.water)this.drawWater(t);
     else {this.wake=[];this.lastShipPosition=null;}
     if(!this.cabin && prefs.foliage)this.drawFoliage(t);
-    if(this.outdoors && ['m5','m6'].includes(this.scene.mapname) && prefs.fire)this.drawLava(t);
+    if(this.outdoors && ['m5','m6','final'].includes(this.scene.mapname) && prefs.fire)this.drawLava(t);
     // A hidden flame may illuminate a visible floor through an unoccluded
     // ray; the flame itself never renders outside the current FOV.
     let lights=this.lights.filter(l=>this.tiles.some(tile=>distance(tile,l.anchor)<l.radius+40));

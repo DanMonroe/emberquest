@@ -1,5 +1,5 @@
 import { module, test } from 'qunit';
-import { GROUNDS_HD_PATCHES, ISLAND_HD_PATCHES, WORLD_HD_PATCHES, outdoorHDPatches, groundsTextureKey, isGroundsFoliage, isGroundsWater, isGroundsLava } from 'emberquest/utils/grounds-art';
+import { GROUNDS_HD_PATCHES, ISLAND_HD_PATCHES, WORLD_HD_PATCHES, MARAUDER_HD_PATCHES, outdoorHDPatches, groundsTextureKey, isGroundsFoliage, isGroundsWater, isGroundsLava } from 'emberquest/utils/grounds-art';
 
 module('Unit | Utility | grounds-art', function() {
   test('HD quadrants cover the original map exactly', function(assert) {
@@ -26,6 +26,12 @@ module('Unit | Utility | grounds-art', function() {
     ]);
     assert.strictEqual(new Set(['intro2','intro3','m4','m5','m6','m8'].flatMap(n =>
       outdoorHDPatches(n).map(p=>groundsTextureKey(p.key,n)))).size,24);
+  });
+  test('Marauder Hideout uses six native patches with exact original bounds', function(assert) {
+    assert.strictEqual(outdoorHDPatches('final'),MARAUDER_HD_PATCHES);
+    assert.strictEqual(MARAUDER_HD_PATCHES.length,6);
+    assert.strictEqual(MARAUDER_HD_PATCHES.reduce((s,p)=>s+p.width*p.height,0),2664*4716);
+    assert.strictEqual(new Set(MARAUDER_HD_PATCHES.map(p=>groundsTextureKey(p.key,'final'))).size,6);
   });
   test('water effects do not render on bridge tiles', function(assert) {
     ['Ww','Wwt','Wwg','Wot','Wwrt','Wwf','Ww^Ewl'].forEach(w => assert.true(isGroundsWater(w)));

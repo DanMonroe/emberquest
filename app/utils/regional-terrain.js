@@ -7,15 +7,16 @@ export const REGION_LIMIT = 9;
 export const REGION_LOAD_LIMIT = 2;
 
 export function regionalPatches(mapName) {
-  if (!['m4','m5','m6','m8'].includes(mapName)) return [];
+  if (!['m4','m5','m6','m8','final'].includes(mapName)) return [];
+  const mapWidth=mapName==='final'?2664:WORLD_WIDTH, mapHeight=mapName==='final'?4716:WORLD_HEIGHT;
   return Array.from({length: GRID * GRID}, (_, i) => {
     const col = i % GRID, row = Math.floor(i / GRID);
-    const x = Math.floor(col * WORLD_WIDTH / GRID);
-    const y = Math.floor(row * WORLD_HEIGHT / GRID);
+    const x = Math.floor(col*mapWidth / GRID);
+    const y = Math.floor(row*mapHeight / GRID);
     return {
       key: 'r' + row + 'c' + col, x, y,
-      width: Math.floor((col+1)*WORLD_WIDTH/GRID)-x,
-      height: Math.floor((row+1)*WORLD_HEIGHT/GRID)-y
+      width: Math.floor((col+1)*mapWidth/GRID)-x,
+      height: Math.floor((row+1)*mapHeight/GRID)-y
     };
   });
 }
