@@ -1,6 +1,7 @@
 // The art is static; this is a small, scene-local animated CanvasTexture.
 // It is inserted before the board/fog and explicitly clipped to current FOV.
 // Nothing here changes map data, sprite visibility, inventory or progression.
+import { cabinLights, cabinTextureKey, cabinLightPassable } from './cabin-art';
 import { EFFECT_KEYS } from './effect-preferences';
 import { castleTerrainGroup } from './castle-line-of-sight';
 import { groundsTextureKey, isGroundsFoliage, isGroundsWater } from './grounds-art';
@@ -76,9 +77,10 @@ export function flicker(time, seed) {
 }
 
 export default class CastleEffects {
-  constructor(scene, patches, outdoors = false) {
+  constructor(scene, patches, outdoors = false, cabin = false) {
+    this.cabin = cabin;
     this.outdoors = outdoors;
-    this.patchTextureKey = outdoors ? key => groundsTextureKey(key, scene.mapname) : key => 'castle_hd_' + key;
+    this.patchTextureKey = cabin ? () => cabinTextureKey(scene.mapname) : outdoors ? key => groundsTextureKey(key, scene.mapname) : key => 'castle_hd_' + key;
     this.scene = scene;
     this.patches = patches;
     this.lastFrame = -Infinity;
@@ -88,7 +90,7 @@ export default class CastleEffects {
     this.texture.setFilter(0);
     this.ctx = this.texture.getContext();
     this.image = scene.add.image(0, 0, this.textureKey).setOrigin(0).setVisible(false);
-    this.lights = outdoors ? [] : TORCHES.map(t => ({ ...t }));
+    this.lights = cabin ? cabinLights(scene.mapname) : outdoors ? [] : TORCHES.map(t => ({ ...t }));
     this.crowns = [];
     this.visibleSet = null;
     this.tiles = [];
@@ -112,6 +114,23 @@ export default class CastleEffects {
   lightPolygon(light) {
     const anchor = light.anchor;
     const attrs = this.tileAt(anchor.x,anchor.y);
+    if (this.cabin) {
+      // A painted sconce can be on a solid wall; find the closest adjoining
+      // floor point if its hand-registered anchor is not passable.
+      let start = anchor;
+      if (!cabinLightPassable(attrs)) {
+        const candidates = [];
+        for(let r=10;r<=56;r+=10)for(let i=0;i<12;i++){
+          const a=i*TAU/12, p={x:anchor.x+r*Math.cos(a),y:anchor.y+r*Math.sin(a)};
+          if(cabinLightPassable(this.tileAt(p.x,p.y))) candidates.push(p);
+        }
+        start=candidates[0];
+        if(!start)return [];
+      }
+      light.anchor=start;
+      return Array.from({length:72},(_,i)=>lightRayEnd(start,i*TAU/72,light.radius,
+        (x,y)=>cabinLightPassable(this.tileAt(x,y))));
+    }
     const group = terrainGroup(attrs);
     if (group === 'wall' || attrs.sC >= 128) return [];
     const canPass = (x,y) => {
@@ -467,15 +486,15 @@ export default class CastleEffects {
   update(time) {
     const prefs=this.scene.ember.gameManager.effectPreferences;
     if(!this.scene.board || !prefs || !this.scene.lastSeenTiles) return;
-    const brazier=this.outdoors ? null : this.scene.getSpriteByName('brazier');
+    const brazier=(this.outdoors || this.cabin) ? null : this.scene.getSpriteByName('brazier');
     // Existing gameplay brazier frame animation may be paused cosmetically,
     // never hide or expose the object, change its alpha or trigger its actions.
     if(brazier?.anims?.currentAnim) {
       if(!prefs.fire && !brazier.anims.isPaused)brazier.anims.pause();
       if(prefs.fire && brazier.anims.isPaused)brazier.anims.resume();
     }
-    const royalLit=!this.outdoors && !!this.scene.ember.placedBrazier;
-    const enabled=this.outdoors ? prefs.water || prefs.foliage : royalLit || EFFECT_KEYS.some(k=>prefs[k]);
+    const royalLit=!this.outdoors && !this.cabin && !!this.scene.ember.placedBrazier;
+    const enabled=this.cabin ? prefs.fire || prefs.lighting : this.outdoors ? prefs.water || prefs.foliage : royalLit || EFFECT_KEYS.some(k=>prefs[k]);
     if(!enabled){this.image.setVisible(false);return;}
     const changed=this.visibleSet!==this.scene.lastSeenTiles || this.previousPrefs!==prefs;
     if(!changed && time-this.lastFrame<FRAME_MS)return;
@@ -487,9 +506,9 @@ export default class CastleEffects {
     c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,SIZE,SIZE);
     c.setTransform(scale,0,0,scale,-x*scale,-y*scale);
     c.save();c.beginPath();this.tiles.forEach(tile=>polygon(c,tile.points));c.clip();
-    if(prefs.water)this.drawWater(t);
+    if(!this.cabin && prefs.water)this.drawWater(t);
     else {this.wake=[];this.lastShipPosition=null;}
-    if(prefs.foliage)this.drawFoliage(t);
+    if(!this.cabin && prefs.foliage)this.drawFoliage(t);
     // A hidden flame may illuminate a visible floor through an unoccluded
     // ray; the flame itself never renders outside the current FOV.
     let lights=this.lights.filter(l=>this.tiles.some(tile=>distance(tile,l.anchor)<l.radius+40));

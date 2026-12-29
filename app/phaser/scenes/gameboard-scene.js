@@ -7,6 +7,7 @@ import SignPost from "../signpost";
 import config from 'emberquest/config/environment';
 import applyHDMapCollision from 'emberquest/utils/hd-map-collision';
 import CastleEffects from 'emberquest/utils/castle-effects';
+import { cabinArt, cabinTextureKey } from 'emberquest/utils/cabin-art';
 import RegionalTerrain, { regionalPatches } from 'emberquest/utils/regional-terrain';
 import { outdoorHDPatches, groundsTextureKey } from 'emberquest/utils/grounds-art';
 import { castleTerrainGroup } from 'emberquest/utils/castle-line-of-sight';
@@ -146,6 +147,10 @@ export class GameboardScene extends Phaser.Scene {
           this.load.image(textureKey, `/images/maps/hd/${this.mapname}-${key}.webp`);
         }
       });
+    }
+    const cabin = this.ember.debug?.art !== 'classic' && cabinArt(this.mapname);
+    if (cabin && !this.textures.exists(cabinTextureKey(this.mapname))) {
+      this.load.image(cabinTextureKey(this.mapname), `/images/maps/hd/${this.mapname}.webp`);
     }
     // HD signage follows the sign's actual terrain, including outdoor maps.
     if (this.ember.debug?.art !== 'classic' && this.mapData.signs?.length) {
@@ -645,6 +650,13 @@ export class GameboardScene extends Phaser.Scene {
       });
     }
 
+    const cabin = this.ember.debug?.art !== 'classic' && cabinArt(this.mapname);
+    const cabinReady = cabin && this.textures.exists(cabinTextureKey(this.mapname));
+    if (cabinReady) {
+      this.add.image(0,0,cabinTextureKey(this.mapname)).setOrigin(0)
+        .setDisplaySize(cabin.width,cabin.height);
+    }
+
     // The regional container precedes all effects, agents and fog. Its
     // asynchronous textures never change board data or visibility.
     this.regionalTerrain = null;
@@ -659,9 +671,9 @@ export class GameboardScene extends Phaser.Scene {
     // Insert the effects after the registered artwork but before board/fog,
     // so even the original fog polygons remain above it.
     this.castleEffects = null;
-    if (this.useCastleHDArt() || groundsReady) {
+    if (this.useCastleHDArt() || groundsReady || cabinReady) {
       try {
-        this.castleEffects = new CastleEffects(this, groundsReady ? outdoorPatches : CASTLE_HD_PATCHES, groundsReady);
+        this.castleEffects = new CastleEffects(this, cabinReady ? [{key:'cabin',x:0,y:0,width:cabin.width,height:cabin.height}] : groundsReady ? outdoorPatches : CASTLE_HD_PATCHES, groundsReady, !!cabinReady);
       } catch (error) {
         console.warn('Map effects unavailable; using static artwork', error);
       }
@@ -684,6 +696,10 @@ export class GameboardScene extends Phaser.Scene {
           blockedTiles.push(...tiles);
         }
       });
+    }
+    const cabin = this.ember.debug?.art !== 'classic' && cabinArt(this.mapname);
+    if (cabin && this.textures.exists(cabinTextureKey(this.mapname))) {
+      blockedTiles.push(...cabin.blockedTiles);
     }
     const sceneTiles = applyHDMapCollision(
       this.mapData.sceneTiles, blockedTiles,
