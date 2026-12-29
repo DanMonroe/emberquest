@@ -5,7 +5,7 @@ const { execFileSync } = require('child_process');
 const path = require('path');
 const root = path.resolve(__dirname, '..');
 const atlas = process.argv[2];
-if (!atlas) throw new Error('Usage: node scripts/render-intro2-hd.cjs <4x3 terrain atlas.png> [bridge sprite sheet.png]');
+if (!atlas) throw new Error('Usage: node scripts/render-intro2-hd.cjs <4x3 terrain atlas.png> [bridge sprite sheet.png] [land landmark atlas.png] [water detail atlas.png]');
 const mapDir = path.join(root, 'public/images/maps');
 const raw = (file, args = []) => execFileSync('magick', [file, ...args, '-alpha', 'off', '-depth', '8', 'rgb:-'], { maxBuffer: 160*1024*1024 });
 const cell = 352;
@@ -107,6 +107,111 @@ for(let iy=0;iy<height;iy++){
     const p=(iy*width+ix)*3;
     pixels[p]=clamp(Math.round(rgb[0]),0,255);pixels[p+1]=clamp(Math.round(rgb[1]),0,255);pixels[p+2]=clamp(Math.round(rgb[2]),0,255);
   }
+}
+// Scene dressing: distinct hand-painted stamps selected only from the
+// tile's original terrain/visibility class. Never place a tall landmark
+// on open terrain or decor over a functional object, bridge or portal.
+function loadStamps(file, cols, rows) {
+  const size=360, w=size*cols,h=size*rows;
+  const rgba=execFileSync('magick',[file,'-resize',w+'x'+h+'!','-alpha','on','-depth','8','rgba:-'],{maxBuffer:20*1024*1024});
+  return {rgba,size,w,cols};
+}
+function stamp(sheet,index,cx,cy,dw,dh,{angle=0,flip=false,opacity=1,alphaFloor=.46}={}) {
+  const {rgba,size,w,cols}=sheet;
+  const c=Math.cos(angle),sn=Math.sin(angle);
+  const r=Math.ceil(Math.hypot(dw,dh)/2);
+  const x0=Math.max(0,Math.floor((cx-r)*S)), x1=Math.min(width,Math.ceil((cx+r)*S));
+  const y0=Math.max(0,Math.floor((cy-r)*S)), y1=Math.min(height,Math.ceil((cy+r)*S));
+  for(let py=y0;py<y1;py++)for(let px=x0;px<x1;px++){
+    const dx=(px+.5)/S-cx,dy=(py+.5)/S-cy;
+    let u=(dx*c+dy*sn)/dw+.5,v=(-dx*sn+dy*c)/dh+.5;
+    if(flip)u=1-u;
+    if(u<=0||u>=1||v<=0||v>=1)continue;
+    const sx=(index%cols)*size+Math.floor(u*(size-1)),sy=Math.floor(index/cols)*size+Math.floor(v*(size-1));
+    const p=(sy*w+sx)*4,o=(py*width+px)*3;
+    const edge=smooth(Math.min(u,v,1-u,1-v)/.075);
+    let coverage=rgba[p+3]/255;
+    // The terrain sheet uses a partially transparent pale matte. Suppress
+    // fringe-colored pixels while retaining opaque snow, flowers and rock.
+    if(alphaFloor>=.4){
+      const hi=Math.max(rgba[p],rgba[p+1],rgba[p+2]),lo=Math.min(rgba[p],rgba[p+1],rgba[p+2]);
+      const matte=smooth((hi-145)/70)*(1-smooth((hi-lo-8)/45));
+      coverage*=1-matte*(1-smooth((coverage-.79)/.19));
+    }
+    const a=smooth((coverage-alphaFloor)/(1-alphaFloor))*edge*opacity;
+    if(a<.015)continue;
+    for(let k=0;k<3;k++) pixels[o+k]=Math.round(pixels[o+k]*(1-a)+rgba[p+k]*a*.92);
+  }
+}
+const protectedTiles=new Set([
+  ...map.chests.map(t=>t.x+','+t.y),...map.signs.map(t=>t.x+','+t.y),
+  ...map.uniques.agents.flatMap(t=>[t,...t.patrol.tiles]).map(t=>t.x+','+t.y),
+  '13,3','13,13','12,13','12,14','13,14','13,2','13,4'
+]);
+const flat=tiles.flat();
+const hash=(x,y,seed=0)=>{const n=Math.sin(x*91.713+y*47.347+seed*17.51)*43758.5453;return n-Math.floor(n);};
+function decorated(tile) {
+  return !tile.spcl&&!protectedTiles.has(tile.x+','+tile.y)&&tile.cx>30&&tile.cx<W-30&&tile.cy>35&&tile.cy<H-36;
+}
+if(process.argv[4]){
+  const sheet=loadStamps(process.argv[4],4,3);
+  let count=0;
+  for(const t of flat){
+    if(!decorated(t))continue;
+    const rnd=hash(t.x,t.y),flip=hash(t.x,t.y,1)>.5;
+    let idx=-1,dw=50,dh=50,angle=0,op=.92;
+    if(t.kind===0||t.kind===1||t.kind===2){
+      if(rnd<.24||t.w.includes('^Ef')|| (t.y>=15&&t.x>=8&&t.x<=13&&rnd<.54)){
+        idx=0;dw=35+20*hash(t.x,t.y,2);dh=dw*.85;angle=(rnd-.5)*.7;
+      }else if(rnd>.84){idx=1;dw=27;dh=25;op=.76;}
+    }else if(t.kind===3){
+      // Low stonework and occasional wagon ruts give the fast north road
+      // a recognizably man-made surface. Rotate ruts to adjacent road.
+      if(rnd<.48||t.y>=15&&rnd<.7){
+        idx=rnd<.16?2:3;
+        dw=idx===2?36:42;dh=idx===2?68:35;
+        if(idx===2){
+          const neighbor=flat.filter(q=>q!==t&&q.kind===3&&Math.hypot(q.cx-t.cx,q.cy-t.cy)<74)
+            .sort((a,b)=>Math.abs(a.cx-t.cx)-Math.abs(b.cx-t.cx))[0];
+          if(neighbor)angle=Math.atan2(neighbor.cx-t.cx,neighbor.cy-t.cy);
+        }
+        op=.91;
+      }
+    }else if(t.kind===6||t.kind===7){
+      if(rnd<.57){
+        idx=t.kind===6?(rnd>.55?7:4):(rnd>.42?5:7);dw=45+20*hash(t.x,t.y,3);dh=50+17*hash(t.x,t.y,2);op=.98;
+      }else if(rnd>.93){idx=6;dw=31;dh=24;op=.85;}
+    }else if(t.kind===8||t.kind===9){
+      if(rnd<.54){idx=9;dw=54;dh=43;}
+    }else if(t.kind===11){idx=8;dw=58;dh=54;}
+    else if(t.kind===10&&t.sC>=128&&(t.tF&8)){
+      idx=t.x===1&&t.y===15?11:10;dw=64;dh=69;op=.98;
+    }else if(t.w.startsWith('M')&&t.sC>1&&t.sC<128){
+      idx=9;dw=61;dh=45;op=.97;
+    }
+    if(idx>=0){stamp(sheet,idx,t.cx+(idx===0||idx===1?8*(rnd-.5):0),t.cy-(idx===4||idx===5||idx===7?3:0),dw,dh,{angle,flip,opacity:op});count++;}
+  }
+  console.log('Registered terrain embellishments:',count);
+}
+if(process.argv[5]){
+  const sheet=loadStamps(process.argv[5],3,2);
+  let count=0;
+  for(const t of flat){
+    if(!decorated(t))continue;
+    const r=hash(t.x,t.y,4),flip=hash(t.x,t.y,5)>.5;
+    if(t.kind===5&&r<.85){
+      stamp(sheet,r<.46?0:1,t.cx,t.cy,42,39,{flip,opacity:.83,alphaFloor:.18});count++;
+    }else if(t.kind===4&&!t.w.includes('^B')&&r<.20){
+      stamp(sheet,3,t.cx,t.cy,43,34,{flip,opacity:.55,alphaFloor:.14});count++;
+    }else if((t.kind===0||t.kind===1||t.kind===2||t.kind===3)&&r<.5){
+      const bank=flat.find(q=>(q.kind===4||q.kind===5)&&!q.w.includes('^B')&&Math.hypot(q.cx-t.cx,q.cy-t.cy)<74);
+      if(bank){
+        // Low reeds follow the land-side bank, never obstruct a water hex.
+        stamp(sheet,r<.26?2:5,t.cx+(bank.cx-t.cx)*.30,t.cy+(bank.cy-t.cy)*.30,36,29,{flip,opacity:.8,alphaFloor:.18});count++;
+      }
+    }
+  }
+  console.log('River/shore embellishments:',count);
 }
 const output=path.join(mapDir,'hd');
 fs.mkdirSync(output,{recursive:true});

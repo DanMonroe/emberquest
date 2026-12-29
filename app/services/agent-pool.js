@@ -79,6 +79,7 @@ export default class AgentPoolService extends Service {
       Object.assign(baseAgentclone, {
         id: agentId++,
         name: 'Young Ogre',
+        hdArt: 'hd-young-ogre',
         scale: 1.5,
         animeframes: {
           rest: {yoyo: true, key: 'young-ogrerest', prefix: 'ogres/young-ogre-idle-', start: 1, end: 4, rate: 3, repeat: -1},

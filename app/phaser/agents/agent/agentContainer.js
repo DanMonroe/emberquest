@@ -3,6 +3,7 @@ import {task} from "ember-concurrency-decorators";
 import {timeout,waitForProperty } from "ember-concurrency";
 import {tracked} from '@glimmer/tracking';
 import {isPresent} from '@ember/utils';
+import { hasOgreHDArt, enemyAnimation, OGRE_HD_TEXTURE, OGRE_HD_SCALE, OGRE_HD_FRAMES } from 'emberquest/utils/agent-art';
 
 export default class AgentContainer extends BasePhaserAgentContainer {
 
@@ -81,14 +82,16 @@ export default class AgentContainer extends BasePhaserAgentContainer {
   // }
 
   setupSprite() {
-    const agentSprite = this.scene.add.sprite(0, 0, this.config.texture || this.ember.constants.SPRITES_TEXTURE);
+    this.hdEnemyArt = hasOgreHDArt(this.scene.textures, this.config, this.ember.debug?.art);
+    const texture = this.hdEnemyArt ? OGRE_HD_TEXTURE : this.config.texture || this.ember.constants.SPRITES_TEXTURE;
+    const agentSprite = this.scene.add.sprite(0, 0, texture, this.hdEnemyArt ? OGRE_HD_FRAMES[0] : undefined);
     if (this.config.offsets.img) {
       agentSprite.x += this.config.offsets.img.x;
       agentSprite.y += this.config.offsets.img.y;
     }
 
     // console.log('sprite config', this.config)
-    agentSprite.setScale(this.config.scale);
+    agentSprite.setScale(this.config.scale / (this.hdEnemyArt ? OGRE_HD_SCALE : 1));
 // debugger;
     this.add(agentSprite);
 
@@ -96,16 +99,16 @@ export default class AgentContainer extends BasePhaserAgentContainer {
 
     if (this.config.animeframes) {
       if (this.config.animeframes.rest) {
-        this.scene.createAnimation(this.config.animeframes.rest);
+        this.scene.createAnimation(enemyAnimation(this.config.animeframes.rest, this.hdEnemyArt), this.hdEnemyArt ? OGRE_HD_TEXTURE : undefined);
       }
       if (this.config.animeframes.attack) {
-        this.scene.createAnimation(this.config.animeframes.attack);
+        this.scene.createAnimation(enemyAnimation(this.config.animeframes.attack, this.hdEnemyArt), this.hdEnemyArt ? OGRE_HD_TEXTURE : undefined);
       }
       if (this.config.animeframes.range) {
-        this.scene.createAnimation(this.config.animeframes.range);
+        this.scene.createAnimation(enemyAnimation(this.config.animeframes.range, this.hdEnemyArt), this.hdEnemyArt ? OGRE_HD_TEXTURE : undefined);
       }
       if (this.config.animeframes.death) {
-        this.scene.createAnimation(this.config.animeframes.death);
+        this.scene.createAnimation(enemyAnimation(this.config.animeframes.death, this.hdEnemyArt), this.hdEnemyArt ? OGRE_HD_TEXTURE : undefined);
       }
     }
 
@@ -148,25 +151,25 @@ export default class AgentContainer extends BasePhaserAgentContainer {
           // start playing the rest animation
           if (this.config.animeframes.rest) {
             this.stopAnimation();
-            this.phaserAgentSprite.anims.play(this.config.animeframes.rest.key);
+            this.phaserAgentSprite.anims.play(enemyAnimation(this.config.animeframes.rest, this.hdEnemyArt).key);
           }
           break;
         case this.ember.constants.ANIMATION.KEY.ATTACK:
           if (this.config.animeframes.attack) {
             this.stopAnimation();
-            this.phaserAgentSprite.anims.play(this.config.animeframes.attack.key);
+            this.phaserAgentSprite.anims.play(enemyAnimation(this.config.animeframes.attack, this.hdEnemyArt).key);
           }
           break;
         case this.ember.constants.ANIMATION.KEY.RANGE:
           if (this.config.animeframes.range) {
             this.stopAnimation();
-            this.phaserAgentSprite.anims.play(this.config.animeframes.range.key);
+            this.phaserAgentSprite.anims.play(enemyAnimation(this.config.animeframes.range, this.hdEnemyArt).key);
           }
           break;
         case this.ember.constants.ANIMATION.KEY.DEATH:
           if (this.config.animeframes.death) {
             this.stopAnimation();
-            this.phaserAgentSprite.anims.play(this.config.animeframes.death.key);
+            this.phaserAgentSprite.anims.play(enemyAnimation(this.config.animeframes.death, this.hdEnemyArt).key);
           }
           break;
         default:

@@ -115,6 +115,9 @@ export class BootScene extends Phaser.Scene {
     // this.load.spritesheet('chests', '/images/chest_sprite.png', { frameWidth: 140, frameHeight: 140 });
 
     this.load.multiatlas('eq_sprites', '/images/sprites/eq_sprites.json', '/images/sprites');
+    if (this.ember.debug?.art !== 'classic') {
+      this.load.atlas('hd-young-ogre', '/images/agents/hd/young-ogre.webp', '/images/agents/hd/young-ogre.json');
+    }
   }
 
   loadAudio() {

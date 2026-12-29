@@ -1,0 +1,19 @@
+import { module, test } from 'qunit';
+import { hasOgreHDArt, enemyAnimation, OGRE_HD_TEXTURE, OGRE_HD_FRAMES } from 'emberquest/utils/agent-art';
+
+module('Unit | Utility | agent-art', function() {
+  test('requires every HD frame and preserves classic and unrelated enemies', function(assert) {
+    const config = {hdArt: OGRE_HD_TEXTURE};
+    const textures = {exists: () => true, get: () => ({has: name => OGRE_HD_FRAMES.includes(name)})};
+    assert.ok(hasOgreHDArt(textures, config, 'hd'));
+    assert.notOk(hasOgreHDArt(textures, config, 'classic'));
+    assert.notOk(hasOgreHDArt(textures, {}, 'hd'));
+    assert.notOk(hasOgreHDArt({exists: () => false}, config, 'hd'));
+    assert.notOk(hasOgreHDArt({...textures, get: () => ({has: name => name !== OGRE_HD_FRAMES[8]})}, config, 'hd'));
+  });
+  test('animation timing is unchanged in HD', function(assert) {
+    const config = {key: 'young-ogreattack', rate: 12, start: 1, end: 5, delays: {frameNum: 3, delay:300}};
+    assert.deepEqual(enemyAnimation(config,true), {...config,key:'hd-young-ogreattack'});
+    assert.strictEqual(enemyAnimation(config,false),config);
+  });
+});

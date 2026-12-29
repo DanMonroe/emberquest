@@ -263,3 +263,26 @@ or fall back to Classic; `?art=classic` also selects the original directly.
 
 The enemy's current animated sprite and all combat logic are unchanged.
 No progression, agent stats, map data, chest, loot or portal changes.
+
+### Castle Grounds North — second art pass and first HD enemy
+
+The second pass uses separate generated landscape and river detail stamps,
+registered to the original terrain categories. Low meadow wildflowers,
+mushrooms and stone paving, wagon ruts, evergreen groves, autumn oaks,
+fallen woodland debris, marsh reeds, rock formations, shallow-water lilies,
+submerged stones and river eddies add distinct visual landmarks. Tall
+mountain details stay on existing mountain terrain; low details do not
+introduce new obstacles or alter the source travel/sight attributes.
+Chest, sign, portals, bridge and original ogre patrol hexes are protected
+from incidental dressing. The northern crossing is now a royal carved
+stone bridge with heraldry; the southern bridge is a woodland rope-and-oak
+footbridge. They occupy exactly the original crossing footprints.
+
+The Young Ogre is the first HD enemy. Its separate 864 × 864 WebP atlas
+contains four 288 × 288 idle frames and five attack frames, all registered
+to the original 72 × 72 logical sprite and foot baseline. It keeps the
+existing rest yoyo, attack frame count, animation rate, cooldown, sound,
+patrol, attributes, physics container, and damage/experience handling.
+Classic mode or any missing frame selects the original sprite. Other
+enemy types continue using the original atlas. See
+`scripts/render-ogre-hd.cjs` for reproducible frame assembly.

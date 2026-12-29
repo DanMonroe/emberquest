@@ -728,9 +728,9 @@ export class GameboardScene extends Phaser.Scene {
     });
   }
 
-  createAnimation(animationConfig) {
+  createAnimation(animationConfig, textureKey = this.ember.constants.SPRITES_TEXTURE) {
 // console.log('createAnimation', animationConfig)
-    let frameNames = this.anims.generateFrameNames(this.ember.constants.SPRITES_TEXTURE,
+    let frameNames = this.anims.generateFrameNames(textureKey,
       {
         start: animationConfig.start,
         end: animationConfig.end,
