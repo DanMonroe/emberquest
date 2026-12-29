@@ -607,6 +607,7 @@ export default class AgentPoolService extends Service {
       Object.assign(baseAgentclone, {
         id: agentId++,
         name: 'Rabbit',
+        hdArt: 'hd-woodland-animals',
         animeframes: {
           rest: {yoyo: true, key: 'rabbit-rest', prefix: 'animals/rabbit-attack', start: 1, end: 1},
           attack: {key: 'rabbit-attack', prefix: 'animals/rabbit-attack', start: 1, end: 3, rate: 6}
@@ -646,6 +647,7 @@ export default class AgentPoolService extends Service {
       Object.assign(baseAgentclone, {
         id: agentId++,
         name: 'Bear',
+        hdArt: 'hd-woodland-animals',
         animeframes: {
           rest: {yoyo: true, key: 'bear', prefix: 'animals/bear', start: 1, end: 1},
           attack: {key: 'bear', prefix: 'animals/bear', start: 1, end: 1}

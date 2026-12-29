@@ -1,5 +1,5 @@
 import { module, test } from 'qunit';
-import { GROUNDS_HD_PATCHES, ISLAND_HD_PATCHES, outdoorHDPatches, groundsTextureKey, isGroundsFoliage, isGroundsWater } from 'emberquest/utils/grounds-art';
+import { GROUNDS_HD_PATCHES, ISLAND_HD_PATCHES, WORLD_HD_PATCHES, outdoorHDPatches, groundsTextureKey, isGroundsFoliage, isGroundsWater } from 'emberquest/utils/grounds-art';
 
 module('Unit | Utility | grounds-art', function() {
   test('HD quadrants cover the original map exactly', function(assert) {
@@ -15,6 +15,15 @@ module('Unit | Utility | grounds-art', function() {
     ]);
     assert.notEqual(groundsTextureKey('northwest','intro3'),groundsTextureKey('northwest','intro2'));
     assert.deepEqual(outdoorHDPatches('m1'),[]);
+  });
+  test('world map quadrants cover odd native width with unique per-map keys', function(assert) {
+    assert.strictEqual(outdoorHDPatches('m4'), WORLD_HD_PATCHES);
+    assert.strictEqual(outdoorHDPatches('m8'), WORLD_HD_PATCHES);
+    assert.deepEqual(WORLD_HD_PATCHES.map(p => [p.x,p.y,p.width,p.height]), [
+      [0,0,1763,1782], [1763,0,1764,1782], [0,1782,1763,1782], [1763,1782,1764,1782]
+    ]);
+    assert.strictEqual(new Set(['intro2','intro3','m4','m8'].flatMap(n =>
+      outdoorHDPatches(n).map(p=>groundsTextureKey(p.key,n)))).size,16);
   });
   test('water effects do not render on bridge tiles', function(assert) {
     ['Ww','Wwt','Wwg','Wot','Wwrt','Wwf','Ww^Ewl'].forEach(w => assert.true(isGroundsWater(w)));

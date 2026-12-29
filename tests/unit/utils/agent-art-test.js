@@ -1,5 +1,5 @@
 import { module, test } from 'qunit';
-import { hasOgreHDArt, getHDArt, enemyAnimation, OGRE_HD_TEXTURE, OGRE_HD_FRAMES, DOG_HD_TEXTURE, DOG_HD_FRAMES, CUTTER_HD_TEXTURE, CUTTER_HD_FRAMES } from 'emberquest/utils/agent-art';
+import { hasOgreHDArt, getHDArt, enemyAnimation, OGRE_HD_TEXTURE, OGRE_HD_FRAMES, DOG_HD_TEXTURE, DOG_HD_FRAMES, CUTTER_HD_TEXTURE, CUTTER_HD_FRAMES, WOODLAND_HD_TEXTURE, WOODLAND_HD_FRAMES } from 'emberquest/utils/agent-art';
 
 module('Unit | Utility | agent-art', function() {
   test('requires every HD frame and preserves classic and unrelated enemies', function(assert) {
@@ -12,7 +12,7 @@ module('Unit | Utility | agent-art', function() {
     assert.notOk(hasOgreHDArt({...textures, get: () => ({has: name => name !== OGRE_HD_FRAMES[8]})}, config, 'hd'));
   });
   test('dog and cutter select complete atlases only, retaining original logical scale', function(assert) {
-    for(const [key,frames] of [[DOG_HD_TEXTURE,DOG_HD_FRAMES],[CUTTER_HD_TEXTURE,CUTTER_HD_FRAMES]]){
+    for(const [key,frames] of [[DOG_HD_TEXTURE,DOG_HD_FRAMES],[CUTTER_HD_TEXTURE,CUTTER_HD_FRAMES],[WOODLAND_HD_TEXTURE,WOODLAND_HD_FRAMES]]){
       const config={hdArt:key};
       const textures={exists:()=>true,get:()=>({has:name=>frames.includes(name)})};
       assert.deepEqual(getHDArt(textures,config,'hd'),{key,frames,scale:4});

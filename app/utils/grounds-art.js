@@ -14,14 +14,24 @@ export const ISLAND_HD_PATCHES = [
   { key: 'southeast', x: 1170, y: 522, width: 1170, height: 522 }
 ];
 
+// Native world-map resolution, divided into GPU-friendly quadrants.
+export const WORLD_HD_PATCHES = [
+  { key: 'northwest', x: 0, y: 0, width: 1763, height: 1782 },
+  { key: 'northeast', x: 1763, y: 0, width: 1764, height: 1782 },
+  { key: 'southwest', x: 0, y: 1782, width: 1763, height: 1782 },
+  { key: 'southeast', x: 1763, y: 1782, width: 1764, height: 1782 }
+];
+
 export function outdoorHDPatches(mapName) {
   if(mapName === 'intro2') return GROUNDS_HD_PATCHES;
   if(mapName === 'intro3') return ISLAND_HD_PATCHES;
+  if (mapName === 'm4' || mapName === 'm8') return WORLD_HD_PATCHES;
   return [];
 }
 
 export function groundsTextureKey(key, mapName = 'intro2') {
-  return (mapName === 'intro3' ? 'island_hd_' : 'grounds_hd_') + key;
+  const prefix = mapName === 'intro3' ? 'island_hd_' : mapName === 'intro2' ? 'grounds_hd_' : mapName + '_hd_';
+  return prefix + key;
 }
 
 export function isGroundsWater(terrain) {
