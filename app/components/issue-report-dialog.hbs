@@ -1,0 +1,22 @@
+<section class="issue-report-dialog" aria-label="Report an issue">
+  <header class="issue-report-header">
+    <h2>Report an issue</h2>
+    <button type="button" class="issue-close" aria-label="Close issue report" {{on "click" (fn @close true)}}>×</button>
+  </header>
+  <div class="issue-report-body">
+    <p class="issue-position"><strong>{{@data.mapLabel}}</strong> · Hex X: {{@data.x}}, Y: {{@data.y}}</p>
+    <label for="issue-description">What did you notice?</label>
+    <textarea id="issue-description" rows="2" maxlength="1500" value={{this.description}} placeholder="e.g. The hallway to my left needs decoration." {{on "input" this.updateDescription}}></textarea>
+    <p>Copy or share this report with your developer. Add a screenshot separately if useful.</p>
+    <label for="issue-report-text">Report to share</label>
+    <textarea id="issue-report-text" rows="4" readonly value={{this.report}}></textarea>
+    <p class="issue-report-status" role="status" aria-live="polite">{{this.status}}</p>
+  </div>
+  <footer class="issue-report-footer">
+    <button type="button" class="btn styled btn-primary" {{on "click" this.copyReport}}>Copy report</button>
+    {{#if this.canShare}}
+      <button type="button" class="btn styled btn-primary" {{on "click" this.shareReport}}>Share</button>
+    {{/if}}
+    <button type="button" class="btn styled btn-primary" {{on "click" (fn @close true)}}>Done</button>
+  </footer>
+</section>

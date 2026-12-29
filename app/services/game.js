@@ -316,7 +316,6 @@ export default class GameService extends Service {
   async saveGameData(key, value) {
     // A gate-open artwork tour must not save progress or strand a player
     // behind the locked gate when returning to normal play. Preferences only.
-    if (this.debug?.gatepreview && key !== 'settings') return;
     await localforage.setItem(key, value)
       .then(() => {
       // console.log('done saving', value)
@@ -723,7 +722,6 @@ export default class GameService extends Service {
   }
 
   checkForRoyalEmber(scene) {
-    if (this.debug?.gatepreview) return;
     if (this.placedBrazier) {
       // already placed the brazier
       return;
@@ -884,7 +882,6 @@ Dan`);
 
   async foundChest(chest) {
     // The read-only art tour may display chests but cannot claim them.
-    if (this.debug?.gatepreview) return;
     // console.log('foundChest!', chest)
     if (chest) {
 

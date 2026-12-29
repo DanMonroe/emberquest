@@ -33,7 +33,11 @@
             <button class="btn btn-blue" {{on "click" (fn this.spawnTestAgent)}}>Spawn</button>
           </div>
         {{/if}}
-          <div class="mapDisplayName">{{this.emberGameService.gameManager.getMapDisplayName}}</div>
+          <button type="button" class="mapDisplayName report-location" aria-label="Report issue at current map position"
+            disabled={{this.emberGameService.gameManager.loadingNewScene}} {{on "click" this.showIssueReport}}>
+            <span>{{this.emberGameService.gameManager.getMapDisplayName}}</span>
+            <span class="report-location-label">Report issue</span>
+          </button>
           <div class="xp-wrapper">
               <span class="xp xp-30{{if this.emberGameService.gameManager.countXP.isRunning " pulse"}}"></span>
               <div class="xp-bar">

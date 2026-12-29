@@ -12,6 +12,7 @@ import rexBoardPlugin from "phaser3-rex-plugins/plugins/board-plugin";
 import { timeout } from 'ember-concurrency';
 import { task } from 'ember-concurrency-decorators';
 import {Agent} from "../objects/models/agent";
+import { captureIssueLocation } from 'emberquest/utils/issue-report';
 
 export default class GameboardComponent extends Component {
   @service('game') emberGameService;
@@ -342,6 +343,22 @@ export default class GameboardComponent extends Component {
     let modalResult = await this.modals.open(dialogComponent, options);
     this.emberGameService.gameManager.pauseGame(false);
     return modalResult;
+  }
+
+  @action
+  async showIssueReport() {
+    const manager = this.emberGameService.gameManager;
+    if (manager.gamePaused || manager.loadingNewScene || !manager.scene?.player?.container?.rexChess) return;
+    this.cancelMovement();
+    const location = captureIssueLocation(manager.scene, {
+      version: config.APP.version,
+      art: this.emberGameService.debug?.art,
+      fog: this.emberGameService.debug?.fog,
+      effects: manager.effectPreferences,
+      width: window.innerWidth,
+      height: window.innerHeight
+    });
+    if (location) await this.showDialog('issueReport', 'issue-report-dialog', location);
   }
 
   @action

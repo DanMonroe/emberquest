@@ -3984,3 +3984,76 @@ button {
     input { width: 20px; height: 20px; flex: none; margin: 0; accent-color: #976a22; }
   }
 }
+
+// Reporting uses the existing paused-game modal, with an independent compact layout.
+.game .header .mapDisplayName.report-location {
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  padding: 0 3px;
+  background: transparent;
+  cursor: pointer;
+  min-width: 0;
+  max-width: 100%;
+  line-height: 1;
+  .report-location-label {
+    font: 600 11px/1.25 "Open Sans", sans-serif;
+    font-variant: normal;
+    color: #ecd69e;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  &:focus-visible { outline: 2px solid #ecd69e; outline-offset: 2px; }
+}
+.game .epm-modal-container.issueReport .epm-modal {
+  top: 50%;
+  max-width: calc(100vw - 16px);
+  max-height: calc(100dvh - 16px);
+}
+.issue-report-dialog {
+  box-sizing: border-box;
+  width: min(580px, calc(100vw - 24px));
+  max-height: min(560px, calc(100vh - 28px));
+  max-height: min(560px, calc(100dvh - 28px));
+  display: flex;
+  flex-direction: column;
+  background: #e9ddbb;
+  color: #30271e;
+  border: 2px solid #8c7148;
+  border-radius: 12px;
+  padding: 10px 16px;
+  text-align: left;
+  font-size: 15px;
+  .issue-report-header, .issue-report-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  h2 { font-size: 22px; color: #52351b; margin: 0; }
+  .issue-close {
+    background: none; border: none; color: #52351b;
+    font-size: 28px; min-width: 42px; min-height: 42px; cursor: pointer;
+  }
+  .issue-report-body {
+    overflow: auto; min-height: 0; overscroll-behavior: contain;
+    p { margin: 5px 0; }
+    label { display: block; font-weight: 600; margin-top: 7px; }
+    textarea {
+      box-sizing: border-box; width: 100%; padding: 6px;
+      border: 1px solid #a38b59; border-radius: 4px;
+      background: #fff9e7; color: #30271e; font-size: 16px;
+      resize: vertical;
+    }
+    #issue-report-text { font-family: monospace; font-size: 13px; }
+    .issue-report-status:empty { display: none; }
+    .issue-report-status { font-weight: 600; }
+  }
+  .issue-report-footer {
+    justify-content: flex-end; flex-wrap: wrap; padding-top: 6px;
+    border-top: 1px solid #a38b5977;
+    button { min-height: 42px; }
+  }
+}

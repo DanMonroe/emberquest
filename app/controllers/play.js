@@ -8,6 +8,7 @@ export default class PlayController extends Controller {
   @tracked map = null;
   @tracked fog = 'soft';
   @tracked art = 'hd';
+  // Retain legacy URL parameters for compatibility; they no longer change gameplay.
   @tracked emberpreview = false;
   @tracked gatepreview = false;
 

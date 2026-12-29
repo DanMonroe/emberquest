@@ -378,7 +378,7 @@ export default class CastleEffects {
       if(!prefs.fire && !brazier.anims.isPaused)brazier.anims.pause();
       if(prefs.fire && brazier.anims.isPaused)brazier.anims.resume();
     }
-    const royalLit=!!(this.scene.ember.placedBrazier || this.scene.ember.debug?.emberpreview);
+    const royalLit=!!this.scene.ember.placedBrazier;
     const enabled=royalLit || EFFECT_KEYS.some(k=>prefs[k]);
     if(!enabled){this.image.setVisible(false);return;}
     const changed=this.visibleSet!==this.scene.lastSeenTiles || this.previousPrefs!==prefs;

@@ -166,22 +166,12 @@ maps, and falls back to static artwork on errors. No new image downloads.
 
 ### Royal Ember showcase and inner gate visibility
 
-Use `?emberpreview=true` on the HD preview to display the completed Royal
-Ember flame cosmetically. This renders the same larger, layered golden
-flame, rising embers and occluded room glow as an earned Royal Ember.
-It never changes the placed-brazier state, grants/consumes inventory,
-executes special actions, or removes the final gate. Remove the parameter
-to return to normal play. With flame motion disabled the Ember is rendered
-as a static flame and lighting remains independently configurable.
-Interior road-coded thresholds (including the final gate) are classified
-as interior, so the exterior sight correction no longer hides them.
-
-Add `&gatepreview=true` for a temporary gate-open art tour. When enabled,
-the final gate is omitted from the Castle scene, chests cannot be collected,
-Royal Ember placement is disabled, and game-progress writes are suppressed.
-Only user settings can persist; returning to the ordinary URL restores the
-saved game rather than leaving the player in the locked vault. Art preview
-does not alter the original map data or a normal unlocked gate.
+The temporary Ember and gate artwork tours have ended. Legacy URL
+parameters are accepted but ignored; normal gameplay determines the
+flame and gate. The larger layered flame, rising embers and occluded room
+glow appear when the Royal Ember is earned; motion and lighting preferences
+remain independent. Interior road-coded thresholds (including the final
+gate) remain classified as interior.
 
 The new vault art is a separate feathered detail layer over the existing
 room. The chest is still the original interactive sprite in normal play,
@@ -189,3 +179,14 @@ not a painted copy. Indoor and outdoor sign images preserve the original
 72×79 logical sprite footprint and all sign interaction/message logic.
 The Castle's current signs are indoors; the outdoor variant is selected
 for outdoor maps, while Classic art retains the original sign.
+
+### Location issue reports
+
+Tap the map name / Report issue in the game header. The game pauses and
+captures the current logical player hex (map ID, X, Y) and a small set of
+graphics diagnostics. Describe a nearby problem and use Copy report or
+the device's Share sheet (when supported). Paste the report into the
+development conversation; a screenshot can be attached separately.
+Reports do not transmit automatically, expose cache coordinates or
+include saved game data. The captured hex is the player's position, not
+necessarily the object being described.

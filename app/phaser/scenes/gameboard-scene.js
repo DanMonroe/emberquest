@@ -397,7 +397,6 @@ export class GameboardScene extends Phaser.Scene {
           // don't add door
           return;
         }
-        if (doorObj.hideIfRoyalEmberFound && this.mapname === 'castle' && this.ember.debug?.gatepreview) return;
         if (doorObj.hideIfRoyalEmberFound && this.storedData.storedPlayerAttrs && this.storedData.storedPlayerAttrs.re) {
           // don't add door
           return;
