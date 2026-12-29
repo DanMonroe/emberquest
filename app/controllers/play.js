@@ -2,7 +2,7 @@ import Controller from '@ember/controller';
 import { tracked } from '@glimmer/tracking';
 
 export default class PlayController extends Controller {
-  queryParams = ['map','x','y','debug','gold','level','speed','selfhelp', 'resetcache', 'dan', 'fog', 'art', 'emberpreview', 'gatepreview', 'spawnpreview'];
+  queryParams = ['map','x','y','debug','gold','level','speed','selfhelp', 'resetcache', 'dan', 'fog', 'art', 'emberpreview', 'gatepreview', 'spawnpreview', 'review'];
   // debug is for phaser debug
 
   @tracked map = null;
@@ -12,5 +12,6 @@ export default class PlayController extends Controller {
   @tracked emberpreview = false;
   @tracked gatepreview = false;
   @tracked spawnpreview = null;
+  @tracked review = null;
 
 }

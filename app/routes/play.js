@@ -14,6 +14,7 @@ export default class PlayRoute extends Route {
           fog: params.fog,
           art: params.art,
           spawnpreview: params.spawnpreview,
+          review: params.review,
           level: params.level,
           gold: params.gold,
           speed: params.speed,

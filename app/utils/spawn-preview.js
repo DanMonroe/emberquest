@@ -3,7 +3,7 @@ export const PREVIEW_HOST='deploy-preview-42--eager-shaw-5f97a8.netlify.app';
 export const PREVIEW_SPAWN_DELAY=2500;
 export function specialSpawnPreview(hostname,map,kind,art){
   if(hostname!==PREVIEW_HOST||art==='classic')return null;
-  if(map==='cemetery'&&kind==='skeleton')return {agent:'skeleton',x:21,y:15,rate:4};
+  if(map==='cemetery'&&['skeleton','ghost','zombie-wose'].includes(kind))return {agent:kind,x:21,y:15,rate:4};
   return null;
 }
 export function sceneSpawnPreview(scene){

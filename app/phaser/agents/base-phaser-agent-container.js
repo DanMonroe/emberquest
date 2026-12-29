@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { sceneReviewCombat, reviewDamage } from 'emberquest/utils/review-combat';
 import { tracked } from '@glimmer/tracking';
 import {timeout} from 'ember-concurrency';
 import {task} from 'ember-concurrency-decorators';
@@ -103,8 +104,14 @@ export default class BasePhaserAgentContainer extends Phaser.GameObjects.Contain
   // that adjust base damage.
   // likewise, agent taking damage can have resistance to lower damage
   async takeDamage({baseDamage, agentTakingDamage, agentAttacking, awardExperience = true, weaponDoingDamage, killedBy = ''} = {}) {
-    if (this.ember.gameManager.gamePaused) { return }
-
+    if (this.ember.gameManager.gamePaused || this.deathInProgress) { return }
+    const review=sceneReviewCombat(this.scene);
+    if (review && this.isPlayer) {
+      agentTakingDamage.health=agentTakingDamage.maxHealth;
+      this.updateHealthBar();
+      return;
+    }
+    baseDamage=reviewDamage(review,this,agentAttacking?.container,baseDamage);
     // console.log('take Damage', sourceWeapon);
     if (isNaN(agentTakingDamage.health) === true) {
       // debugger;
@@ -125,7 +132,7 @@ export default class BasePhaserAgentContainer extends Phaser.GameObjects.Contain
         delay: 200,
         callback: () => {
           // this.hitDelay = false;
-          agentTakingDamage.container.phaserAgentSprite.tint = 0xffffff;
+          if (agentTakingDamage.container?.phaserAgentSprite?.scene) agentTakingDamage.container.phaserAgentSprite.tint = 0xffffff;
         },
         callbackScope: this
       });

@@ -7,6 +7,8 @@ import { timeout } from 'ember-concurrency';
 import { task, enqueueTask, restartableTask } from 'ember-concurrency-decorators';
 import { constants } from 'emberquest/services/constants';
 import config from 'emberquest/config/environment';
+import { sceneReviewCombat, reviewTarget } from 'emberquest/utils/review-combat';
+import { playEnemyDeath } from 'emberquest/utils/enemy-death-effects';
 import TouchMovement from 'emberquest/utils/touch-movement';
 import { normalizeEffects } from 'emberquest/utils/effect-preferences';
 
@@ -346,6 +348,19 @@ export default class GameManagerService extends Service {
 
     const agentToAttack = this.findAgentAtTile(clickedTile);
     if (agentToAttack) {
+      // HD draft visual-review mode: one tap on a visible combatant, no gear,
+      // range, skill rolls or stamina required. Hidden agents stay hidden.
+      if (sceneReviewCombat(this.scene) && agentToAttack.showHealthBar !== false) {
+        if (!this.gamePaused && reviewTarget(agentToAttack)
+            && playerContainer.fov.isInLOS(agentToAttack.rexChess.tileXYZ, playerContainer.visiblePoints)) {
+          const direction=this.scene.board.getNeighborChessDirection(playerContainer.rexChess.tileXYZ,clickedTile);
+          if (!playerContainer.boardedTransport) playerContainer.playAnimation(direction===2 || direction===3 ?
+            this.ember.constants.ANIMATION.KEY.WESTATTACK : this.ember.constants.ANIMATION.KEY.ATTACK);
+          await agentToAttack.takeDamage({baseDamage:Math.max(1,agentToAttack.agent.health),
+            agentTakingDamage:agentToAttack.agent,agentAttacking:playerContainer.agent,awardExperience:false});
+        }
+        return;
+      }
       // Enemy agent
       this.attack.perform(clickedTile, agentToAttack, playerContainer);
 
@@ -562,10 +577,16 @@ export default class GameManagerService extends Service {
 
 
   async enemyDied(enemy, player, scene, shouldAwardExperience = true) {
+    if (!enemy?.active || enemy.deathInProgress) return;
+    enemy.deathInProgress=true;
+    const review=sceneReviewCombat(scene);
+    // Capture the still-live sprite before detaching it, but do not wait
+    // for the visual to finish before removing the real enemy.
+    playEnemyDeath(enemy,scene);
     this.pauseGame(true);
 
     // Only save unique dead agents
-    if (enemy.agent.playerConfig.uniqueId) {
+    if (!review && enemy.agent.playerConfig.uniqueId) {
       scene.deadAgents.add(enemy.agent.playerConfig.uniqueId);
     }
     const experienceAwarded = enemy.agent.experienceAwarded || 0;
@@ -573,7 +594,7 @@ export default class GameManagerService extends Service {
 
     enemy.agentState = this.ember.constants.AGENTSTATE.DEAD;
     scene.ember.gameManager.spawnerService.deleteAgent(enemy);
-    enemy.healthBar.destroy();
+    enemy.healthBar?.destroy();
     await enemy.cancelAllTasks();
     this.scene.board.removeChess(enemy, null, null, null, true);
     enemy.destroy();
@@ -581,7 +602,7 @@ export default class GameManagerService extends Service {
     // rewards
     // console.log('player', player, enemy.agent.baseHealth)
 
-    if (shouldAwardExperience) {
+    if (!review && shouldAwardExperience) {
       // console.log('experienceAwarded', experienceAwarded,'goldAwarded', goldAwarded)
       this.countXP.perform(experienceAwarded);
       this.countGems.perform(goldAwarded);
@@ -595,16 +616,23 @@ export default class GameManagerService extends Service {
     //   gems: enemy.agent.gold || 0
     // });
 
-    await this.saveSceneData();
-
-    this.killCount++;
-    await this.ember.savePlayerStats();
-
-
+    if (!review) {
+      await this.saveSceneData();
+      this.killCount++;
+      await this.ember.savePlayerStats();
+    }
     this.pauseGame(false);
+    // Dedicated preview scenarios respawn the same real enemy after the
+    // effect finishes for repeatable phone review; normal spawners do not.
+    if (review) this.spawnerService.repeatSpecialPreview(scene);
   }
 
   async playerDied({playerContainer, scene, deathDetails} = {}) {
+    if (sceneReviewCombat(scene)) {
+      playerContainer.agent.health=playerContainer.agent.maxHealth;
+      playerContainer.updateHealthBar();
+      return;
+    }
     // debugger;
     this.pauseGame(true);
     // this.playSound(this.ember.constants.AUDIO.KEY.PLAYERDEATH);
