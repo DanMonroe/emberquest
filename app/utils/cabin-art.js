@@ -2,10 +2,13 @@
 const CABINS = {
   'm4-cabin': {
     width:1368, height:900,
-    // Existing table and brazier footprints in the map data. None are portals,
-    // chest locations, or required doorway cells. The low fixtures do not
-    // block sight.
-    blockedTiles: [[6,4],[18,6],[19,6],[20,6],[12,7],[17,7],[21,7]].map(([x,y])=>({x,y})),
+    // Existing table and brazier footprints plus the registered HD furniture. None are portals,
+    // chest locations, or required doorway cells. Low fixtures do not
+    // block sight; the tall bookcase does.
+    blockedTiles: [
+      ...[[6,4],[18,6],[19,6],[20,6],[12,7],[17,7],[21,7],[12,9],[15,10]].map(([x,y])=>({x,y})),
+      {x:5,y:5,blocksSight:true} // tall bookcase
+    ],
     // World-space painted flame and adjacent walkable floor anchor.
     lights: [
       [334,315,356,360,.55], [658,531,685,575,.55], [1144,494,1108,518,.55],
@@ -13,8 +16,8 @@ const CABINS = {
     ]
   },
   'm8-cabin': {
-    width:1476, height:1188, blockedTiles:[],
-    // Original wall sconces: no additional furniture on the floor.
+    width:1476, height:1188, blockedTiles:[[7,4],[22,4],[18,11]].map(([x,y])=>({x,y})),
+    // Original wall sconces. Supply crates occupy the three registered floor hexes.
     lights: [
       [275,309,305,350,.7],[490,452,515,488,.7],
       [388,583,392,620,.7],[497,654,522,685,.7],
