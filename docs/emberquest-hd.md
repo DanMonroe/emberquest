@@ -202,3 +202,35 @@ Sixteen starter and mid-tier item icons are remastered at 300×300
 selects HD artwork for inventory cards, slots, details and chest rewards.
 The original item images and equipped doll layers remain intact.
 Unconverted items fall back to their original images.
+
+### Shared item artwork, batch two
+
+Completed the remaining 42 distinct inventory image paths: ranged weapons,
+advanced armor, robes, helmets, shields, gloves, bracers, rings, key,
+tome, scroll, Waterhelm, Jester, all nine Dragon equipment items and the
+Royal Ember. Every unique item icon referenced by the inventory model
+now has a matching HD WebP. No item definitions, fire resistance,
+unlock requirements, prices, equipped doll layers or sprites are changed.
+
+### Terrain-aware map art direction
+
+Before designing any subsequent map remaster, inspect the authoritative
+tile data and register the artwork to the original hex grid. Interpret
+`spdC` as the actual movement-speed multiplier (higher means faster in
+the current implementation) and the movement-power calculation
+(`2 - spdC`), rather than inferring cost from the terrain name. Use
+readable differences in texture, path width, footing, slope, vegetation,
+mud, rubble, snow and obstacles to communicate the existing movement costs.
+Preserve `tF` travel flags and `sC`/`sF` sight behavior, including passable
+routes, blocked hexes, gates, portals and water-access equipment. Tall
+objects should visually correspond to sight blockers; low objects need
+not block sight. Do not silently change costs to fit an illustration.
+Before finalizing a new map, compare the cost/terrain/flag overlay to the
+registered image and play-test representative slow, fast and blocked tiles.
+
+Treat visibility as an independent visual variable: open/low terrain,
+partial sight-cost terrain (thin or dense foliage, mist, etc. only where the
+data specifies it), and opaque blockers need distinct visual cues. Confirm
+fog of war from both sides of walls, doors, cliffs, foliage and other tall
+objects, and preserve equipment-based visibility effects. A slow tile
+may still be transparent; a fast/passable tile need not be transparent.
