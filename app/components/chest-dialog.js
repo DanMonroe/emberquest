@@ -2,12 +2,17 @@ import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { inject as service } from '@ember/service';
 import { computed } from '@ember/object';
+import { HD_CHEST_CLOSED } from 'emberquest/utils/item-art';
 // import { or } from '@ember/object/computed';
 
 export default class ChestDialogComponent extends Component {
   @service modals;
   @service game;
   @service inventory;
+
+  get chestArtwork() {
+    return this.game.debug?.art === 'classic' ? '/images/common/closed-treasure-chest.png' : HD_CHEST_CLOSED;
+  }
 
   @tracked cacheData;
   decryptedCacheCoords = '';

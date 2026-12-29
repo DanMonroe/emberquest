@@ -33,7 +33,7 @@
             <div data-slot="{{itemSlot.dataSlot}}" class="item-slot">
               <div class="{{if itemSlot.equipped "equipped" "placeholder"}}">
               {{#if itemSlot.equipped}}
-                <img src="{{itemSlot.img}}" class="slot {{itemSlot.cssClazz}}">
+                <img src={{item-art itemSlot.img}} class="slot {{itemSlot.cssClazz}}">
               {{/if}}
                 <div class="itemdesc {{itemSlot.textSide}}">
                   {{itemSlot.name}}
@@ -50,14 +50,14 @@
             <div class="item silhouetted">
               <span class="glyphicon glyphicon-lock bolder"></span>
               <span class="glyphicon glyphicon-lock"></span>
-              <img class="item-silhouette" src="{{item.img}}">
+              <img class="item-silhouette" src={{item-art item.img}}>
               <div class="required-level"><div>Level</div><div>{{item.requiredLevel}}</div></div>
               <span class="big-font locked">Locked</span>
             </div>
           {{else}}
             <div id="item{{item.id}}" class="item{{if (eq item.id this.itemSelected.id) " selected"}}" {{on "click" (fn this.selectItem item)}}>
               <div class="item-name"><strong class="big-font">{{item.name}}</strong></div>
-              <img class="item-img" src="{{item.img}}">
+              <img class="item-img" src={{item-art item.img}}>
               <div class="item-buttons">
                 {{#if item.owned}}
                   <span class="big-font owned">Owned</span>
@@ -185,8 +185,8 @@
           <div class="scroll">
             <div class="item-content-wrapper">
               <div class="item-container">
-                <img src="{{this.itemSelected.img}}" class="item-img {{this.itemSelected.cssClazz}}">
-                <img src="{{this.itemSelected.img}}" class="item-shadow {{this.itemSelected.cssClazz}}">
+                <img src={{item-art this.itemSelected.img}} class="item-img {{this.itemSelected.cssClazz}}">
+                <img src={{item-art this.itemSelected.img}} class="item-shadow {{this.itemSelected.cssClazz}}">
               </div>
               <img src="/images/hr.png" class="hr">
               {{#if this.itemSelected.stats}}

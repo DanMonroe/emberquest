@@ -34,31 +34,34 @@ export default class Chest {
     if (!chestObj.spriteConfig) {
       chestObj.spriteConfig = Object.assign({}, this.defaultSpriteConfig);
     }
-    const chest = this.scene.add.sprite(chestObj.x, chestObj.y, this.scene.ember.constants.SPRITES_TEXTURE);
-    // const chest = this.scene.add.sprite(chestObj.x, chestObj.y, this.scene.ember.constants.SPRITES_TEXTURE, chestObj.firstFrame);
+    const spriteConfig = chestObj.spriteConfig;
+    // Only replace the default treasure chest; special map sprites are untouched.
+    const useHD = this.scene.ember.debug?.art !== 'classic' &&
+      spriteConfig.prefix === 'items/chest' &&
+      spriteConfig.animeframes.length === 2 &&
+      spriteConfig.animeframes[0].start === 1 && spriteConfig.animeframes[0].end === 1 &&
+      spriteConfig.animeframes[1].start === 2 && spriteConfig.animeframes[1].end === 2 &&
+      this.scene.textures.exists('hd-chest-closed') && this.scene.textures.exists('hd-chest-open');
+    const texture = useHD ? 'hd-chest-closed' : this.scene.ember.constants.SPRITES_TEXTURE;
+    const chest = this.scene.add.sprite(chestObj.x, chestObj.y, texture);
 
-    // if (chestObj.spriteConfig.offsets && chestObj.spriteConfig.offsets.img) {
-    //   chest.x += chestObj.spriteConfig.offsets.img.x;
-    //   chest.y += chestObj.spriteConfig.offsets.img.y;
-    // }
-    chest.setScale(chestObj.spriteConfig.scale);
+    // The HD source is exactly 4× the original logical frame dimensions.
+    chest.setScale(spriteConfig.scale / (useHD ? 4 : 1));
     chest.type = this.scene.ember.constants.SHAPE_TYPE_CHEST;
-
     this.animKeys = [];
-    let frameNames;
-    let animationConfig;
-    chestObj.spriteConfig.animeframes.forEach(animation => {
-      frameNames = this.scene.anims.generateFrameNames(this.scene.ember.constants.SPRITES_TEXTURE, {
-        start: animation.start, end: animation.end, zeroPad: 0,
-        prefix: chestObj.spriteConfig.prefix, suffix: '.png'
-      });
-      animationConfig = Object.assign({ key: animation.key, frames: frameNames, frameRate: animation.rate, repeat: animation.repeat }, animation.config || {});
-
-      this.scene.anims.create(animationConfig);
-      // if (animation.playoncreate) {
-      //   chest.anims.play(animation.key);
-      // }
-      this.animKeys.push(animation.key);
+    spriteConfig.animeframes.forEach((animation, index) => {
+      const key = useHD ? 'hd-' + animation.key : animation.key;
+      if (!this.scene.anims.exists(key)) {
+        const frames = useHD ?
+          [{ key: index === 0 ? 'hd-chest-closed' : 'hd-chest-open', frame: '__BASE' }] :
+          this.scene.anims.generateFrameNames(texture, {
+            start: animation.start, end: animation.end, zeroPad: 0,
+            prefix: spriteConfig.prefix, suffix: '.png'
+          });
+        const animationConfig = Object.assign({ key, frames, frameRate: animation.rate, repeat: animation.repeat }, animation.config || {});
+        this.scene.anims.create(animationConfig);
+      }
+      this.animKeys.push(key);
     });
 
     if (chestObj.ignoreFOVUpdate) {
@@ -90,7 +93,8 @@ export default class Chest {
 
     chest.anims.play(this.found ? this.animKeys[1] : this.animKeys[0]);
 
-    this.sprite.body.setSize(20,20);
+    // Physics measures source pixels before sprite scaling. Preserve the old body.
+    this.sprite.body.setSize(useHD ? 80 : 20, useHD ? 80 : 20);
 
     this.scene.add.existing(this.sprite);
 

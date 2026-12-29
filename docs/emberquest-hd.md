@@ -190,3 +190,15 @@ development conversation; a screenshot can be attached separately.
 Reports do not transmit automatically, expose cache coordinates or
 include saved game data. The captured hex is the player's position, not
 necessarily the object being described.
+
+### Shared item artwork, batch one
+
+Default closed/open treasure chests now use matched 4× WebP textures
+on every map in HD mode. The original animation state, tile, scale,
+physics footprint and collection logic are retained; custom map chest
+sprites and Classic mode keep the classic textures.
+Sixteen starter and mid-tier item icons are remastered at 300×300
+(weapons, armor, footwear, shields and jewelry). A presentation helper
+selects HD artwork for inventory cards, slots, details and chest rewards.
+The original item images and equipped doll layers remain intact.
+Unconverted items fall back to their original images.

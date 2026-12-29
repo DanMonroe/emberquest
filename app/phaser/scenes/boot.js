@@ -1,3 +1,4 @@
+import { HD_CHEST_CLOSED, HD_CHEST_OPEN } from 'emberquest/utils/item-art';
 import Phaser from 'phaser';
 
 export class BootScene extends Phaser.Scene {
@@ -93,6 +94,11 @@ export class BootScene extends Phaser.Scene {
 
   loadImages() {
     this.load.image('player', this.ember.playerImgSrc);
+
+    if (this.ember.debug?.art !== 'classic') {
+      this.load.image('hd-chest-closed', HD_CHEST_CLOSED);
+      this.load.image('hd-chest-open', HD_CHEST_OPEN);
+    }
 
     // signs
     this.load.image('signpost', '/images/maps/signpost.png');

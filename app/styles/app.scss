@@ -4057,3 +4057,12 @@ button {
     button { min-height: 42px; }
   }
 }
+
+// High-resolution source icons retain the logical detail-panel footprint.
+.inventoryDialog .item-details-view .item-details-body .item-container {
+  img[src^="/images/items/hd/"] {
+    width: 120px;
+    height: 120px;
+    object-fit: contain;
+  }
+}

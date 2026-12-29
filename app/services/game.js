@@ -881,7 +881,6 @@ Dan`);
 
 
   async foundChest(chest) {
-    // The read-only art tour may display chests but cannot claim them.
     // console.log('foundChest!', chest)
     if (chest) {
 

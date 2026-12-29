@@ -1,6 +1,6 @@
 <div class="chestDialog">
 
-  <img class="closedChest" src="/images/common/closed-treasure-chest.png" />
+  <img class="closedChest" src={{this.chestArtwork}} />
 
   <div class="chest-body">
     <h1>You Found a Chest!</h1>
@@ -21,7 +21,7 @@
         <ul>
         {{#each this.chestInventory as |item|}}
           <li class="item-wrapper-two">
-            <img src="{{item.img}}" class="item-img-two {{item.cssClazz}}">
+            <img src={{item-art item.img}} class="item-img-two {{item.cssClazz}}">
             <div class="item-name-two"><strong class="big-font">{{item.name}}</strong></div>
           </li>
         {{/each}}
