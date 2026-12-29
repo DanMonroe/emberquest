@@ -1,5 +1,6 @@
 // Native logical dimensions. The HD texture is purely a registered overlay.
 const CABINS = {
+  igloo: { width:1314, height:1260, blockedTiles:[], lights:[] },
   'm4-cabin': {
     width:1368, height:900,
     // Existing table and brazier footprints plus the registered HD furniture. None are portals,

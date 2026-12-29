@@ -4,7 +4,7 @@
 import { cabinLights, cabinTextureKey, cabinLightPassable } from './cabin-art';
 import { EFFECT_KEYS } from './effect-preferences';
 import { castleTerrainGroup } from './castle-line-of-sight';
-import { groundsTextureKey, isGroundsFoliage, isGroundsWater, isGroundsLava } from './grounds-art';
+import { groundsTextureKey, isGroundsFoliage, isGroundsWater, isGroundsLava, isGroundsIce } from './grounds-art';
 
 const ART_SCALE = 3042 / 1000;
 const TAU = Math.PI * 2;
@@ -346,11 +346,12 @@ export default class CastleEffects {
   }
 
   drawShipWake(t) {
-    // The wake is purely cosmetic and follows the actual boarded cutter's
-    // movement. Never draw water effects on the dock or land.
-    if(this.scene.mapname !== 'intro3') return;
+    // A bounded, cosmetic wake follows actual boarded transport movement.
+    // Ice chips appear only for a ship with the existing ice travel flag.
+    if(!['intro3','m7'].includes(this.scene.mapname)) return;
     const ship=this.scene.player?.container?.boardedTransport;
-    if(!ship){this.wake=[];this.lastShipPosition=null;return;}
+    const breaksIce=this.scene.mapname==='m7' && !!(ship?.config?.flagAttributes?.tF & 16);
+    if(!ship || (this.scene.mapname==='m7'&&!breaksIce)){this.wake=[];this.lastShipPosition=null;return;}
     const current={x:ship.x,y:ship.y,t};
     this.wake=(this.wake||[]).filter(p=>t-p.t<1.1);
     const previous=this.lastShipPosition;
@@ -374,6 +375,28 @@ export default class CastleEffects {
       c.stroke();
     });
     c.restore();
+    if(breaksIce){
+      c.save();c.beginPath();
+      this.tiles.filter(tile=>isGroundsIce(tile.attrs.w)).forEach(tile=>polygon(c,tile.points));
+      c.clip();
+      for(const p of this.wake){
+        const age=(t-p.t)/1.1,spread=7+17*age,alpha=.60*(1-age);
+        for(const side of [-1,1]){
+          const x=p.x-p.dx*(3+age*13)-p.dy*spread*side;
+          const y=p.y-p.dy*(3+age*13)+p.dx*spread*side;
+          c.fillStyle='rgba(202,239,249,'+alpha+')';
+          c.strokeStyle='rgba(72,137,172,'+(alpha*.72)+')';c.lineWidth=.75;
+          c.beginPath();c.moveTo(x-p.dx*5,y-p.dy*5);
+          c.lineTo(x+p.dy*side*5,y-p.dx*side*5);
+          c.lineTo(x+p.dx*4,y+p.dy*4);c.closePath();c.fill();c.stroke();
+          c.strokeStyle='rgba(212,239,250,'+(alpha*.75)+')';
+          c.beginPath();c.moveTo(x,y);
+          c.lineTo(x-p.dx*4-p.dy*side*5,y-p.dy*4+p.dx*side*5);
+          c.lineTo(x-p.dx*9-p.dy*side*3,y-p.dy*9+p.dx*side*3);c.stroke();
+        }
+      }
+      c.restore();
+    }
   }
 
   drawFoliage(t) {

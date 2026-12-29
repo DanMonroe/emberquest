@@ -9,6 +9,7 @@ module('Unit | Utility | cabin-art',function(){
     assert.strictEqual(cabinArt('m8-cabin').height,1188);
     assert.strictEqual(cabinArt('m8-cabin').blockedTiles.length,3);
     assert.strictEqual(cabinArt('m4'),null);
+    assert.deepEqual(cabinArt('igloo'),{width:1314,height:1260,blockedTiles:[],lights:[]});
     assert.deepEqual(cabinArt('m4-cabin').blockedTiles.filter(t=>t.blocksSight),[{x:5,y:5,blocksSight:true}]);
     assert.strictEqual(cabinTextureKey('m4-cabin'),'cabin_hd_m4-cabin');
   });

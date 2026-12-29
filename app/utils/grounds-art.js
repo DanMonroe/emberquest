@@ -26,11 +26,19 @@ export const MARAUDER_HD_PATCHES = Array.from({length:6},(_,i)=>({
   key: 'r'+Math.floor(i/2)+'c'+i%2, x: (i%2)*1332, y: Math.floor(i/2)*1572, width: 1332, height: 1572
 }));
 
+export const CEMETERY_HD_PATCHES = [
+  { key: 'northwest', x: 0, y: 0, width: 1008, height: 990 },
+  { key: 'northeast', x: 1008, y: 0, width: 1008, height: 990 },
+  { key: 'southwest', x: 0, y: 990, width: 1008, height: 990 },
+  { key: 'southeast', x: 1008, y: 990, width: 1008, height: 990 }
+];
+
 export function outdoorHDPatches(mapName) {
+  if(mapName === 'cemetery') return CEMETERY_HD_PATCHES;
   if(mapName === 'intro2') return GROUNDS_HD_PATCHES;
   if(mapName === 'intro3') return ISLAND_HD_PATCHES;
   if(mapName === 'final') return MARAUDER_HD_PATCHES;
-  if (['m4','m5','m6','m8'].includes(mapName)) return WORLD_HD_PATCHES;
+  if (['m4','m5','m6','m7','m8'].includes(mapName)) return WORLD_HD_PATCHES;
   return [];
 }
 
@@ -49,3 +57,6 @@ export function isGroundsFoliage(terrain) {
 
 // Only genuine molten terrain receives animated lava highlights.
 export function isGroundsLava(terrain) { return /^Ql/.test(terrain || '') && !/\^B/.test(terrain || ''); }
+
+// Sea ice is distinct from snow and open water; bridge cells never fracture.
+export function isGroundsIce(terrain) { return /^Ai(?:$|\^)/.test(terrain || '') && !/\^B/.test(terrain || ''); }
