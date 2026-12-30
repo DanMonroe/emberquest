@@ -47,3 +47,7 @@ Direct map URLs on deploy-preview-42 allow unrestricted terrain movement and use
 - Castle central hall posts capped, Igloo carved ice CSW. Hill Cemetery has an existing continuous iron fence with a deliberate break.
 - Ember Forest (34,14) uses sixteen regional textures. For enemy reviews use m11 at (10,7) with spawnpreview=elemental-vine-beast, eyestalk or young-eyestalk. Sea Serpent has a unique encounter at (49,12).
 - Pirate Bay (33,25) has initial terrain only. Review shoreline alignment, ships and enemies next.
+
+## Pirate Bay and regional chests — approved direction, implementation pending
+- Titan’s Remains fossil skull and crossed bones, red glowing eyes with fire under the brows. Keep the water navigable. Use B Corsair docks with red timber, iron straps, brass, lanterns and pennants. Include docks in final terrain. Each pier must join shore, once per original DOCK, with no duplicate artwork. m12 hexes (35,8), (6,13), (38,19), (47,19), (5,22), (25,23), (32,27), (30,37), (23,39). Concept illustrations are style references only.
+- Stylize chests throughout HD by region. Share a glint, hinged opening, brief golden light and settled open state. Respect existing reward and saved collection logic. Keep chests separate from painted terrain. Pirate Bay uses Corsair’s Cache with crimson wood, iron straps, brass skull lock and rope handles at GC8V6XE (20,25) and GC8V6XF (24,12).
