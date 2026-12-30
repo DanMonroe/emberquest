@@ -1,3 +1,4 @@
+import { chestTheme } from 'emberquest/utils/regional-chests';
 import { isMapTour } from 'emberquest/utils/spawn-preview';
 import Phaser from 'phaser';
 import Chest from '../chest';
@@ -142,9 +143,10 @@ export class GameboardScene extends Phaser.Scene {
         }
       });
     }
-    if (this.mapname === 'm12' && this.useGroundsHDArt()) {
+    const theme = chestTheme(this.mapname);
+    if (theme && this.useGroundsHDArt()) {
       for (let i = 0; i < 4; i++) {
-        const key = 'corsair-c' + i;
+        const key = theme + '-c' + i;
         if (!this.textures.exists(key)) this.load.image(key, '/images/items/hd/chests/' + key + '.webp');
       }
     }

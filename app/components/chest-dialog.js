@@ -11,6 +11,9 @@ export default class ChestDialogComponent extends Component {
   @service inventory;
 
   get chestArtwork() {
+    if (this.game.debug?.art !== 'classic' && ['GC8V6VH','GC8QB1C','GC8V6WP'].includes(this.cacheData?.gccode)) {
+      return '/images/items/hd/chests/mariner-reward.gif';
+    }
     if (this.game.debug?.art !== 'classic' && ['GC8V6XE','GC8V6XF'].includes(this.cacheData?.gccode)) {
       return '/images/items/hd/chests/corsair-reward.gif';
     }

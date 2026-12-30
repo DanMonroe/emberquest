@@ -1,3 +1,4 @@
+import { chestTheme } from 'emberquest/utils/regional-chests';
 
 export default class Chest {
 
@@ -44,9 +45,10 @@ export default class Chest {
       spriteConfig.animeframes[0].start === 1 && spriteConfig.animeframes[0].end === 1 &&
       spriteConfig.animeframes[1].start === 2 && spriteConfig.animeframes[1].end === 2 &&
       this.scene.textures.exists(hdPrefix+'-closed') && this.scene.textures.exists(hdPrefix+'-open');
-    const corsair = useHD && hdPrefix === 'hd-chest' && this.scene.mapname === 'm12' &&
-      [0,1,2,3].every(i => this.scene.textures.exists('corsair-c' + i));
-    const texture = corsair ? 'corsair-c0' : useHD ? hdPrefix+'-closed' : this.scene.ember.constants.SPRITES_TEXTURE;
+    const theme = chestTheme(this.scene.mapname);
+    const regional = useHD && hdPrefix === 'hd-chest' && theme &&
+      [0,1,2,3].every(i => this.scene.textures.exists(theme + '-c' + i));
+    const texture = regional ? theme + '-c0' : useHD ? hdPrefix+'-closed' : this.scene.ember.constants.SPRITES_TEXTURE;
     const chest = this.scene.add.sprite(chestObj.x, chestObj.y, texture);
 
     // The HD source is exactly 4× the original logical frame dimensions.
@@ -54,13 +56,13 @@ export default class Chest {
     chest.type = this.scene.ember.constants.SHAPE_TYPE_CHEST;
     this.animKeys = [];
     spriteConfig.animeframes.forEach((animation, index) => {
-      const key = corsair ? (index ? 'corsair-reveal' : 'corsair-idle') : useHD ? 'hd-' + animation.key : animation.key;
+      const key = regional ? (index ? theme + '-reveal' : theme + '-idle') : useHD ? 'hd-' + animation.key : animation.key;
       if (!this.scene.anims.exists(key)) {
-        if (corsair) {
+        if (regional) {
           const poses = index ? [0,1,1,2,2,2,2,2,2,3] : [0];
           this.scene.anims.create({
             key, frameRate: 9, repeat: 0,
-            frames: poses.map(i => ({ key: 'corsair-c' + i, frame: '__BASE' }))
+            frames: poses.map(i => ({ key: theme + '-c' + i, frame: '__BASE' }))
           });
           this.animKeys.push(key);
           return;
@@ -104,8 +106,8 @@ export default class Chest {
     chest.setAlpha(chestObj.initialAlpha || 0);
     this.scene.board.addChess(chest, chestObj.x, chestObj.y, this.scene.ember.constants.TILEZ_CHESTS);
 
-    if (corsair && this.found) {
-      chest.setTexture('corsair-c3');
+    if (regional && this.found) {
+      chest.setTexture(theme + '-c3');
     } else chest.anims.play(this.found ? this.animKeys[1] : this.animKeys[0]);
 
     // Physics measures source pixels before sprite scaling. Preserve the old body.
