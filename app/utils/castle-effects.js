@@ -97,7 +97,7 @@ export default class CastleEffects {
       this.vents = [[31,20],[41,11]].map(([x,y]) => {
         const key = 'm13-vent-' + x;
         const texture = scene.textures.createCanvas(key, 176, 208);
-        const image = scene.add.image(10 + 54*x, 72*y - 43, key).setOrigin(.5, 144/208);
+        const image = scene.add.image(10 + 54*x, 72*y - 41, key).setOrigin(.5, 144/208);
         return { key, texture, image, phase: x };
       });
     }
@@ -382,11 +382,11 @@ export default class CastleEffects {
       for (let i=0; i<11; i++) {
         const age = (t*.32+i/11)%1;
         plume(88+age*(28+12*Math.sin(3*t-8*age)),140-age*111,
-          13+age*29,'rgba(49,42,51,'+(.64*(1-age))+')');
+          18+age*24,'rgba(68,60,67,'+(.92*(1-age))+')');
       }
       c.globalCompositeOperation = 'lighter';
       const pulse = .5+.3*Math.sin(4*t)+.2*Math.sin(11*t);
-      plume(88,144,31+14*pulse,'rgba(255,62,2,'+(.52+.36*pulse)+')');
+      plume(88,144,39+18*pulse,'rgba(255,62,2,'+(.52+.36*pulse)+')');
       plume(88,144,12+6*pulse,'rgba(255,172,32,.94)');
       for (let i=0; i<18; i++) {
         const a=(t*.85+i/18)%1;
