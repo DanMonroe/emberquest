@@ -1,3 +1,4 @@
+import { isMapTour } from 'emberquest/utils/spawn-preview';
 import Service from '@ember/service';
 import { tracked } from '@glimmer/tracking';
 import {get} from '@ember/object';
@@ -314,6 +315,7 @@ export default class GameService extends Service {
   }
 
   async saveGameData(key, value) {
+    if (isMapTour() && key !== 'settings') { this.tourData.set(key, value); return; }
     // A gate-open artwork tour must not save progress or strand a player
     // behind the locked gate when returning to normal play. Preferences only.
     await localforage.setItem(key, value)
@@ -360,7 +362,9 @@ export default class GameService extends Service {
     }
   }
 
+  tourData = new Map();
   async loadGameData(key) {
+    if (isMapTour() && key !== 'settings') return this.tourData.get(key);
     const result = await localforage.getItem(key)
       .catch((err) => {
         console.error(err);
@@ -1194,3 +1198,4 @@ Dan`);
     return Math.floor(Math.random() * (max - min + 1) + min);
   }
 }
+

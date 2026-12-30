@@ -1,3 +1,4 @@
+import { isMapTour } from 'emberquest/utils/spawn-preview';
 import BasePhaserAgentContainer from "../base-phaser-agent-container";
 import {tracked} from '@glimmer/tracking';
 import {syncShipBoarding} from 'emberquest/utils/ship-boarding';
@@ -74,20 +75,19 @@ export default class PlayerContainer extends BasePhaserAgentContainer {
 
     this.moveToObject = this.scene.rexBoard.add.moveTo(this, {
       speed: config.speed, // 400 default
-      occupiedTest: true,
-      blockerTest: true
+      occupiedTest: !isMapTour(),
+      blockerTest: !isMapTour()
     });
 
     this.moveToObject.on('complete', this.moveToComplete);
 
     this.moveToObject.moveableTestCallback = (curTile, targetTile, pathFinder) => {
 
-// TODO  Take this out or the player can move anywhere
-// return true;
 
       if (this.moveToObject.isRunning) {
         return false;
       }
+      if (isMapTour()) return !!this.scene.mapData.sceneTiles[targetTile.y]?.[targetTile.x];
       if (this.agent.power <= 1) {
         if (!this.ember.gameManager.noMovePowerWarned) {
           this.ember.gameManager.messages.addMessage('nomovepower', this.ember.gameManager.intl.t('messages.nomovepower'));
@@ -384,37 +384,37 @@ export default class PlayerContainer extends BasePhaserAgentContainer {
       if (down('D')) {
         this.playAnimation(this.ember.constants.ANIMATION.KEY.EAST);
         this.moveToObject.moveToward(this.ember.constants.DIRECTIONS.SE);
-        if (this.boardedTransport && !this.disembarkTransport) {
+        if (!isMapTour() && this.boardedTransport && !this.disembarkTransport) {
           this.boardedTransport.moveToObject.moveToward(this.ember.constants.DIRECTIONS.SE);
         }
       } else if (down('S')) {
         this.playAnimation(this.ember.constants.ANIMATION.KEY.SOUTH);
         this.moveToObject.moveToward(this.ember.constants.DIRECTIONS.S);
-        if (this.boardedTransport && !this.disembarkTransport) {
+        if (!isMapTour() && this.boardedTransport && !this.disembarkTransport) {
           this.boardedTransport.moveToObject.moveToward(this.ember.constants.DIRECTIONS.S);
         }
       } else if (down('A')) {
         this.playAnimation(this.ember.constants.ANIMATION.KEY.WEST);
         this.moveToObject.moveToward(this.ember.constants.DIRECTIONS.SW);
-        if (this.boardedTransport && !this.disembarkTransport) {
+        if (!isMapTour() && this.boardedTransport && !this.disembarkTransport) {
           this.boardedTransport.moveToObject.moveToward(this.ember.constants.DIRECTIONS.SW);
         }
       } else if (down('Q')) {
         this.playAnimation(this.ember.constants.ANIMATION.KEY.WEST);
         this.moveToObject.moveToward(this.ember.constants.DIRECTIONS.NW);
-        if (this.boardedTransport && !this.disembarkTransport) {
+        if (!isMapTour() && this.boardedTransport && !this.disembarkTransport) {
           this.boardedTransport.moveToObject.moveToward(this.ember.constants.DIRECTIONS.NW);
         }
       } else if (down('W')) {
         this.playAnimation(this.ember.constants.ANIMATION.KEY.NORTH);
         this.moveToObject.moveToward(this.ember.constants.DIRECTIONS.N);
-        if (this.boardedTransport && !this.disembarkTransport) {
+        if (!isMapTour() && this.boardedTransport && !this.disembarkTransport) {
           this.boardedTransport.moveToObject.moveToward(this.ember.constants.DIRECTIONS.N);
         }
       } else if (down('E')) {
         this.playAnimation(this.ember.constants.ANIMATION.KEY.EAST);
         this.moveToObject.moveToward(this.ember.constants.DIRECTIONS.NE);
-        if (this.boardedTransport && !this.disembarkTransport) {
+        if (!isMapTour() && this.boardedTransport && !this.disembarkTransport) {
           this.boardedTransport.moveToObject.moveToward(this.ember.constants.DIRECTIONS.NE);
         }
       }
@@ -422,6 +422,10 @@ export default class PlayerContainer extends BasePhaserAgentContainer {
   }
 
   moveToComplete(playerContainer, moveTo) {
+    if (isMapTour() && playerContainer.boardedTransport) {
+      const { x, y } = playerContainer.rexChess.tileXYZ;
+      moveTo.scene.board.moveChess(playerContainer.boardedTransport, x, y);
+    }
     // console.log('player moveToComplete', playerContainer.agent.playerConfig.texture);
     moveTo.scene.game.ember.saveSceneData(moveTo.scene);
     let fieldOfViewTileXYArray = playerContainer.fov.findFOV(playerContainer.visiblePoints);
@@ -435,3 +439,4 @@ export default class PlayerContainer extends BasePhaserAgentContainer {
   }
 
 }
+

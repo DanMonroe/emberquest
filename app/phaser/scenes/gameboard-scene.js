@@ -1,3 +1,4 @@
+import { isMapTour } from 'emberquest/utils/spawn-preview';
 import Phaser from 'phaser';
 import Chest from '../chest';
 import Door from '../door';
@@ -812,6 +813,7 @@ export class GameboardScene extends Phaser.Scene {
   }
 
   boardTransportProcessCallback(player) {
+    if (isMapTour()) return false;
     return (( ! player.boardedTransport) && ( ! player.embarkTransport));
   }
 
@@ -870,4 +872,5 @@ export class GameboardScene extends Phaser.Scene {
     }
   }
 }
+
 

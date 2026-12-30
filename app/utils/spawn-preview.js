@@ -42,3 +42,9 @@ export function findPreviewSpawn(groups,preview){
   }
   return null;
 }
+
+
+// All direct draft map links are tours. The regular play route still uses its save.
+export function isMapTour(location = typeof window === 'undefined' ? null : window.location) {
+  return location?.hostname === PREVIEW_HOST && !!new URLSearchParams(location.search).get('map');
+}
