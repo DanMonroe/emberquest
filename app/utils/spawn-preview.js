@@ -7,7 +7,10 @@ export function specialSpawnPreview(hostname,map,kind,art){
   return null;
 }
 export function sceneSpawnPreview(scene){
-  return specialSpawnPreview(typeof window==='undefined'?'':window.location.hostname,scene.mapname,scene.ember?.debug?.spawnpreview,scene.ember?.debug?.art);
+  const host=typeof window==='undefined'?'':window.location.hostname;
+  // Query-param fallback also covers the route's initial boot/render timing.
+  const query=host===PREVIEW_HOST ? new URLSearchParams(window.location.search) : null;
+  return specialSpawnPreview(host,scene.mapname,scene.ember?.debug?.spawnpreview || query?.get('spawnpreview'),scene.ember?.debug?.art || query?.get('art'));
 }
 // Never fabricate a location or an enemy not in the original encounter pool.
 export function findPreviewSpawn(groups,preview){

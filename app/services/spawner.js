@@ -3,11 +3,12 @@ import { inject as service } from '@ember/service';
 import { tracked } from '@glimmer/tracking';
 import { constants } from 'emberquest/services/constants';
 import { timeout } from 'ember-concurrency';
-import { task } from 'ember-concurrency-decorators';
+import { task, restartableTask } from 'ember-concurrency-decorators';
 import {Transport} from "../objects/models/transport";
 import {Agent} from "../objects/models/agent";
 import { sceneSpawnPreview, findPreviewSpawn, PREVIEW_SPAWN_DELAY } from 'emberquest/utils/spawn-preview';
 import { sceneReviewCombat } from 'emberquest/utils/review-combat';
+import { startCemeteryEmergence } from 'emberquest/utils/cemetery-emergence';
 import { v4 } from "ember-uuid";
 // import { A as emberArray } from '@ember/array';
 
@@ -48,6 +49,7 @@ export default class SpawnerService extends Service {
   @tracked agents = [];
   // @tracked agents = emberArray([]);
   @tracked agentLimit = [1];
+  @tracked specialPreviewStatus = '';
 
 
   scene = undefined;
@@ -60,6 +62,8 @@ export default class SpawnerService extends Service {
     this.transports = [];
     this.agents = [];
     this.agentLimit = [1];
+    this.specialPreviewStatus='';
+    this.specialPreviewTask.cancelAll();
 
     // Transports
     let boardedTransportId = 0;
@@ -147,16 +151,60 @@ export default class SpawnerService extends Service {
   }
 
   queueSpecialPreview(scene,preview,delay) {
-    scene.time.delayedCall(delay,()=>{
-      if(this.scene!==scene || !scene.sys.isActive())return;
-      const player=scene.ember.playerContainer?.rexChess?.tileXYZ;
-      if(!player || (player.x===preview.location.x&&player.y===preview.location.y)) {
-        this.queueSpecialPreview(scene,preview,1000);
-        return;
+    this.specialPreviewStatus='Waiting for creature…';
+    this.specialPreviewTask.perform(scene,scene.mapname,preview,delay);
+  }
+
+  // Use the same Ember task clock as the ordinary spawn groups, not the
+  // Phaser scene clock during initial setup (which can be reset on start).
+  @restartableTask
+  *specialPreviewTask(scene,map,preview,delay) {
+    yield timeout(delay);
+    while (this.scene===scene && scene.mapname===map) {
+      if (!scene.ember.gameManager.gamePaused && !scene.ember.gameManager.loadingNewScene
+          && scene.player?.container?.rexChess?.tileXYZ) {
+        if(this.spawnSpecialNow(scene,preview)) return;
       }
-      if(this.agents[preview.groupIndex]?.length)return;
-      this.spawnAgent({agentSpawnerIndex:preview.groupIndex,type:constants.SPAWNER_TYPE.AGENT},preview);
-    });
+      yield timeout(500);
+    }
+  }
+
+  spawnSpecialNow(scene,preview=findPreviewSpawn(this.spawnLocations?.agents,sceneSpawnPreview(scene))) {
+    if (!preview || this.scene!==scene) return false;
+    const player=scene.player?.container?.rexChess?.tileXYZ;
+    if (!player || scene.ember.gameManager.gamePaused) return false;
+    if (player.x===preview.location.x && player.y===preview.location.y) {
+      this.specialPreviewStatus='Step off the creature’s spawn tile.';
+      return false;
+    }
+    const manager=scene.ember.gameManager;
+    const existing=manager.findAgentAtTile(preview.location);
+    if(existing?.active && !existing.deathInProgress) {
+      this.specialPreviewStatus='Creature ready — tap it to defeat.';
+      return true;
+    }
+    // The explicit scenario has no other ordinary group spawns. Drop only
+    // stale showcase models if a prior attempt never reached the board.
+    if (this.agents[preview.groupIndex]?.length) this.agents[preview.groupIndex].splice(0);
+    this.spawnAgent({agentSpawnerIndex:preview.groupIndex,type:constants.SPAWNER_TYPE.AGENT},preview);
+    const spawned=manager.findAgentAtTile(preview.location);
+    this.specialPreviewStatus=spawned?.active ? 'Creature ready — tap it to defeat.' : 'Creature not ready; retrying…';
+    console.info('[HD review] '+preview.agent+' at '+preview.location.x+','+preview.location.y+': '+this.specialPreviewStatus);
+    return !!spawned?.active;
+  }
+
+  replaySpecialPreview(scene) {
+    if (!sceneReviewCombat(scene)) return;
+    const preview=findPreviewSpawn(this.spawnLocations?.agents,sceneSpawnPreview(scene));
+    if (!preview || this.scene!==scene || scene.ember.gameManager.gamePaused) return;
+    const existing=scene.ember.gameManager.findAgentAtTile(preview.location);
+    if (existing?.active && !existing.deathInProgress) {
+      if (preview.agent==='skeleton') startCemeteryEmergence(existing,()=>{});
+      this.specialPreviewStatus='Creature ready — tap it to defeat.';
+    } else {
+      this.specialPreviewTask.cancelAll();
+      if (!this.spawnSpecialNow(scene,preview)) this.queueSpecialPreview(scene,preview,500);
+    }
   }
 
   repeatSpecialPreview(scene) {
@@ -167,6 +215,7 @@ export default class SpawnerService extends Service {
 
   async cancelAllSpawnerTasks() {
     await this.spawnerTask.cancelAll();
+    await this.specialPreviewTask.cancelAll();
   }
 
   // spawn one time objects that won't respawn
@@ -396,7 +445,7 @@ export default class SpawnerService extends Service {
 
       if (this.agents.length <= agentSpawnerIndex) {
         // this.agents.pushObject(emberArray([]));
-        this.agents.push([]);
+        while(this.agents.length<=agentSpawnerIndex) this.agents.push([]);
       }
       this.agents[agentSpawnerIndex].push(agent);
       this.scene.events.emit('agentSpawned', agent);

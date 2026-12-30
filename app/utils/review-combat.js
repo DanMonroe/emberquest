@@ -6,8 +6,9 @@ export function reviewCombatEnabled(host, art, review) {
   return host === PREVIEW_HOST && art !== 'classic' && review !== 'normal';
 }
 export function sceneReviewCombat(scene) {
-  return reviewCombatEnabled(typeof window === 'undefined' ? '' : window.location.hostname,
-    scene?.ember?.debug?.art, scene?.ember?.debug?.review);
+  const host=typeof window==='undefined'?'':window.location.hostname;
+  const query=host===PREVIEW_HOST ? new URLSearchParams(window.location.search) : null;
+  return reviewCombatEnabled(host,scene?.ember?.debug?.art || query?.get('art'),scene?.ember?.debug?.review || query?.get('review'));
 }
 export function reviewTarget(target) {
   return !!target?.active && !target.isPlayer && !target.deathInProgress &&

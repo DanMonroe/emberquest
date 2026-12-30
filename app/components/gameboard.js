@@ -13,6 +13,8 @@ import { timeout } from 'ember-concurrency';
 import { task } from 'ember-concurrency-decorators';
 import {Agent} from "../objects/models/agent";
 import { captureIssueLocation } from 'emberquest/utils/issue-report';
+import { specialSpawnPreview, sceneSpawnPreview, findPreviewSpawn } from 'emberquest/utils/spawn-preview';
+import { reviewCombatEnabled } from 'emberquest/utils/review-combat';
 
 export default class GameboardComponent extends Component {
   @service('game') emberGameService;
@@ -123,6 +125,32 @@ export default class GameboardComponent extends Component {
 
   get volumeCSSClass() {
     return this.emberGameService.gameManager.mutedSoundEffectsVolume ? 'off' : 'up';
+  }
+
+  get specialPreviewScenario() {
+    const query=new URLSearchParams(window.location.search);
+    if(!reviewCombatEnabled(window.location.hostname,this.args.debug?.art || query.get('art'),this.args.debug?.review || query.get('review'))) return null;
+    const manager=this.emberGameService.gameManager;
+    const map=manager.mapDisplayName ? manager.scene?.mapname : this.args.overrideMap?.map;
+    return specialSpawnPreview(window.location.hostname,map,
+      this.args.debug?.spawnpreview || query.get('spawnpreview'),this.args.debug?.art || query.get('art'));
+  }
+
+  @action
+  replaySpecialSpawn() {
+    const manager=this.emberGameService.gameManager;
+    if(manager.scene && !manager.loadingNewScene && !manager.gamePaused) manager.spawnerService.replaySpecialPreview(manager.scene);
+  }
+
+  @action
+  defeatSpecialSpawn() {
+    const manager=this.emberGameService.gameManager;
+    const scene=manager.scene;
+    if(!scene || manager.loadingNewScene || manager.gamePaused) return;
+    const preview=findPreviewSpawn(scene.mapData.spawnLocations.agents,sceneSpawnPreview(scene));
+    if(preview && manager.findAgentAtTile(preview.location)) {
+      manager.processClickedTile(preview.location,[],scene.player.container);
+    }
   }
 
   @tracked selectedTestAgent = '';
