@@ -55,3 +55,6 @@ Direct map URLs on deploy-preview-42 default to unobscured terrain, even with fo
 
 ## Wandering Islands (m13)
 HD terrain registered to the 66 × 50 source grid. Four native quadrants. Teal pennants mark 15 docks. Keep the other bridge spans and four internal portal locations distinct. Mariner compass chests at (15,8), (31,15), (39,24) share the Pirate Bay animation sequence. The Dragon Plate cache retains its original tent and hidden sign actions. Review docks from (14,12), the central channel from (34,20) and the mountain crossing from (30,40). Enemy art and regional streaming remain pending.
+
+### Sunken Kingdom (approved B)
+Wandering Islands now has ivory limestone causeways, teal and gold borders, submerged arches, columns and sculpture. Dot markers replaced by carved entrances and active cones at (31,20) and (41,11). Fire controls glow, smoke and embers below normal fog. Keep the live tent, sign, Mariner chests, 15 pennant docks and 52 crossing tiles. Review (36,23) and (33,19). No map-data changes.
