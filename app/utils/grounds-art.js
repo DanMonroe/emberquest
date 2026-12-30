@@ -38,7 +38,7 @@ export function outdoorHDPatches(mapName) {
   if(mapName === 'intro2') return GROUNDS_HD_PATCHES;
   if(mapName === 'intro3') return ISLAND_HD_PATCHES;
   if(mapName === 'final') return MARAUDER_HD_PATCHES;
-  if (['m4','m5','m6','m7','m8'].includes(mapName)) return WORLD_HD_PATCHES;
+  if (['m4','m5','m6','m7','m8','m9'].includes(mapName)) return WORLD_HD_PATCHES;
   return [];
 }
 

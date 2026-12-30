@@ -22,11 +22,12 @@ module('Unit | Utility | grounds-art', function() {
     assert.strictEqual(outdoorHDPatches('m5'), WORLD_HD_PATCHES);
     assert.strictEqual(outdoorHDPatches('m6'), WORLD_HD_PATCHES);
     assert.strictEqual(outdoorHDPatches('m7'),WORLD_HD_PATCHES);
+    assert.strictEqual(outdoorHDPatches('m9'),WORLD_HD_PATCHES);
     assert.deepEqual(WORLD_HD_PATCHES.map(p => [p.x,p.y,p.width,p.height]), [
       [0,0,1763,1782], [1763,0,1764,1782], [0,1782,1763,1782], [1763,1782,1764,1782]
     ]);
-    assert.strictEqual(new Set(['intro2','intro3','m4','m5','m6','m7','m8'].flatMap(n =>
-      outdoorHDPatches(n).map(p=>groundsTextureKey(p.key,n)))).size,28);
+    assert.strictEqual(new Set(['intro2','intro3','m4','m5','m6','m7','m8','m9'].flatMap(n =>
+      outdoorHDPatches(n).map(p=>groundsTextureKey(p.key,n)))).size,32);
   });
   test('Marauder Hideout uses six native patches with exact original bounds', function(assert) {
     assert.strictEqual(outdoorHDPatches('final'),MARAUDER_HD_PATCHES);

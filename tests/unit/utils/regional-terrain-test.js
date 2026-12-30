@@ -10,6 +10,7 @@ module('Unit | Utility | regional-terrain', function() {
     assert.deepEqual(regionalPatches('m5'),patches);
     assert.deepEqual(regionalPatches('m6'),patches);
     assert.deepEqual(regionalPatches('m7'),patches);
+    assert.deepEqual(regionalPatches('m9'),patches);
     assert.deepEqual(regionalPatches('castle'),[]);
   });
   test('Marauder Hideout regions cover the distinct tall map', function(assert) {
