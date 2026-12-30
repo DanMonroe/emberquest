@@ -1,5 +1,6 @@
 // Native logical dimensions. The HD texture is purely a registered overlay.
 const CABINS = {
+  smallcabin: {width:828,height:756,blockedTiles:[],lights:[]},
   igloo: {
     width:1314, height:1260, blockedTiles:[],
     // Registered brazier and two small lanterns; anchors are adjacent walkable ice.
@@ -49,3 +50,4 @@ export function cabinTextureKey(mapName) { return 'cabin_hd_'+mapName; }
 export function cabinLightPassable(tile) {
   return !!tile && !(tile.tF & 8) && !!(tile.tF & 2);
 }
+

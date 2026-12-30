@@ -23,11 +23,21 @@ module('Unit | Utility | grounds-art', function() {
     assert.strictEqual(outdoorHDPatches('m6'), WORLD_HD_PATCHES);
     assert.strictEqual(outdoorHDPatches('m7'),WORLD_HD_PATCHES);
     assert.strictEqual(outdoorHDPatches('m9'),WORLD_HD_PATCHES);
+    assert.strictEqual(outdoorHDPatches('m10'),WORLD_HD_PATCHES);
     assert.deepEqual(WORLD_HD_PATCHES.map(p => [p.x,p.y,p.width,p.height]), [
       [0,0,1763,1782], [1763,0,1764,1782], [0,1782,1763,1782], [1763,1782,1764,1782]
     ]);
-    assert.strictEqual(new Set(['intro2','intro3','m4','m5','m6','m7','m8','m9'].flatMap(n =>
-      outdoorHDPatches(n).map(p=>groundsTextureKey(p.key,n)))).size,32);
+    assert.strictEqual(new Set(['intro2','intro3','m4','m5','m6','m7','m8','m9','m10'].flatMap(n =>
+      outdoorHDPatches(n).map(p=>groundsTextureKey(p.key,n)))).size,36);
+  });
+  test('Submariner and ice cave cover their native canvases',function(assert){
+    for(const [map,w,h] of [['m9-castle',2556,2556],['icecave',2340,1980]]){
+      const p=outdoorHDPatches(map);
+      assert.strictEqual(p.length,4);
+      assert.strictEqual(p.reduce((n,r)=>n+r.width*r.height,0),w*h);
+      assert.strictEqual(p[3].x+p[3].width,w);
+      assert.strictEqual(p[3].y+p[3].height,h);
+    }
   });
   test('Marauder Hideout uses six native patches with exact original bounds', function(assert) {
     assert.strictEqual(outdoorHDPatches('final'),MARAUDER_HD_PATCHES);
@@ -59,3 +69,4 @@ module('Unit | Utility | grounds-art', function() {
     ['Gg','Gg^Efm','Hh','Rb','Ww'].forEach(w => assert.false(isGroundsFoliage(w)));
   });
 });
+

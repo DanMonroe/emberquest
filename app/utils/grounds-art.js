@@ -33,12 +33,24 @@ export const CEMETERY_HD_PATCHES = [
   { key: 'southeast', x: 1008, y: 990, width: 1008, height: 990 }
 ];
 
+// Connected interiors keep their own native dimensions.
+export function interiorHDPatches(width,height) {
+  return Array.from({length:4},(_,i)=>{
+    const col=i%2,row=Math.floor(i/2),x=Math.floor(col*width/2),y=Math.floor(row*height/2);
+    return {key:(row?'south':'north')+(col?'east':'west'),x,y,width:Math.floor((col+1)*width/2)-x,height:Math.floor((row+1)*height/2)-y};
+  });
+}
+const SUBMARINER_HD_PATCHES=interiorHDPatches(2556,2556);
+const ICE_CAVE_HD_PATCHES=interiorHDPatches(2340,1980);
+
 export function outdoorHDPatches(mapName) {
+  if(mapName==='m9-castle') return SUBMARINER_HD_PATCHES;
+  if(mapName==='icecave') return ICE_CAVE_HD_PATCHES;
   if(mapName === 'cemetery') return CEMETERY_HD_PATCHES;
   if(mapName === 'intro2') return GROUNDS_HD_PATCHES;
   if(mapName === 'intro3') return ISLAND_HD_PATCHES;
   if(mapName === 'final') return MARAUDER_HD_PATCHES;
-  if (['m4','m5','m6','m7','m8','m9'].includes(mapName)) return WORLD_HD_PATCHES;
+  if (['m4','m5','m6','m7','m8','m9','m10'].includes(mapName)) return WORLD_HD_PATCHES;
   return [];
 }
 
@@ -60,3 +72,4 @@ export function isGroundsLava(terrain) { return /^Ql/.test(terrain || '') && !/\
 
 // Sea ice is distinct from snow and open water; bridge cells never fracture.
 export function isGroundsIce(terrain) { return /^Ai(?:$|\^)/.test(terrain || '') && !/\^B/.test(terrain || ''); }
+
