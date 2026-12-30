@@ -104,7 +104,7 @@ export default class BasePhaserAgentContainer extends Phaser.GameObjects.Contain
   // that adjust base damage.
   // likewise, agent taking damage can have resistance to lower damage
   async takeDamage({baseDamage, agentTakingDamage, agentAttacking, awardExperience = true, weaponDoingDamage, killedBy = ''} = {}) {
-    if (this.ember.gameManager.gamePaused || this.deathInProgress) { return }
+    if (this.ember.gameManager.gamePaused || this.deathInProgress || this.config?.indestructible) { return }
     const review=sceneReviewCombat(this.scene);
     if (review && this.isPlayer) {
       agentTakingDamage.health=agentTakingDamage.maxHealth;

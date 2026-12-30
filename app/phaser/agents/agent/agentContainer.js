@@ -3,7 +3,7 @@ import {task} from "ember-concurrency-decorators";
 import {timeout,waitForProperty } from "ember-concurrency";
 import {tracked} from '@glimmer/tracking';
 import {isPresent} from '@ember/utils';
-import { getHDArt, enemyAnimation } from 'emberquest/utils/agent-art';
+import { getHDArt, enemyAnimation, whirlpoolAngle } from 'emberquest/utils/agent-art';
 
 export default class AgentContainer extends BasePhaserAgentContainer {
 
@@ -63,8 +63,12 @@ export default class AgentContainer extends BasePhaserAgentContainer {
 
   }
 
-  update() {
+  update(time) {
     this.updateHealthBar();
+    const period=this.hdEnemyArt?.rotationPeriodMs;
+    if (period && Number.isFinite(time)) {
+      this.phaserAgentSprite.setAngle(whirlpoolAngle(time,period));
+    }
   }
 
   // createAnimation(animationConfig) {
@@ -97,7 +101,7 @@ export default class AgentContainer extends BasePhaserAgentContainer {
 
     this.phaserAgentSprite = agentSprite;
 
-    if (this.config.animeframes) {
+    if (!this.hdEnemyArt?.rotationPeriodMs && this.config.animeframes) {
       if (this.config.animeframes.rest) {
         this.scene.createAnimation(enemyAnimation(this.config.animeframes.rest, this.hdEnemyArt), this.hdEnemyArt ? this.hdEnemyArt.key : undefined);
       }
@@ -145,6 +149,8 @@ export default class AgentContainer extends BasePhaserAgentContainer {
   }
 
   playAnimation(key) {
+    // A continuous rotation uses a fixed HD texture, independent of combat animations.
+    if (this.hdEnemyArt?.rotationPeriodMs) return;
     try {
       switch (key) {
         case this.ember.constants.ANIMATION.KEY.REST:

@@ -1,0 +1,33 @@
+{
+  "frames": {
+    "items/whirlpool1.png": {
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "w": 352,
+        "h": 352
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 352,
+        "h": 352
+      },
+      "sourceSize": {
+        "w": 352,
+        "h": 352
+      }
+    }
+  },
+  "meta": {
+    "image": "whirlpool.webp",
+    "format": "RGBA8888",
+    "size": {
+      "w": 352,
+      "h": 352
+    },
+    "scale": "1"
+  }
+}

@@ -228,7 +228,7 @@ export default class SpawnerService extends Service {
         if (agentConfig) {
 
           // don't spawn uniques that are already dead
-          if ( ! (this.scene.deadAgents && this.scene.deadAgents.has(unique.uniqueId))) {
+          if (agentConfig.indestructible || !(this.scene.deadAgents && this.scene.deadAgents.has(unique.uniqueId))) {
 
             if (unique.patrol) {
               // assign any properties

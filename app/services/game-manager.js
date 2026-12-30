@@ -577,7 +577,7 @@ export default class GameManagerService extends Service {
 
 
   async enemyDied(enemy, player, scene, shouldAwardExperience = true) {
-    if (!enemy?.active || enemy.deathInProgress) return;
+    if (!enemy?.active || enemy.deathInProgress || enemy.config?.indestructible) return;
     enemy.deathInProgress=true;
     const review=sceneReviewCombat(scene);
     // Capture the still-live sprite before detaching it, but do not wait

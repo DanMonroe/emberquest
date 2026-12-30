@@ -33,6 +33,8 @@ export default class AgentPoolService extends Service {
       Object.assign(baseAgentclone, {
         id: agentId++,
         name: 'Whirlpool',
+        hdArt: 'hd-whirlpool',
+        indestructible: true,
         scale: 1.5,
         showHealthBar: false,
         showLevel: false,
@@ -55,6 +57,8 @@ export default class AgentPoolService extends Service {
       Object.assign(baseAgentclone, {
         id: agentId++,
         name: 'Whirlpool',
+        hdArt: 'hd-whirlpool',
+        indestructible: true,
         scale: 1.5,
         showHealthBar: false,
         showLevel: false,

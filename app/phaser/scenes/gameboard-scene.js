@@ -865,7 +865,7 @@ export class GameboardScene extends Phaser.Scene {
     if (this.player) this.player.container.update(this.cursors);
     if (this.agents.children) {
       this.agents.getChildren().forEach(agentChild => {
-        agentChild.update();
+        agentChild.update(time);
       });
     }
   }

@@ -22,7 +22,16 @@ export const WOSE_HD_ART = {
   'hd-wose-elder': ['wose-elder1','wose-elder-attack-1','wose-elder-attack-2'],
   'hd-wose-shaman': ['wose-shaman1','wose-shaman-attack-1','wose-shaman-attack-2','wose-shaman-ranged-1','wose-shaman-ranged-2']
 };
+// The Abyss is a continuously rotating environmental hazard, not a
+// frame-based creature. Its larger visual diameter does not change its tile.
+export const WHIRLPOOL_HD_TEXTURE = 'hd-whirlpool';
+export const WHIRLPOOL_HD_FRAMES = ['items/whirlpool1.png'];
+export const WHIRLPOOL_ROTATION_MS = 3000;
+export function whirlpoolAngle(time, period = WHIRLPOOL_ROTATION_MS) {
+  return -((time % period) / period) * 360;
+}
 const HD_ART = {
+  [WHIRLPOOL_HD_TEXTURE]: {key:WHIRLPOOL_HD_TEXTURE,frames:WHIRLPOOL_HD_FRAMES,scale:2.5,rotationPeriodMs:WHIRLPOOL_ROTATION_MS},
   ...CATCHUP_HD_ART,
   ...VOLCANIC_HD_ART,
   ...ICEWILDE_HD_ART,
