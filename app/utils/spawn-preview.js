@@ -1,6 +1,26 @@
 // Deliberate review scenarios are opt-in and restricted to the HD draft deploy.
 export const PREVIEW_HOST='deploy-preview-42--eager-shaw-5f97a8.netlify.app';
 export const PREVIEW_SPAWN_DELAY=2500;
+
+// The M9 map has two genuine sea transports, 901 (galley) and 902
+// (frigate). Hex (54,20) is non-portal open water, two tiles from the
+// outer whirlpool at (54,22). Use the ordinary saved-boarding path.
+export function whirlpoolShipPreview(hostname,map,kind,art,random=Math.random){
+  if(hostname!==PREVIEW_HOST||map!=='m9'||kind!=='whirlpool'||art==='classic')return null;
+  return {x:54,y:20,transportId:random()<.5?901:902};
+}
+export function shipPreviewBootData(data,preview,seaFlag){
+  if(!preview)return data;
+  const {x,y,transportId}=preview;
+  return {
+    ...data,
+    overrideMap:{...data.overrideMap,map:data.map,x,y},
+    storedPlayerTile:{x,y},
+    storedPlayerAttrs:{...data.storedPlayerAttrs,boardedTransport:transportId,tF:seaFlag},
+    boarded:transportId,
+    spawnTile:{x,y}
+  };
+}
 export function specialSpawnPreview(hostname,map,kind,art){
   if(hostname!==PREVIEW_HOST||art==='classic')return null;
   if(map==='cemetery'&&['skeleton','ghost','zombie-wose'].includes(kind))return {agent:kind,x:21,y:15,rate:4};

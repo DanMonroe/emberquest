@@ -3,6 +3,7 @@ import { ICEWILDE_HD_ART } from 'emberquest/utils/icewilde-art';
 import { VOLCANIC_HD_ART } from 'emberquest/utils/volcanic-art';
 import { HD_CHEST_CLOSED, HD_CHEST_OPEN } from 'emberquest/utils/item-art';
 import Phaser from 'phaser';
+import { PREVIEW_HOST, whirlpoolShipPreview, shipPreviewBootData } from 'emberquest/utils/spawn-preview';
 
 export class BootScene extends Phaser.Scene {
 
@@ -196,6 +197,18 @@ export class BootScene extends Phaser.Scene {
       newData.allSeenTiles = sceneDataForMap.seenTiles;
       newData.storedTransports = sceneDataForMap.transports;  // keeps track of transports in one scene
       newData.spawnTile = sceneDataForMap.spawnTile?.x ? {x: sceneDataForMap.spawnTile.x, y: sceneDataForMap.spawnTile.y, sF: playerAttrs.sF, tF: playerAttrs.tF } : {};
+    }
+
+    // Explicit draft-only review: place the player aboard an existing
+    // randomly selected M9 ship via the normal restore-boarded path.
+    const host=typeof window==='undefined'?'':window.location.hostname;
+    const query=host===PREVIEW_HOST?new URLSearchParams(window.location.search):null;
+    const shipPreview=whirlpoolShipPreview(host,newData.map,
+      this.game.ember.debug?.spawnpreview || query?.get('spawnpreview'),
+      this.game.ember.debug?.art || query?.get('art'));
+    if(shipPreview){
+      newData=shipPreviewBootData(newData,shipPreview,this.game.ember.constants.FLAGS.TRAVEL.SEA.value);
+      this.game.ember.overrideMap=newData.overrideMap;
     }
 
     // console.log('newData', newData);

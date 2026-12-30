@@ -1,5 +1,5 @@
 import {module,test} from 'qunit';
-import {PREVIEW_HOST,PREVIEW_SPAWN_DELAY,specialSpawnPreview,findPreviewSpawn} from 'emberquest/utils/spawn-preview';
+import {PREVIEW_HOST,PREVIEW_SPAWN_DELAY,specialSpawnPreview,findPreviewSpawn,whirlpoolShipPreview,shipPreviewBootData} from 'emberquest/utils/spawn-preview';
 module('Unit | Utility | spawn-preview',function(){
   test('deliberate spawn requires the exact preview host, designated map, HD and explicit choice',function(assert){
     assert.deepEqual(specialSpawnPreview(PREVIEW_HOST,'cemetery','skeleton','hd'),{agent:'skeleton',x:21,y:15,rate:4});
@@ -8,6 +8,25 @@ module('Unit | Utility | spawn-preview',function(){
     assert.strictEqual(specialSpawnPreview(PREVIEW_HOST,'cemetery',null,'hd'),null);
     assert.strictEqual(specialSpawnPreview(PREVIEW_HOST,'m7','skeleton','hd'),null);
     assert.strictEqual(specialSpawnPreview(PREVIEW_HOST,'cemetery','skeleton','classic'),null);
+  });
+  test('whirlpool review chooses either real ship and is limited to explicit HD draft loads',function(assert){
+    const galley=whirlpoolShipPreview(PREVIEW_HOST,'m9','whirlpool','hd',()=>0);
+    const frigate=whirlpoolShipPreview(PREVIEW_HOST,'m9','whirlpool','hd',()=>.9);
+    assert.deepEqual(galley,{x:54,y:20,transportId:901});
+    assert.deepEqual(frigate,{x:54,y:20,transportId:902});
+    assert.strictEqual(whirlpoolShipPreview('emberquest.netlify.app','m9','whirlpool','hd'),null);
+    assert.strictEqual(whirlpoolShipPreview(PREVIEW_HOST,'m9',null,'hd'),null);
+    assert.strictEqual(whirlpoolShipPreview(PREVIEW_HOST,'m9','whirlpool','classic'),null);
+    assert.strictEqual(whirlpoolShipPreview(PREVIEW_HOST,'m8','whirlpool','hd'),null);
+    const data={map:'m9',overrideMap:{x:9,y:9},storedPlayerAttrs:{inventory:[1],tF:2,boardedTransport:101},boarded:101};
+    const next=shipPreviewBootData(data,galley,1);
+    assert.deepEqual(next.storedPlayerTile,{x:54,y:20});
+    assert.deepEqual(next.overrideMap,{map:'m9',x:54,y:20});
+    assert.strictEqual(next.boarded,901);
+    assert.deepEqual(next.storedPlayerAttrs,{inventory:[1],tF:1,boardedTransport:901});
+    assert.deepEqual(next.spawnTile,{x:54,y:20});
+    assert.strictEqual(data.boarded,101);
+    assert.strictEqual(shipPreviewBootData(data,null,1),data);
   });
   test('uses only an original spawn with an eligible enemy',function(assert){
     const location={x:21,y:15,pool:['skeleton','ghost']};
