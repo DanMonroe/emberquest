@@ -58,3 +58,6 @@ HD terrain registered to the 66 × 50 source grid. Four native quadrants. Teal p
 
 ### Tropical beach revision for review
 Dan wanted a more integrated shoreline after reviewing the stone causeways. The Tidal Labyrinth direction replaces the masonry in e6ce041e with sandy routes, surf, palms, volcanic rock and an explorer camp. Keep the original maze, underwater ruins, animated volcanoes (31,20) and (41,11), tent and sign interactions, chest animations, 15 docks and 52 crossing tiles. Review (36,23) at 0.44 zoom.
+
+### Tropical B — planted limestone cliffs
+Dan chose the middle panel of Three tropical beach maze styles at (19,10), zoom 0.95. Preserve continuous warm raised limestone ledges, trailing plants, varied palms and banana leaves, hibiscus, crabs, shells, washed-up weed and driftwood. No repeated jagged mountain stamps or dark trench texture. Check the actual rendered terrain against the concept and retain the original tile layout. These beach decorations are static. Keep the two existing animated volcanoes.
