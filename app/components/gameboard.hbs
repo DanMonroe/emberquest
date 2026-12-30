@@ -110,6 +110,13 @@
         @teardown={{fn this.teardown}}
         @ember={{this.emberGameService}}
       />
+      {{#if this.mapTour}}
+        <button type="button" aria-label="Fog of war" aria-pressed={{if this.emberGameService.map.previewFog "true" "false"}}
+          style="position:fixed;top:76px;right:12px;z-index:35;background:#142026ee;border:1px solid #b59355;border-radius:6px;padding:9px 12px;color:#f8e9c7;font:600 14px sans-serif;touch-action:manipulation;"
+          {{on "click" this.togglePreviewFog}}>
+          {{if this.emberGameService.map.previewFog "Fog on" "Fog off"}}
+        </button>
+      {{/if}}
       {{#if this.specialPreviewScenario}}
         <div role="group" aria-label="Special spawn preview" style="position:fixed;top:76px;left:12px;z-index:30;max-width:calc(100vw - 24px);background:#142026ee;border:1px solid #b59355;border-radius:6px;padding:7px 10px;color:#f8e9c7;font:13px sans-serif;">
           <div style="margin-bottom:5px;">{{this.specialPreviewScenario.agent}} · Preview combat</div>

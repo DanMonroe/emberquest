@@ -1,3 +1,5 @@
+import { tracked } from '@glimmer/tracking';
+import { isMapTour } from 'emberquest/utils/spawn-preview';
 import Service from '@ember/service';
 import { constants } from 'emberquest/services/constants';
 import SoftFog, { softFogEnabled } from 'emberquest/utils/soft-fog';
@@ -5,6 +7,18 @@ import SoftFog, { softFogEnabled } from 'emberquest/utils/soft-fog';
 export default class MapService extends Service {
 
   constants = constants;
+
+  // A tour hides only the two rendering layers. Continue computing actual
+  // visibility, exploration, combat and encounter state while fog is off.
+  @tracked previewFog = false;
+
+  applyPreviewFog(board) {
+    if (!isMapTour() || !board?.scene) return;
+    for (const polygon of board.tileZToChessArray(this.constants.TILEZ_FOG)) {
+      polygon.setVisible(this.previewFog);
+    }
+    board.scene.softFog?.container?.setVisible(this.previewFog);
+  }
 
   async getMap(mapToLoad) {
     //  Build Error:  ember-auto-import only supports dynamic import() with a string literal argument.
@@ -210,6 +224,8 @@ export default class MapService extends Service {
         console.warn('Soft fog unavailable; using classic fog', error);
       }
     }
+
+    this.applyPreviewFog(board);
 
     // enable touch events
     if (true || this.boardIsInteractive) {

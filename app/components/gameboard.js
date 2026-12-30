@@ -13,7 +13,7 @@ import { timeout } from 'ember-concurrency';
 import { task } from 'ember-concurrency-decorators';
 import {Agent} from "../objects/models/agent";
 import { captureIssueLocation } from 'emberquest/utils/issue-report';
-import { specialSpawnPreview, sceneSpawnPreview, findPreviewSpawn } from 'emberquest/utils/spawn-preview';
+import { isMapTour, specialSpawnPreview, sceneSpawnPreview, findPreviewSpawn } from 'emberquest/utils/spawn-preview';
 import { reviewCombatEnabled } from 'emberquest/utils/review-combat';
 
 export default class GameboardComponent extends Component {
@@ -125,6 +125,18 @@ export default class GameboardComponent extends Component {
 
   get volumeCSSClass() {
     return this.emberGameService.gameManager.mutedSoundEffectsVolume ? 'off' : 'up';
+  }
+
+  get mapTour() {
+    return isMapTour();
+  }
+
+  @action
+  togglePreviewFog() {
+    if (!isMapTour()) return;
+    const { map, gameManager } = this.emberGameService;
+    map.previewFog = !map.previewFog;
+    map.applyPreviewFog(gameManager.scene?.board);
   }
 
   get specialPreviewScenario() {
