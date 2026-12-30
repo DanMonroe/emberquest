@@ -60,3 +60,6 @@ HD terrain registered to the 66 × 50 source grid. Four native quadrants. Teal p
 Wandering Islands now has ivory limestone causeways, teal and gold borders, submerged arches, columns and sculpture. Dot markers replaced by carved entrances and active cones at (31,20) and (41,11). Fire controls glow, smoke and embers below normal fog. Keep the live tent, sign, Mariner chests, 15 pennant docks and 52 crossing tiles. Review (36,23) and (33,19). No map-data changes.
 
 Dan's B reference requires prominent mossy half-submerged marble faces, substantial central temple with cyan flames and vines, heavy edged causeways with intermittent patterned inlay, and broad active volcanic cones. Compare at (36,23) zoom 0.44. Avoid thin continuous stripes and tiny marker-like landmarks.
+
+
+B masonry revision for review. Follow each shoreline with individually jointed pale capstones and matching vertical blocks shaded into moss at the waterline. Use irregular limestone paving, short turquoise scroll mosaics, broken columns and fluted pillars. Keep the original route footprints. Check the actual artwork at (36,23), zoom 0.44, against the middle panel before assuming visual approval.
