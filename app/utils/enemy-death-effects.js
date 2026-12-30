@@ -8,7 +8,7 @@ export function deathStyle(config={}) {
   if (/ghost|wraith|shadow|lich/.test(id)) return 'mist';
   if (/wose/.test(id)) return 'wood';
   if (/icecrab|ice.elemental|frost.elemental/.test(id)) return 'ice';
-  if (/kraken|piranha|cuttlefish|elemental.wave|sea.serpent|shark/.test(id)) return 'water';
+  if (/merfolk|kraken|piranha|cuttlefish|elemental.wave|sea.serpent|shark/.test(id)) return 'water';
   if (/golem|mudcrawler/.test(id)) return 'rubble';
   return 'fall';
 }

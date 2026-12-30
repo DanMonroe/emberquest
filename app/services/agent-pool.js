@@ -1295,6 +1295,7 @@ export default class AgentPoolService extends Service {
       Object.assign(baseAgentclone, {
         id: agentId++,
         name: 'Merfolk Fighter',
+        hdArt: 'hd-merfolk-fighter',
         flagAttributes: {
           tF: 1
         },
@@ -1313,6 +1314,7 @@ export default class AgentPoolService extends Service {
       Object.assign(baseAgentclone, {
         id: agentId++,
         name: 'Merfolk Siren',
+        hdArt: 'hd-merfolk-siren',
         flagAttributes: {
           tF: 1
         },
