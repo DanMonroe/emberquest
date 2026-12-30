@@ -11,6 +11,9 @@ export default class ChestDialogComponent extends Component {
   @service inventory;
 
   get chestArtwork() {
+    if (this.game.debug?.art !== 'classic' && ['GC8V6XE','GC8V6XF'].includes(this.cacheData?.gccode)) {
+      return '/images/items/hd/chests/corsair-reward.gif';
+    }
     return this.game.debug?.art === 'classic' ? '/images/common/closed-treasure-chest.png' : HD_CHEST_CLOSED;
   }
 

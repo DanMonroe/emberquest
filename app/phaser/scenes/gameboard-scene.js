@@ -142,6 +142,12 @@ export class GameboardScene extends Phaser.Scene {
         }
       });
     }
+    if (this.mapname === 'm12' && this.useGroundsHDArt()) {
+      for (let i = 0; i < 4; i++) {
+        const key = 'corsair-c' + i;
+        if (!this.textures.exists(key)) this.load.image(key, '/images/items/hd/chests/' + key + '.webp');
+      }
+    }
     if (this.useGroundsHDArt()) {
       outdoorHDPatches(this.mapname).forEach(({ key }) => {
         const textureKey = groundsTextureKey(key, this.mapname);

@@ -314,6 +314,46 @@ export default class CastleEffects {
     this.ctx.drawImage(layer,x,y,extent,extent);
   }
 
+  // Native m12 coordinates. The caller clips to the current FOV.
+  drawPirateEyes(t) {
+    const c = this.ctx;
+    c.save();
+    c.globalCompositeOperation = 'lighter';
+    for (const side of [-1,1]) {
+      const cx = 1590 + side * 285;
+      if (!this.tiles.some(p => Math.abs(p.x-cx)<370 && Math.abs(p.y-1410)<310)) continue;
+      const glow = c.createRadialGradient(cx,1420,0,cx,1420,280);
+      glow.addColorStop(0, 'rgba(240,12,6,' + (0.34+0.11*Math.sin(t*3+side)) + ')');
+      glow.addColorStop(1,'rgba(168,0,0,0)');
+      c.fillStyle = glow;
+      c.fillRect(cx-280,1140,560,560);
+      for (let i=0; i<73; i++) {
+        const u=i/72, x=1590+side*(58+482*u);
+        const y=1410-102*Math.sin(2.38*u)+40*Math.pow(u,9);
+        const phase=t*6+side+i*1.73;
+        const h=(30+14*Math.sin(phase)+10*Math.sin(phase*1.6))*Math.pow(Math.sin(Math.PI*u),0.4);
+        const sway=9*Math.sin(phase*.54);
+        const g=c.createRadialGradient(x,y,0,x,y,37);
+        g.addColorStop(0,'rgba(255,58,2,.38)');
+        g.addColorStop(1,'rgba(210,14,0,0)');
+        c.fillStyle=g;
+        c.fillRect(x-37,y-37,74,74);
+        c.fillStyle='rgba(255,101,8,.84)';
+        c.beginPath();
+        c.moveTo(x-6,y);
+        c.bezierCurveTo(x-10,y-h*.34,x+sway,y-h*.45,x+sway,y-h);
+        c.quadraticCurveTo(x+12,y-h*.3,x+6,y);
+        c.fill();
+        if (i%4===0) {
+          const rise=(t*0.72+i*.37)%1;
+          c.fillStyle='rgba(255,180,30,'+(1-rise)+')';
+          c.fillRect(x+sway,y-16-rise*62,2,3);
+        }
+      }
+    }
+    c.restore();
+  }
+
   drawWater(t) {
     const c=this.ctx;
     this.tiles.filter(tile=>this.outdoors ? isGroundsWater(tile.attrs.w) : tile.attrs.w==='Wot' || tile.attrs.w==='Ww^Ewf').forEach(tile=>{
@@ -562,7 +602,7 @@ export default class CastleEffects {
       if(prefs.fire && brazier.anims.isPaused)brazier.anims.resume();
     }
     const royalLit=!this.outdoors && !this.cabin && !!this.scene.ember.placedBrazier;
-    const enabled=this.cabin ? prefs.fire || prefs.lighting : this.outdoors ? prefs.water || prefs.foliage || (['m5','m6','final'].includes(this.scene.mapname) && prefs.fire) : royalLit || EFFECT_KEYS.some(k=>prefs[k]);
+    const enabled=this.cabin ? prefs.fire || prefs.lighting : this.outdoors ? prefs.water || prefs.foliage || (['m5','m6','final','m12'].includes(this.scene.mapname) && prefs.fire) : royalLit || EFFECT_KEYS.some(k=>prefs[k]);
     if(!enabled){this.image.setVisible(false);return;}
     const changed=this.visibleSet!==this.scene.lastSeenTiles || this.previousPrefs!==prefs;
     if(!changed && time-this.lastFrame<FRAME_MS)return;
@@ -578,6 +618,7 @@ export default class CastleEffects {
     else {this.wake=[];this.lastShipPosition=null;}
     if(!this.cabin && prefs.foliage)this.drawFoliage(t);
     if(this.outdoors && ['m5','m6','final'].includes(this.scene.mapname) && prefs.fire)this.drawLava(t);
+    if (this.outdoors && this.scene.mapname === 'm12' && prefs.fire) this.drawPirateEyes(t);
     // A hidden flame may illuminate a visible floor through an unoccluded
     // ray; the flame itself never renders outside the current FOV.
     let lights=this.lights.filter(l=>this.tiles.some(tile=>distance(tile,l.anchor)<l.radius+40));

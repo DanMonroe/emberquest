@@ -44,7 +44,9 @@ export default class Chest {
       spriteConfig.animeframes[0].start === 1 && spriteConfig.animeframes[0].end === 1 &&
       spriteConfig.animeframes[1].start === 2 && spriteConfig.animeframes[1].end === 2 &&
       this.scene.textures.exists(hdPrefix+'-closed') && this.scene.textures.exists(hdPrefix+'-open');
-    const texture = useHD ? hdPrefix+'-closed' : this.scene.ember.constants.SPRITES_TEXTURE;
+    const corsair = useHD && hdPrefix === 'hd-chest' && this.scene.mapname === 'm12' &&
+      [0,1,2,3].every(i => this.scene.textures.exists('corsair-c' + i));
+    const texture = corsair ? 'corsair-c0' : useHD ? hdPrefix+'-closed' : this.scene.ember.constants.SPRITES_TEXTURE;
     const chest = this.scene.add.sprite(chestObj.x, chestObj.y, texture);
 
     // The HD source is exactly 4× the original logical frame dimensions.
@@ -52,8 +54,17 @@ export default class Chest {
     chest.type = this.scene.ember.constants.SHAPE_TYPE_CHEST;
     this.animKeys = [];
     spriteConfig.animeframes.forEach((animation, index) => {
-      const key = useHD ? 'hd-' + animation.key : animation.key;
+      const key = corsair ? (index ? 'corsair-reveal' : 'corsair-idle') : useHD ? 'hd-' + animation.key : animation.key;
       if (!this.scene.anims.exists(key)) {
+        if (corsair) {
+          const poses = index ? [0,1,1,2,2,2,2,2,2,3] : [0];
+          this.scene.anims.create({
+            key, frameRate: 9, repeat: 0,
+            frames: poses.map(i => ({ key: 'corsair-c' + i, frame: '__BASE' }))
+          });
+          this.animKeys.push(key);
+          return;
+        }
         const frames = useHD ?
           [{ key: hdPrefix + (index === 0 ? '-closed' : '-open'), frame: '__BASE' }] :
           this.scene.anims.generateFrameNames(texture, {
@@ -93,7 +104,9 @@ export default class Chest {
     chest.setAlpha(chestObj.initialAlpha || 0);
     this.scene.board.addChess(chest, chestObj.x, chestObj.y, this.scene.ember.constants.TILEZ_CHESTS);
 
-    chest.anims.play(this.found ? this.animKeys[1] : this.animKeys[0]);
+    if (corsair && this.found) {
+      chest.setTexture('corsair-c3');
+    } else chest.anims.play(this.found ? this.animKeys[1] : this.animKeys[0]);
 
     // Physics measures source pixels before sprite scaling. Preserve the old body.
     this.sprite.body.setSize(useHD ? 80 : 20, useHD ? 80 : 20);
