@@ -1,4 +1,4 @@
-// Experimental, one-sided fog feathering. The original RexBoard fog polygons
+// Continuous, one-sided fog contour smoothing. The original RexBoard fog polygons
 // remain authoritative: this renderer can only add darkness, never reveal tiles.
 // Fog styling is independent of the current map's art or map name.
 export const softFogEnabled = debug => debug?.fog !== 'classic';
@@ -114,114 +114,235 @@ export function boundarySegments(tile, tiles, visible, seen) {
   return [...segments.values()];
 }
 
-let textureCounter = 0;
+// The union of visible/seen cells is sampled on a shared world-aligned
+// raster, then blurred with three separable box passes (a Gaussian
+// approximation). Thresholds deliberately inset the visual boundary so
+// the original hex silhouette is hidden, without revealing unseen cells.
+export const FOG_SAMPLE_STEP = 4;
+export const FOG_NEIGHBOR_RINGS = 3;
+export const FOG_CACHE_LIMIT = 384;
+
+export function neighborhood(tile, tiles, rings=FOG_NEIGHBOR_RINGS) {
+  const result = [tile], visited = new Set([tile.key]);
+  for (let ring=0, first=0; ring<rings; ring++) {
+    const end=result.length;
+    for (; first<end; first++) {
+      for (const e of result[first].edges) {
+        const next=tiles.get(e.neighbor);
+        if (next && !visited.has(next.key)) {
+          visited.add(next.key);
+          result.push(next);
+        }
+      }
+    }
+  }
+  return result.sort((a,b)=>a.y-b.y||a.x-b.x);
+}
+
+function boxBlur(input, w, h, radius, horizontal) {
+  const out=new Float32Array(input.length), n=2*radius+1;
+  const major=horizontal?w:h, minor=horizontal?h:w;
+  const index=(i,j)=>horizontal?j*w+i:i*w+j;
+  for (let j=0;j<minor;j++) {
+    let sum=0;
+    for(let k=-radius;k<=radius;k++) sum+=input[index(Math.max(0,Math.min(major-1,k)),j)];
+    for(let i=0;i<major;i++) {
+      out[index(i,j)]=sum/n;
+      sum+=input[index(Math.min(major-1,i+radius+1),j)]-input[index(Math.max(0,i-radius),j)];
+    }
+  }
+  return out;
+}
+
+function blurMask(input,w,h,radius) {
+  let out=input;
+  for(let pass=0;pass<3;pass++) {
+    out=boxBlur(out,w,h,radius,true);
+    out=boxBlur(out,w,h,radius,false);
+  }
+  return out;
+}
+
+// The visible edge is intentionally recessed. The threshold is tuned so
+// concave joins along adjacent hexes become almost straight while the
+// center of a narrow visible corridor stays clear.
+export function fogCoverage(value) {
+  const p=Math.max(0,Math.min(1,(value-.26)/(.40-.26)));
+  return p*p*(3-2*p);
+}
+
+export function smoothFogField(tile, nearby, visible, seen, featherWidth=DEFAULT_FEATHER_WIDTH) {
+  const step=FOG_SAMPLE_STEP, radius=Math.max(1,Math.min(5,Math.round(featherWidth/5)));
+  const margin=(radius*3+2)*step;
+  const x0=Math.floor(tile.x/step)*step-margin;
+  const y0=Math.floor(tile.y/step)*step-margin;
+  const w=Math.ceil((tile.x+tile.width-x0+margin)/step)+1;
+  const h=Math.ceil((tile.y+tile.height-y0+margin)/step)+1;
+  const state=new Int8Array(w*h).fill(-1);
+  // Rasterize the complete union; only exact hex membership determines the
+  // three input states. Shared-boundary samples resolve toward darkness.
+  for(const entry of nearby) {
+    const value=tileFogAlpha(entry.key,visible,seen);
+    const minX=Math.max(0,Math.ceil((entry.x-x0)/step));
+    const maxX=Math.min(w-1,Math.floor((entry.x+entry.width-x0)/step));
+    const minY=Math.max(0,Math.ceil((entry.y-y0)/step));
+    const maxY=Math.min(h-1,Math.floor((entry.y+entry.height-y0)/step));
+    const code=value===0?0:value<1?1:2;
+    for(let j=minY;j<=maxY;j++) for(let i=minX;i<=maxX;i++) {
+      const x=x0+i*step,y=y0+j*step;
+      if(entry.edges.every(e=>(x-e.x)*e.nx+(y-e.y)*e.ny>=-.0001)) {
+        const k=j*w+i;
+        state[k]=Math.max(state[k],code);
+      }
+    }
+  }
+  const notVisible=new Float32Array(w*h), unseen=new Float32Array(w*h);
+  for(let k=0;k<state.length;k++) {
+    notVisible[k]=state[k]===0?0:1;
+    unseen[k]=state[k]===2||state[k]===-1?1:0;
+  }
+  const s1=blurMask(notVisible,w,h,radius),s2=blurMask(unseen,w,h,radius);
+  // Smooth the two distinct contour levels independently. This preserves
+  // the explored-but-not-visible 40% shade and the 100% unseen blackout.
+  // A truly isolated visible cell should still have a clear round center.
+  // The cap ends well inside its hex, so it cannot change a shared seam.
+  const isolated=visible.has(tile.key)&&tile.edges.every(e=>!visible.has(e.neighbor));
+  const core=isolated?{
+    x:tile.points.reduce((sum,p)=>sum+p.x,0)/tile.points.length,
+    y:tile.points.reduce((sum,p)=>sum+p.y,0)/tile.points.length,
+    radius:Math.min(tile.width,tile.height)*.30
+  }:null;
+  return { x0,y0,w,h,step,s1,s2,core };
+}
+
+export function smoothFogAlpha(field,x,y,base=0) {
+  const {x0,y0,w,h,step,s1,s2}=field;
+  const gx=Math.max(0,Math.min(w-1,(x-x0)/step)), gy=Math.max(0,Math.min(h-1,(y-y0)/step));
+  const ix=Math.floor(gx),iy=Math.floor(gy),jx=Math.min(w-1,ix+1),jy=Math.min(h-1,iy+1);
+  const fx=gx-ix,fy=gy-iy;
+  const sample=a=>(a[iy*w+ix]*(1-fx)+a[iy*w+jx]*fx)*(1-fy)+(a[jy*w+ix]*(1-fx)+a[jy*w+jx]*fx)*fy;
+  let desired=.4*fogCoverage(sample(s1))+.6*fogCoverage(sample(s2));
+  if(field.core&&base===0) {
+    const {x:cx,y:cy,radius}=field.core;
+    const t=Math.max(0,Math.min(1,(Math.hypot(x-cx,y-cy)/radius-.30)/.70));
+    desired=Math.min(desired,t*t*(3-2*t));
+  }
+  // Classic fog under this overlay always remains authoritative; the new
+  // mask can only increase opacity, never remove it.
+  return extraFogAlpha(base,Math.max(base,desired));
+}
+
+let textureCounter=0;
 
 export default class SoftFog {
-  constructor(scene, board, featherWidth = DEFAULT_FEATHER_WIDTH) {
-    this.scene = scene;
-    this.width = featherWidth;
-    this.tiles = buildFogGeometry(board);
-    this.sprites = new Map();
-    this.textures = new Map();
-    this.previousVisible = null;
-    // Insert after the original fog shapes but before agents and world objects.
-    // Children added later keep the container's original display-list position.
-    this.container = scene.add.container(0, 0);
-    scene.events.once('shutdown', () => this.destroy());
+  constructor(scene, board, featherWidth=DEFAULT_FEATHER_WIDTH) {
+    this.scene=scene;
+    this.width=featherWidth;
+    this.tiles=buildFogGeometry(board);
+    this.sprites=new Map();
+    this.textures=new Map();
+    this.previousVisible=null;
+    this.previousSeen=null;
+    this.container=scene.add.container(0,0);
+    scene.events.once('shutdown',()=>this.destroy());
   }
 
-  update(visible, seen) {
-    const dirty = new Set();
-    if (!this.previousVisible) {
-      seen.forEach(key => dirty.add(key));
-      visible.forEach(key => dirty.add(key));
+  update(visible,seen) {
+    const dirty=new Set();
+    if(!this.previousVisible) {
+      seen.forEach(key=>dirty.add(key));
+      visible.forEach(key=>dirty.add(key));
     } else {
-      visible.forEach(key => { if (!this.previousVisible.has(key)) dirty.add(key); });
-      this.previousVisible.forEach(key => { if (!visible.has(key)) dirty.add(key); });
+      visible.forEach(key=>{if(!this.previousVisible.has(key))dirty.add(key);});
+      this.previousVisible.forEach(key=>{if(!visible.has(key))dirty.add(key);});
+      seen.forEach(key=>{if(!this.previousSeen.has(key))dirty.add(key);});
+      this.previousSeen.forEach(key=>{if(!seen.has(key))dirty.add(key);});
     }
-    // A tile's appearance can change when an adjacent tile changes visibility.
-    // A boundary segment may be contributed by a neighboring tile, so
-    // invalidate two rings; only the small area around the transition changes.
-    for (let ring = 0; ring < 2; ring++) {
-      [...dirty].forEach(key => {
-        const tile = this.tiles.get(key);
-        if (tile) tile.edges.forEach(edge => { if (edge.neighbor !== null) dirty.add(edge.neighbor); });
+    // All cells inside the smoothing kernel must regenerate together.
+    for(let ring=0;ring<FOG_NEIGHBOR_RINGS;ring++) {
+      [...dirty].forEach(key=>{
+        const tile=this.tiles.get(key);
+        if(tile)tile.edges.forEach(e=>{if(e.neighbor!==null)dirty.add(e.neighbor);});
       });
     }
-    dirty.forEach(key => this.refreshTile(key, visible, seen));
-    this.previousVisible = new Set(visible);
+    dirty.forEach(key=>this.refreshTile(key,visible,seen));
+    this.previousVisible=new Set(visible);
+    this.previousSeen=new Set(seen);
+    // Avoid keeping every historical boundary pattern on mobile GPUs.
+    if(this.textures.size>FOG_CACHE_LIMIT) {
+      const active=new Set([...this.sprites.values()].map(s=>s.texture.key));
+      for(const [signature,key] of this.textures) {
+        if(this.textures.size<=FOG_CACHE_LIMIT)break;
+        if(!key||!active.has(key)) {
+          if(key)this.scene.textures.remove(key);
+          this.textures.delete(signature);
+        }
+      }
+    }
   }
 
-  refreshTile(key, visible, seen) {
-    const tile = this.tiles.get(key);
-    if (!tile) return;
-    const segments = boundarySegments(tile, this.tiles, visible, seen);
-    // Discard boundaries outside the tile's expanded bounding box.
-    const margin = this.width + FEATHER_VARIATION;
-    const nearby = segments.filter(e =>
-      Math.max(e.x, e.bx) >= tile.x - margin &&
-      Math.min(e.x, e.bx) <= tile.x + tile.width + margin &&
-      Math.max(e.y, e.by) >= tile.y - margin &&
-      Math.min(e.y, e.by) <= tile.y + tile.height + margin);
-    const existing = this.sprites.get(key);
-    if (!nearby.length) {
-      if (existing) {
-        existing.destroy();
-        this.sprites.delete(key);
+  refreshTile(key,visible,seen) {
+    const tile=this.tiles.get(key);
+    if(!tile)return;
+    const base=tileFogAlpha(key,visible,seen);
+    const existing=this.sprites.get(key);
+    let texture=null;
+    if(base<1) {
+      const nearby=neighborhood(tile,this.tiles);
+      if(nearby.some(e=>tileFogAlpha(e.key,visible,seen)>base||e.edges.some(edge=>edge.neighbor===null))) {
+        texture=this.textureFor(tile,nearby,visible,seen,base);
       }
-      return;
     }
-    const texture = this.textureFor(tile, nearby);
-    if (existing) {
+    if(!texture) {
+      if(existing){existing.destroy();this.sprites.delete(key);}
+    } else if(existing) {
       existing.setTexture(texture);
     } else {
-      const image = this.scene.add.image(tile.x, tile.y, texture).setOrigin(0, 0);
+      const image=this.scene.add.image(tile.x,tile.y,texture).setOrigin(0,0);
       this.container.add(image);
-      this.sprites.set(key, image);
+      this.sprites.set(key,image);
     }
   }
 
-  textureFor(tile, segments) {
-    // Equal edge/geometry combinations share one small texture.
-    const geometry = tile.points.map(p => [Math.round((p.x - tile.x) * 100), Math.round((p.y - tile.y) * 100)]);
-    const local = (x, y) => [Math.round((x - tile.x) * 100), Math.round((y - tile.y) * 100)];
-    const edges = segments.map(e => [ [local(e.x, e.y), local(e.bx, e.by)].sort(), e.amount ]).sort();
-    const signature = JSON.stringify([geometry, edges,
-      Math.round(mod(tile.x, PERIOD_X) * 100), Math.round(mod(tile.y, PERIOD_Y) * 100)]);
-    if (this.textures.has(signature)) return this.textures.get(signature);
-    const key = `hd-fog-${textureCounter++}`;
-    const texture = this.scene.textures.createCanvas(key, tile.width, tile.height);
-    this.textures.set(signature, key);
-    const ctx = texture.getContext();
-    const pixels = ctx.createImageData(tile.width, tile.height);
-    for (let y = 0; y < tile.height; y++) {
-      for (let x = 0; x < tile.width; x++) {
-        let alpha = 0;
-        const wx = tile.x + x + 0.5;
-        const wy = tile.y + y + 0.5;
-        const inside = tile.edges.every(edge => (wx - edge.x) * edge.nx + (wy - edge.y) * edge.ny >= -0.0001);
-        if (inside) {
-          const width = organicWidth(wx, wy, this.width);
-          for (const edge of segments) {
-            alpha = Math.max(alpha, featherAlpha(segmentDistance(wx, wy, edge), width, edge.amount));
-          }
-        }
-        pixels.data[(y * tile.width + x) * 4 + 3] = Math.round(alpha * 255);
+  textureFor(tile,nearby,visible,seen,base) {
+    // Cache translation-equivalent masks. The raster phase is shared across
+    // neighboring tile textures so their contours join without seams.
+    const local=(x,y)=>[Math.round((x-tile.x)*100),Math.round((y-tile.y)*100)];
+    const geometry=tile.points.map(p=>local(p.x,p.y));
+    const states=nearby.map(e=>[e.points.map(p=>local(p.x,p.y)),tileFogAlpha(e.key,visible,seen)]);
+    const signature=JSON.stringify([geometry,states,base,this.width,
+      Math.round(mod(tile.x,FOG_SAMPLE_STEP)*100),Math.round(mod(tile.y,FOG_SAMPLE_STEP)*100)]);
+    if(this.textures.has(signature))return this.textures.get(signature);
+    const field=smoothFogField(tile,nearby,visible,seen,this.width);
+    const alpha=new Uint8Array(tile.width*tile.height);
+    let any=false;
+    for(let y=0;y<tile.height;y++)for(let x=0;x<tile.width;x++) {
+      const wx=tile.x+x+.5,wy=tile.y+y+.5;
+      if(tile.edges.every(e=>(wx-e.x)*e.nx+(wy-e.y)*e.ny>=-.0001)) {
+        const value=Math.round(255*smoothFogAlpha(field,wx,wy,base));
+        alpha[y*tile.width+x]=value;
+        if(value)any=true;
       }
     }
-    ctx.putImageData(pixels, 0, 0);
+    if(!any){this.textures.set(signature,null);return null;}
+    const key=`hd-fog-${textureCounter++}`;
+    const texture=this.scene.textures.createCanvas(key,tile.width,tile.height);
+    const ctx=texture.getContext(),pixels=ctx.createImageData(tile.width,tile.height);
+    for(let k=0;k<alpha.length;k++)pixels.data[k*4+3]=alpha[k];
+    ctx.putImageData(pixels,0,0);
     texture.refresh();
-    // Phaser uses 0 for LINEAR texture filtering, independent of pixelArt mode.
     texture.setFilter(0);
+    this.textures.set(signature,key);
     return key;
   }
 
   destroy() {
-    if (this.container && this.container.scene) this.container.destroy();
-    this.container = null;
+    if(this.container&&this.container.scene)this.container.destroy();
+    this.container=null;
     this.sprites.clear();
-    this.textures.forEach(key => this.scene.textures.remove(key));
+    this.textures.forEach(key=>{if(key)this.scene.textures.remove(key);});
     this.textures.clear();
     this.tiles.clear();
   }
 }
+
