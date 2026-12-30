@@ -123,4 +123,27 @@ module('Unit | Utility | soft-fog', function() {
     assert.ok(smoothFogAlpha(field,216,288)<.06,'center stays visible');
   });
 
+  test('large view has a broad, gradual penumbra without exposing unknown terrain', function(assert) {
+    const shape=[[36,0],[18,36],[-18,36],[-36,0],[-18,-36],[18,-36]];
+    const cells=Array.from({length:225},(_,i)=>({x:i%15,y:Math.floor(i/15)}));
+    const tiles=buildFogGeometry({
+      forEachTileXY:cb=>cells.forEach(cb),
+      getGridPoints(x,y) {
+        return shape.map(([dx,dy])=>({x:x*54+dx,y:y*72-(x%2)*36+dy}));
+      }
+    });
+    const visible=new Set(neighborhood(tiles.get('7_7'),tiles,3).map(t=>t.key));
+    const tile=tiles.get('10_7');
+    const field=smoothFogField(tile,neighborhood(tile,tiles),visible,visible);
+    const values=[516,522,528,534,540,546,552,558,564].map(x=>smoothFogAlpha(field,x,504));
+    assert.ok(values[0]>.01 && values[0]<.05,'feather extends well into the visible region');
+    assert.ok(values[3]>.1 && values[3]<.3,'gentle intermediate shading');
+    assert.ok(values[6]>.4 && values[6]<.7,'no sudden edge before the solid contour');
+    assert.ok(values.every((value,i)=>i===0||value>=values[i-1]),'opacity grows continuously outward');
+    assert.ok(values.at(-1)>.99,'original unseen boundary stays covered');
+    assert.strictEqual(smoothFogAlpha(field,564,504,1),0,'underlying hidden tile cannot be exposed');
+    const center=tiles.get('7_7');
+    assert.strictEqual(smoothFogAlpha(smoothFogField(center,neighborhood(center,tiles),visible,visible),378,468),0,'broad view center remains bright');
+  });
+
 });

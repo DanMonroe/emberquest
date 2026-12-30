@@ -118,8 +118,8 @@ export function boundarySegments(tile, tiles, visible, seen) {
 // raster, then blurred with three separable box passes (a Gaussian
 // approximation). Thresholds deliberately inset the visual boundary so
 // the original hex silhouette is hidden, without revealing unseen cells.
-export const FOG_SAMPLE_STEP = 4;
-export const FOG_NEIGHBOR_RINGS = 3;
+export const FOG_SAMPLE_STEP = 6;
+export const FOG_NEIGHBOR_RINGS = 4;
 export const FOG_CACHE_LIMIT = 384;
 
 export function neighborhood(tile, tiles, rings=FOG_NEIGHBOR_RINGS) {
@@ -166,14 +166,26 @@ function blurMask(input,w,h,radius) {
 // The visible edge is intentionally recessed. The threshold is tuned so
 // concave joins along adjacent hexes become almost straight while the
 // center of a narrow visible corridor stays clear.
-export function fogCoverage(value) {
-  const p=Math.max(0,Math.min(1,(value-.26)/(.40-.26)));
+function smoothstep(low,high,value) {
+  const p=Math.max(0,Math.min(1,(value-low)/(high-low)));
   return p*p*(3-2*p);
 }
 
+export function fogCoverage(value, broad=value,gradient=1) {
+  const edge=smoothstep(.26,.40,value);
+  // A much wider, translucent penumbra before the solid inset contour.
+  // It rounds the large view outline rather than only the individual cells.
+  // Where both sides of a narrow corridor overlap, attenuate the halo so
+  // its usable center isn't swallowed by darkness.
+  const narrowProtection=1-.90*(1-smoothstep(.025,.075,gradient))*smoothstep(.31,.46,broad)*(1-smoothstep(.25,.39,value));
+  const penumbra=.62*smoothstep(.018,.49,broad)*narrowProtection;
+  return 1-(1-edge)*(1-penumbra);
+}
+
 export function smoothFogField(tile, nearby, visible, seen, featherWidth=DEFAULT_FEATHER_WIDTH) {
-  const step=FOG_SAMPLE_STEP, radius=Math.max(1,Math.min(5,Math.round(featherWidth/5)));
-  const margin=(radius*3+2)*step;
+  const step=FOG_SAMPLE_STEP, radius=Math.max(1,Math.min(5,Math.round(featherWidth/8)));
+  const broadRadius=Math.max(radius,Math.min(6,Math.round(radius*1.7)));
+  const margin=(broadRadius*3+2)*step;
   const x0=Math.floor(tile.x/step)*step-margin;
   const y0=Math.floor(tile.y/step)*step-margin;
   const w=Math.ceil((tile.x+tile.width-x0+margin)/step)+1;
@@ -202,6 +214,17 @@ export function smoothFogField(tile, nearby, visible, seen, featherWidth=DEFAULT
     unseen[k]=state[k]===2||state[k]===-1?1:0;
   }
   const s1=blurMask(notVisible,w,h,radius),s2=blurMask(unseen,w,h,radius);
+  const b1=blurMask(notVisible,w,h,broadRadius),b2=blurMask(unseen,w,h,broadRadius);
+  const gradients=a=>{
+    const out=new Float32Array(a.length);
+    for(let j=0;j<h;j++)for(let i=0;i<w;i++) {
+      out[j*w+i]=Math.hypot(
+        (a[j*w+Math.min(w-1,i+1)]-a[j*w+Math.max(0,i-1)])/2,
+        (a[Math.min(h-1,j+1)*w+i]-a[Math.max(0,j-1)*w+i])/2);
+    }
+    return out;
+  };
+  const g1=gradients(s1),g2=gradients(s2);
   // Smooth the two distinct contour levels independently. This preserves
   // the explored-but-not-visible 40% shade and the 100% unseen blackout.
   // A truly isolated visible cell should still have a clear round center.
@@ -212,16 +235,16 @@ export function smoothFogField(tile, nearby, visible, seen, featherWidth=DEFAULT
     y:tile.points.reduce((sum,p)=>sum+p.y,0)/tile.points.length,
     radius:Math.min(tile.width,tile.height)*.30
   }:null;
-  return { x0,y0,w,h,step,s1,s2,core };
+  return { x0,y0,w,h,step,s1,s2,b1,b2,g1,g2,core };
 }
 
 export function smoothFogAlpha(field,x,y,base=0) {
-  const {x0,y0,w,h,step,s1,s2}=field;
+  const {x0,y0,w,h,step,s1,s2,b1,b2,g1,g2}=field;
   const gx=Math.max(0,Math.min(w-1,(x-x0)/step)), gy=Math.max(0,Math.min(h-1,(y-y0)/step));
   const ix=Math.floor(gx),iy=Math.floor(gy),jx=Math.min(w-1,ix+1),jy=Math.min(h-1,iy+1);
   const fx=gx-ix,fy=gy-iy;
   const sample=a=>(a[iy*w+ix]*(1-fx)+a[iy*w+jx]*fx)*(1-fy)+(a[jy*w+ix]*(1-fx)+a[jy*w+jx]*fx)*fy;
-  let desired=.4*fogCoverage(sample(s1))+.6*fogCoverage(sample(s2));
+  let desired=.4*fogCoverage(sample(s1),sample(b1),sample(g1))+.6*fogCoverage(sample(s2),sample(b2),sample(g2));
   if(field.core&&base===0) {
     const {x:cx,y:cy,radius}=field.core;
     const t=Math.max(0,Math.min(1,(Math.hypot(x-cx,y-cy)/radius-.30)/.70));
@@ -241,6 +264,7 @@ export default class SoftFog {
     this.tiles=buildFogGeometry(board);
     this.sprites=new Map();
     this.textures=new Map();
+    this.layouts=new Map();
     this.previousVisible=null;
     this.previousSeen=null;
     this.container=scene.add.container(0,0);
@@ -288,9 +312,10 @@ export default class SoftFog {
     const existing=this.sprites.get(key);
     let texture=null;
     if(base<1) {
-      const nearby=neighborhood(tile,this.tiles);
+      const layout=this.layoutFor(tile);
+      const nearby=layout.nearby;
       if(nearby.some(e=>tileFogAlpha(e.key,visible,seen)>base||e.edges.some(edge=>edge.neighbor===null))) {
-        texture=this.textureFor(tile,nearby,visible,seen,base);
+        texture=this.textureFor(tile,layout,visible,seen,base);
       }
     }
     if(!texture) {
@@ -304,14 +329,23 @@ export default class SoftFog {
     }
   }
 
-  textureFor(tile,nearby,visible,seen,base) {
-    // Cache translation-equivalent masks. The raster phase is shared across
-    // neighboring tile textures so their contours join without seams.
+  layoutFor(tile) {
+    if(this.layouts.has(tile.key))return this.layouts.get(tile.key);
+    const nearby=neighborhood(tile,this.tiles);
     const local=(x,y)=>[Math.round((x-tile.x)*100),Math.round((y-tile.y)*100)];
-    const geometry=tile.points.map(p=>local(p.x,p.y));
-    const states=nearby.map(e=>[e.points.map(p=>local(p.x,p.y)),tileFogAlpha(e.key,visible,seen)]);
-    const signature=JSON.stringify([geometry,states,base,this.width,
-      Math.round(mod(tile.x,FOG_SAMPLE_STEP)*100),Math.round(mod(tile.y,FOG_SAMPLE_STEP)*100)]);
+    // Static geometry is computed once per tile instead of rebuilding long
+    // cache keys on every movement. Only the opacity states change.
+    const layout={nearby,signature:JSON.stringify([tile.points.map(p=>local(p.x,p.y)),
+      nearby.map(e=>e.points.map(p=>local(p.x,p.y))),this.width,
+      Math.round(mod(tile.x,FOG_SAMPLE_STEP)*100),Math.round(mod(tile.y,FOG_SAMPLE_STEP)*100)])};
+    this.layouts.set(tile.key,layout);
+    return layout;
+  }
+
+  textureFor(tile,layout,visible,seen,base) {
+    const nearby=layout.nearby;
+    const states=nearby.map(e=>visible.has(e.key)?0:seen.has(e.key)?1:2).join('');
+    const signature=layout.signature+'|'+base+'|'+states;
     if(this.textures.has(signature))return this.textures.get(signature);
     const field=smoothFogField(tile,nearby,visible,seen,this.width);
     const alpha=new Uint8Array(tile.width*tile.height);
@@ -342,7 +376,9 @@ export default class SoftFog {
     this.sprites.clear();
     this.textures.forEach(key=>{if(key)this.scene.textures.remove(key);});
     this.textures.clear();
+    this.layouts.clear();
     this.tiles.clear();
   }
 }
+
 
