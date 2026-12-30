@@ -1080,6 +1080,7 @@ export default class AgentPoolService extends Service {
       Object.assign(baseAgentclone, {
         id: agentId++,
         name: 'Vine Beast',
+        hdArt: 'hd-forest-vine-beast',
         animeframes: {
           rest: {yoyo: true, key: 'elemental-vine-beast-rest', prefix: 'elementals/vine-beast/vine-beast', start: 1, end: 2, rate: 1},
           attack: {key: 'elemental-vine-beast-attack', prefix: 'elementals/vine-beast/vine-beast-attack', start: 1, end: 1}
@@ -1129,6 +1130,7 @@ export default class AgentPoolService extends Service {
       Object.assign(baseAgentclone, {
         id: agentId++,
         name: 'Young Eyestalk',
+        hdArt: 'hd-forest-young-eyestalk',
         animeframes: {
           rest: {yoyo: true, key: 'young-eyestalk-rest', prefix: 'eyestalks/young-eyestalk/young-eyestalk', start: 1, end: 1, rate: 1},
           attack: {key: 'young-eyestalk-attack', prefix: 'eyestalks/young-eyestalk/young-eyestalk-attack-', start: 1, end: 2, rate: 3},
@@ -1143,6 +1145,7 @@ export default class AgentPoolService extends Service {
       Object.assign(baseAgentclone, {
         id: agentId++,
         name: 'Eyestalk',
+        hdArt: 'hd-forest-eyestalk',
         animeframes: {
           rest: {yoyo: true, key: 'eyestalk-rest', prefix: 'eyestalks/eyestalk/full-grown-eyestalk', start: 1, end: 1, rate: 1},
           attack: {key: 'eyestalk-attack', prefix: 'eyestalks/eyestalk/full-grown-eyestalk-attack-', start: 1, end: 2, rate: 3},
@@ -1579,6 +1582,7 @@ export default class AgentPoolService extends Service {
       Object.assign(baseAgentclone, {
         id: agentId++,
         name: 'Sea Serpent',
+        hdArt: 'hd-forest-sea-serpent',
         flagAttributes: {
           tF: 1
         },

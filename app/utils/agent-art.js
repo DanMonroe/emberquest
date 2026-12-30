@@ -31,6 +31,10 @@ export function whirlpoolAngle(time, period = WHIRLPOOL_ROTATION_MS) {
   return -((time % period) / period) * 360;
 }
 const HD_ART = {
+  'hd-forest-sea-serpent': {key:'hd-forest',scale:4,frames:["sea/seaserpent-old1.png","sea/seaserpent-old-attack1.png","sea/seaserpent-old-attack2.png"]},
+  'hd-forest-young-eyestalk': {key:'hd-forest',scale:4,frames:["eyestalks/young-eyestalk/young-eyestalk1.png","eyestalks/young-eyestalk/young-eyestalk-attack-1.png","eyestalks/young-eyestalk/young-eyestalk-attack-2.png"]},
+  'hd-forest-eyestalk': {key:'hd-forest',scale:4,frames:["eyestalks/eyestalk/full-grown-eyestalk1.png","eyestalks/eyestalk/full-grown-eyestalk-attack-1.png","eyestalks/eyestalk/full-grown-eyestalk-attack-2.png"]},
+  'hd-forest-vine-beast': {key:'hd-forest',scale:4,frames:["elementals/vine-beast/vine-beast1.png","elementals/vine-beast/vine-beast2.png","elementals/vine-beast/vine-beast-attack1.png"]},
   'hd-merfolk-siren': {key:'hd-merfolk',scale:4,frames:["merfolk/siren/siren1.png","merfolk/siren/siren-magic-1.png","merfolk/siren/siren-magic-2.png"]},
   'hd-merfolk-fighter': {key:'hd-merfolk',scale:4,frames:["merfolk/fighter/fighter1.png","merfolk/fighter/fighter-attack-1.png","merfolk/fighter/fighter-attack-2.png","merfolk/fighter/fighter-attack-3.png","merfolk/fighter/fighter-attack-4.png","merfolk/fighter/fighter-attack-5.png","merfolk/fighter/fighter-attack-6.png"]},
   [WHIRLPOOL_HD_TEXTURE]: {key:WHIRLPOOL_HD_TEXTURE,frames:WHIRLPOOL_HD_FRAMES,scale:2.5,rotationPeriodMs:WHIRLPOOL_ROTATION_MS},

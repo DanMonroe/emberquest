@@ -5,8 +5,8 @@ export function deathStyle(config={}) {
   const id=(config.hdArt || config.name || '').toLowerCase();
   if (/skeleton/.test(id)) return 'bones';
   if (/fireghost|firewisp|demon|fireslicer|hellhound|flapper|blasphemist/.test(id)) return 'embers';
-  if (/ghost|wraith|shadow|lich/.test(id)) return 'mist';
-  if (/wose/.test(id)) return 'wood';
+  if (/eyestalk|ghost|wraith|shadow|lich/.test(id)) return 'mist';
+  if (/wose|vine-beast/.test(id)) return 'wood';
   if (/icecrab|ice.elemental|frost.elemental/.test(id)) return 'ice';
   if (/merfolk|kraken|piranha|cuttlefish|elemental.wave|sea.serpent|shark/.test(id)) return 'water';
   if (/golem|mudcrawler/.test(id)) return 'rubble';

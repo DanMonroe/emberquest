@@ -127,6 +127,7 @@ export class BootScene extends Phaser.Scene {
       this.load.atlas('hd-dog', '/images/agents/hd/dog.webp', '/images/agents/hd/dog.json');
       this.load.atlas('hd-woodland-animals', '/images/agents/hd/woodland-animals.webp', '/images/agents/hd/woodland-animals.json');
       this.load.atlas('hd-woses', '/images/agents/hd/woses.webp', '/images/agents/hd/woses.json');
+      this.load.atlas('hd-forest', '/images/agents/hd/forest.webp', '/images/agents/hd/forest.json');
       this.load.atlas('hd-merfolk', '/images/agents/hd/merfolk.webp', '/images/agents/hd/merfolk.json');
       this.load.atlas('hd-whirlpool', '/images/agents/hd/whirlpool.webp', '/images/agents/hd/whirlpool.json');
       this.load.atlas('hd-cutter', '/images/agents/hd/cutter.webp', '/images/agents/hd/cutter.json');
@@ -233,3 +234,4 @@ export class BootScene extends Phaser.Scene {
   }
 
 }
+

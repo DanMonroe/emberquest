@@ -40,3 +40,10 @@ This is the living context for a new chat or coding session. Read it and the cur
 
 ## New chat starter
 “Continue EmberQuest HD. Read docs/emberquest-hd-handoff.md on feature/emberquest-hd in DanMonroe/emberquest, inspect draft PR #42 and use its existing Netlify gameplay preview. Preserve the approved style and logical map geometry. Continue from the current branch head.”
+
+## Draft review updates
+Direct map URLs on deploy-preview-42 allow unrestricted terrain movement and use a temporary save. Only the whirlpool scenario explicitly starts aboard ship. Keep production travel unchanged.
+- Sea of Misdirection (34,31) faces the single pier at (36,31). Maintain exactly one painted structure at each boarding hex in the shared source for streamed and fallback textures.
+- Castle central hall posts capped, Igloo carved ice CSW. Hill Cemetery has an existing continuous iron fence with a deliberate break.
+- Ember Forest (34,14) uses sixteen regional textures. For enemy reviews use m11 at (10,7) with spawnpreview=elemental-vine-beast, eyestalk or young-eyestalk. Sea Serpent has a unique encounter at (49,12).
+- Pirate Bay (33,25) has initial terrain only. Review shoreline alignment, ships and enemies next.

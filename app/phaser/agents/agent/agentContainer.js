@@ -101,10 +101,10 @@ export default class AgentContainer extends BasePhaserAgentContainer {
 
     this.phaserAgentSprite = agentSprite;
     if (this.hdEnemyArt && !this.hdEnemyArt.rotationPeriodMs &&
-        ['m9','m9-castle'].includes(this.scene.mapname) &&
+        ['m9','m9-castle','m11'].includes(this.scene.mapname) &&
         !this.ember.gameManager?.effectPreferences?.reducedMotion) {
       // Animate only the visual child. Visibility remains inherited from the fog-controlled parent.
-      const aquatic=/merfolk|kraken|piranha|elemental.wave/.test(this.config.hdArt);
+      const aquatic=/sea-serpent|merfolk|kraken|piranha|elemental.wave/.test(this.config.hdArt);
       const duration=this.ember.debug?.spawnpreview ? 1450 : 650;
       const y=agentSprite.y, sy=agentSprite.scaleY;
       agentSprite.setAlpha(0);
