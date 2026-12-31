@@ -8,3 +8,9 @@ Keep this list in play order. Leave each box open until Dan reports reviewing it
 - [ ] **[Chilly Cabin](https://deploy-preview-42--eager-shaw-5f97a8.netlify.app/play?map=m3-hut&x=16&y=6)** — Inspect the hearth and timber passages. Visit the [lever room](https://deploy-preview-42--eager-shaw-5f97a8.netlify.app/play?map=m3-hut&x=17&y=10) and the [trapdoor](https://deploy-preview-42--eager-shaw-5f97a8.netlify.app/play?map=m3-hut&x=24&y=10). Use a single uninterrupted play session to test the lever and trapdoor together.
 - [ ] **[Secret Cave](https://deploy-preview-42--eager-shaw-5f97a8.netlify.app/play?map=m3-hut-cave&x=14&y=7)** — Check the ladder, frozen ore cart, hoist and ice around the cache.
 - [ ] **[Cave of Arrrrgh](https://deploy-preview-42--eager-shaw-5f97a8.netlify.app/play?map=cave1&x=21&y=6)** — Inspect the rope bridge and chasm. Visit the [lava tunnels](https://deploy-preview-42--eager-shaw-5f97a8.netlify.app/play?map=cave1&x=9&y=5) and [crystal mine cache](https://deploy-preview-42--eager-shaw-5f97a8.netlify.app/play?map=cave1&x=30&y=3).
+
+## Creature previews
+
+- [ ] [Frost Guardian](https://deploy-preview-42--eager-shaw-5f97a8.netlify.app/play?map=m3-hut-cave&x=13&y=8&spawnpreview=frost-guardian) — Watch the ice volley and ground strike. Tap the giant to shatter it early.
+- [ ] [Amethyst Guardian](https://deploy-preview-42--eager-shaw-5f97a8.netlify.app/play?map=cave1&x=30&y=5&spawnpreview=amethyst-guardian) — Watch the crystal burst and temporary wall. Both guardian demonstrations loop automatically.
+- [ ] [Frostwood river giants](https://deploy-preview-42--eager-shaw-5f97a8.netlify.app/play?map=m10&x=29&y=37&spawnpreview=river-giants) — Sail east along the river toward the four keeps. Withdraw to watch them settle.

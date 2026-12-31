@@ -1,0 +1,189 @@
+import { guardianReview, giantReview } from './spawn-preview';
+import { trajectory } from './ranged-art';
+
+const clamp = t => Math.min(1, Math.max(0,t));
+const mix = (a,b,t) => a+(b-a)*t;
+const key = theme => 'awakening-'+theme;
+
+export function loadAwakenings(scene) {
+  const theme = guardianReview(scene)?.theme || (giantReview(scene) && 'river-giant');
+  if(theme && !scene.textures.exists(key(theme))) {
+    scene.load.spritesheet(key(theme), '/images/agents/hd/'+theme+'.webp', {frameWidth:320,frameHeight:320});
+  }
+}
+
+// The actual keeps retain the original bodies, sight checks and weapon cooldowns.
+export function dressKeep(scene,actor) {
+  if(!giantReview(scene) || actor.config?.hdArt!=='hd-expedition-keep' ||
+    !scene.textures.exists(key('river-giant'))) return;
+  const sprite=scene.add.image(0,26,key('river-giant'),0).setOrigin(.5,.945);
+  actor.addAt(sprite,0);
+  actor.phaserAgentSprite.setVisible(false);
+  const reduced=scene.ember.gameManager.effectPreferences?.reducedMotion;
+  let rise=0,shot=0;
+  actor.giantThrow=()=>{ shot=650; };
+  function animate(time,delta) {
+    const p=scene.player?.container;
+    if(!p || !actor.active || scene.game.paused) return;
+    const distance=Math.hypot(p.x-actor.x,p.y-actor.y);
+    const near=p.boardedTransport && distance<(rise>0?257:215);
+    rise=clamp(rise+(near?1:-1)*delta/(reduced?1:1250));
+    shot=Math.max(0,shot-delta);
+    const pose=rise<1?Math.floor(rise*3):shot>400?4:shot>0?5:3;
+    sprite.setFrame(pose).setFlipX(p.x>actor.x).setScale(.345+rise*.036);
+    sprite.y=26-(reduced?0:Math.sin(rise*Math.PI)*5);
+  }
+  scene.events.on('update',animate);
+  const detach=()=>scene.events.off('update',animate);
+  actor.once('destroy',detach);
+  scene.events.once('shutdown',detach);
+}
+
+function facet(g,x,y,size,angle,palette,alpha=1) {
+  const dx=Math.cos(angle)*size, dy=Math.sin(angle)*size;
+  g.fillStyle(palette.dark,alpha).fillTriangle(x+dx,y+dy,x-dx,y-dy,x-dy*.39,y+dx*.39);
+  g.fillStyle(palette.light,alpha).fillTriangle(x+dx,y+dy,x-dx,y-dy,x+dy*.36,y-dx*.36);
+  g.lineStyle(1,0xffffff,alpha*.8).lineBetween(x+dx,y+dy,x,y);
+}
+
+function debris(g,p,t,c,count,radius,reverse=false) {
+  if(t<0 || t>=1) return;
+  const f=reverse?1-t:t;
+  for(let i=0;i<count;i++){
+    const theta=i*2.39996;
+    const r=radius*f*(.35+(i%13)/19);
+    const x=p.x+Math.cos(theta)*r;
+    const y=p.y+Math.sin(theta)*r*.54-54*(1-f)-(40+i%8*9)*4*f*(1-f);
+    facet(g,x,y,3+i%8,theta+f*6,c,clamp((1-f)*3));
+  }
+}
+
+// A local sparring actor. All damage, barriers and frost are cosmetic.
+export function installGuardian(scene) {
+  const c=guardianReview(scene);
+  if(!c || !scene.textures.exists(key(c.theme))) return;
+  const pos=scene.board.tileXYToWorldXY(c.gx,c.gy);
+  const home={x:pos.x,y:pos.y+22};
+  const reduced=scene.ember.gameManager.effectPreferences?.reducedMotion;
+  const frost=c.theme==='frost';
+  const shade=scene.add.graphics().setDepth(2);
+  const body=scene.add.image(home.x,home.y,key(c.theme),0).setDepth(4).setOrigin(.5,.947);
+  const fx=scene.add.graphics().setDepth(5);
+  const label=scene.add.text(home.x,home.y-133,c.name,{
+    fontFamily:'sans-serif',fontSize:'15px',color:frost?'#c2faff':'#f5d8ff',
+    stroke:'#141226',strokeThickness:4
+  }).setDepth(6).setOrigin(.5,1);
+  label.setVisible(false);
+  let elapsed=0,death=null,aim=null,landing=null,impact=null;
+  const point=p=>({x:p.x,y:p.y});
+  function defeat(player) {
+    death={time:elapsed,source:point(player),target:point(body)};
+  }
+  scene.guardianTap=(pointer)=>{
+    if(death || elapsed<3400) return false;
+    const p=scene.cameras.main.getWorldPoint(pointer.x,pointer.y);
+    if(Math.abs(p.x-body.x)>72 || p.y<body.y-140 || p.y>body.y+22) return false;
+    defeat(scene.player.container);
+    return true;
+  };
+  function tick(time,delta) {
+    const player=scene.player?.container;
+    if(!player?.active || scene.game.paused) return;
+    elapsed+=Math.min(delta,90);
+    const t=elapsed;
+    fx.clear();
+    shade.clear();
+    if(!death && t>=13700) defeat(player);
+    if(death) {
+      const age=t-death.time, a=death.source, b=death.target;
+      const f=clamp(age/530);
+      if(f<1) {
+        const x=mix(a.x,b.x,f),y=mix(a.y,b.y-53,f)-60*f*(1-f);
+        fx.lineStyle(3,0xffe8a9,1).lineBetween(x,y,x+(a.x-b.x)*.13,y+(a.y-b.y+53)*.13);
+        fx.fillStyle(0xffffff).fillCircle(x,y,4);
+        return;
+      }
+      const shatter=(age-530)/1650;
+      label.setVisible(false);
+      body.setTintFill(0xffffff).setAlpha(clamp(1-shatter*5));
+      if(!reduced) debris(fx,b,shatter,c,128,150);
+      if(age>4200) {
+        elapsed=0; death=aim=landing=impact=null;
+        body.clearTint().setAlpha(1).setPosition(home.x,home.y).setFrame(0);
+      }
+      return;
+    }
+
+    const awake=clamp((t-2200)/1750);
+    let pose=t<2940?0:t<3680?1:2;
+    let x=home.x,y=home.y;
+    const lift=reduced?0:Math.sin(t/370)*2.1;
+    if(!reduced) debris(fx,home,(t-2200)/1600,c,32,119,true);
+    if(t>=4650 && t<7100) {
+      pose=5;
+      const charge=clamp((t-4650)/1000);
+      fx.fillStyle(c.light,.22).fillCircle(x-7,y-57,6+charge*25);
+      if(t>=5650) {
+        if(!aim) aim=point(player);
+        const dx=aim.x-x, dy=aim.y-(y-55);
+        const length=Math.hypot(dx,dy);
+        for(let i=-1;i<=1;i++){
+          const u=(t-5650-(i+1)*140)/1030;
+          if(u<0 || u>1) continue;
+          const arc=trajectory(frost?'spear':'stone',length,u,Math.atan2(dy,dx),reduced);
+          const px=x+dx*u,py=y-55+dy*u-arc.lift+i*19*Math.sin(Math.PI*u);
+          shade.fillStyle(0x151024,.32).fillEllipse(px,y+u*(aim.y+24-y),15,6);
+          facet(fx,px,py,frost?18:13,arc.rotation,c);
+        }
+      }
+    }
+    if(aim && t>=6680 && t<8950){
+      const u=(t-6680)/2270;
+      const a=clamp((1-u)*4);
+      shade.lineStyle(3,c.light,a).strokeEllipse(aim.x,aim.y+20,112,55);
+      if(!reduced) debris(fx,aim,u*2,c,24,68);
+      for(let i=0;i<7;i++){
+        const angle=i*Math.PI/6;
+        facet(fx,aim.x+Math.cos(angle)*54,aim.y+Math.sin(angle)*21+(frost?17:-6),
+          (frost?10:29)*Math.min(1,u*6),frost?angle:-1.48,c,a);
+      }
+    }
+    if(t>=8450 && t<12450){
+      if(!landing){
+        const d=Math.max(1,Math.hypot(player.x-x,player.y+24-y));
+        const f=clamp((d-71)/d);
+        landing={x:mix(x,player.x,f),y:mix(y,player.y+24,f)};
+        impact={x:player.x,y:player.y+24};
+      }
+      const f=Math.min(clamp((t-8450)/1050),clamp((12450-t)/1100));
+      x=mix(x,landing.x,f); y=mix(y,landing.y,f);
+      pose=t<10000?3:t<11350?4:2;
+      if(!reduced) y-=Math.sin(Math.PI*f)*41;
+      if(t>=10000 && t<11350){
+        const u=(t-10000)/1350;
+        fx.lineStyle(4,c.light,1-u).strokeEllipse(impact.x,impact.y,165*u,80*u);
+        if(!reduced) debris(fx,impact,u,c,35,90);
+        for(let i=0;i<9;i++){
+          const angle=i*.698;
+          const r=65*Math.min(1,4*u);
+          fx.lineStyle(2,c.light,1-u).lineBetween(impact.x,impact.y,impact.x+r*Math.cos(angle),impact.y+r*.56*Math.sin(angle));
+        }
+      }
+    }
+    shade.fillStyle(0x100824,.42).fillEllipse(x,landing && t>=8450 && t<12450 ? mix(home.y,landing.y,Math.min(clamp((t-8450)/1050),clamp((12450-t)/1100))) : y,100,28);
+    shade.fillStyle(c.dark,.18*awake).fillEllipse(x,y,146,48);
+    body.setPosition(x,y+lift*awake).setFrame(pose).setFlipX(player.x>x).setScale(.38+.098*awake);
+    label.setVisible(awake===1).setPosition(x,y-139);
+    if(awake===1 && pose===2 && !reduced){
+      for(let i=0;i<5;i++){
+        const angle=t/630+i*1.257;
+        facet(fx,x+Math.cos(angle)*65,y-54+Math.sin(angle)*19,7,angle,c,.9);
+      }
+    }
+  }
+  scene.events.on('update',tick);
+  scene.events.once('shutdown',()=>{
+    scene.events.off('update',tick);
+    scene.guardianTap=null;
+  });
+}

@@ -1,7 +1,18 @@
 import { withGalleon } from 'emberquest/utils/pirate-bay';
 import {module,test} from 'qunit';
-import {PREVIEW_HOST,PREVIEW_SPAWN_DELAY,specialSpawnPreview,findPreviewSpawn,whirlpoolShipPreview,shipPreviewBootData} from 'emberquest/utils/spawn-preview';
+import {guardianReview,giantShipPreview,PREVIEW_HOST,PREVIEW_SPAWN_DELAY,specialSpawnPreview,findPreviewSpawn,whirlpoolShipPreview,shipPreviewBootData} from 'emberquest/utils/spawn-preview';
 module('Unit | Utility | spawn-preview',function(){
+  test('awakenings only run in the designated HD draft scenes',function(assert){
+    const scene={mapname:'cave1',ember:{debug:{art:'hd'}}};
+    const loc={hostname:PREVIEW_HOST,search:'?map=cave1&x=30&y=5&spawnpreview=amethyst-guardian'};
+    assert.strictEqual(guardianReview(scene,loc).gx,33);
+    assert.strictEqual(guardianReview(scene,{...loc,hostname:'example.org'}),null);
+    assert.strictEqual(guardianReview(scene,{...loc,search:loc.search+'&art=classic'}),null);
+    assert.strictEqual(guardianReview(scene,{...loc,search:loc.search.replace('30','29')}),null);
+    assert.strictEqual(giantShipPreview(PREVIEW_HOST,'m10','river-giants','hd').transportId,1001);
+    assert.strictEqual(giantShipPreview(PREVIEW_HOST,'m9','river-giants','hd'),null);
+    assert.strictEqual(giantShipPreview(PREVIEW_HOST,'m10','river-giants','classic'),null);
+  });
   test('deliberate spawn requires the exact preview host, designated map, HD and explicit choice',function(assert){
     assert.deepEqual(specialSpawnPreview(PREVIEW_HOST,'cemetery','skeleton','hd'),{agent:'skeleton',x:21,y:15,rate:4});
     assert.strictEqual(PREVIEW_SPAWN_DELAY,2500);

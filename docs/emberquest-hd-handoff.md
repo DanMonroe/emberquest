@@ -123,3 +123,7 @@ The four native patches share one painting. Inspected its overview and native cr
 Use the [linked review checklist](emberquest-hd-preview-checklist.md) for direct gameplay starts. Leave Dan's boxes unchecked until he confirms each review. Include direct links in chat too.
 
 Chilly Cabin uses joined timber walls and flat rugs. Keep the lever (18,8) and trapdoor (25,10) as separate interactive sprites. The trapdoor leads to the ice mine ladder at (14,5). Leave room for the Secret Cave cache at (12,8). The Cave of Arrrrgh has a suspended bridge leading to the return portal (24,7), with the right chamber cache at (29,2). Preserve the deep chasm, frayed rope bridge, mining equipment, crystal veins and the small helmet on the approach. These are painted details. Inspect the bridge and return, the ladder, the two caches and the lever puzzle separately. All three backgrounds were checked against hex centers at overview and by detail crops. Keep original map data authoritative.
+
+## Scenery that awakens
+
+Dan wants future map passes to look for places where scenery can become an enemy. Check terrain, existing encounters, lanes, portals and line of sight first. See the [linked reviews](emberquest-hd-preview-checklist.md) and [regional candidates](emberquest-next-phase-ideas.md). Crystal encounters are named, draft-only visual sparring sequences. Their frost, barriers, attacks and deaths don't modify stats, inventory, terrain or progression. River giants reuse the actual four Frostwood keeps and projectile events. Keep ordinary maps and classic art unchanged.

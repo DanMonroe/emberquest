@@ -58,3 +58,27 @@ export function stairReview(scene,location=typeof window==='undefined'?null:wind
   const q=new URLSearchParams(location.search);
   return q.get('stairs')==='1' && q.get('x')==='20' && q.get('y')==='10';
 }
+
+const guardians = [
+  { map:'m3-hut-cave', kind:'frost-guardian', x:13, y:8, gx:16, gy:7, theme:'frost', name:'Frost Guardian', light:0x84f4ff, dark:0x2172cf },
+  { map:'cave1', kind:'amethyst-guardian', x:30, y:5, gx:33, gy:5, theme:'amethyst', name:'Amethyst Guardian', light:0xf3bdff, dark:0x9842e2 }
+];
+
+export function guardianReview(scene, location=typeof window==='undefined'?null:window.location) {
+  if(!isMapTour(location) || scene.ember.debug?.art==='classic') return null;
+  const q=new URLSearchParams(location.search);
+  if(q.get('art')==='classic' || q.get('map')!==scene.mapname) return null;
+  return guardians.find(g=>g.map===scene.mapname && q.get('spawnpreview')===g.kind &&
+    q.get('x')===String(g.x) && q.get('y')===String(g.y)) || null;
+}
+
+export function giantShipPreview(host,map,kind,art) {
+  if(host!==PREVIEW_HOST || map!=='m10' || kind!=='river-giants' || art==='classic') return null;
+  return {x:29,y:37,transportId:1001};
+}
+
+export function giantReview(scene, location=typeof window==='undefined'?null:window.location) {
+  if(!isMapTour(location)) return null;
+  const q=new URLSearchParams(location.search);
+  return giantShipPreview(location.hostname,scene.mapname,q.get('spawnpreview'),scene.ember.debug?.art || q.get('art'));
+}

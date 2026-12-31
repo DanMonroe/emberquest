@@ -1,3 +1,4 @@
+import { loadAwakenings, installGuardian, dressKeep } from 'emberquest/utils/awakening-preview';
 import { installElevation } from 'emberquest/utils/visual-elevation';
 import { loadScore, installScore } from 'emberquest/utils/combat-score';
 import { previewWeb } from 'emberquest/utils/ranged-art';
@@ -122,6 +123,7 @@ export class GameboardScene extends Phaser.Scene {
   preload() {
     this.ember = this.game.ember;
     loadScore(this);
+    loadAwakenings(this);
 
     const loading = this.add.image(0, 0, 'wood_texture').setOrigin(0,0);
     loading.displayWidth = this.cameras.main.width;
@@ -194,6 +196,7 @@ export class GameboardScene extends Phaser.Scene {
     this.createSigns();
     this.createSprites();
     this.createGameManager();
+    installGuardian(this);
     this.boardExperiments();
     this.ember.saveSceneData(this);
 
@@ -341,6 +344,7 @@ export class GameboardScene extends Phaser.Scene {
     });
 
     this.board.off('tiledown').on('tiledown',  async (pointer, tileXY) => {
+      if(this.guardianTap?.(pointer)) return;
       this.ember.gameManager.processClickedTile(tileXY, this.board.tileXYToChessArray(tileXY.x, tileXY.y), this.player.container);
     });
 
@@ -414,6 +418,7 @@ export class GameboardScene extends Phaser.Scene {
     agentContainer.rexChess.setBlocker();
 
     agentContainer.setVisibility();
+    dressKeep(this, agentContainer);
     if (this.mapname === 'm12' && sceneSpawnPreview(this)?.agent === 'pirate') {
       previewBroadside(this, agentContainer);
     } else if(this.mapname==='m4' && sceneSpawnPreview(this)?.agent==='spider') {

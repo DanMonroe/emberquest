@@ -12,6 +12,7 @@ export default class Projectile extends Phaser.Physics.Arcade.Sprite {
 
 
   fire(attacker, radians, weapon, targetTile, didAttackHit){
+    attacker.giantThrow?.();
     const x = Math.cos(radians);
     const y = Math.sin(radians);
 

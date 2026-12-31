@@ -6,7 +6,7 @@ import { timeout } from 'ember-concurrency';
 import { task, restartableTask } from 'ember-concurrency-decorators';
 import {Transport} from "../objects/models/transport";
 import {Agent} from "../objects/models/agent";
-import { stairReview, sceneSpawnPreview, findPreviewSpawn, PREVIEW_SPAWN_DELAY } from 'emberquest/utils/spawn-preview';
+import { guardianReview, giantReview, stairReview, sceneSpawnPreview, findPreviewSpawn, PREVIEW_SPAWN_DELAY } from 'emberquest/utils/spawn-preview';
 import { sceneReviewCombat } from 'emberquest/utils/review-combat';
 import { startCemeteryEmergence } from 'emberquest/utils/cemetery-emergence';
 import { v4 } from "ember-uuid";
@@ -144,7 +144,7 @@ export default class SpawnerService extends Service {
       return;
     }
 
-    if(stairReview(scene)) return;
+    if(stairReview(scene) || guardianReview(scene) || giantReview(scene)) return;
     // start all the spawners
     this.spawners.forEach(spawnerConfig => {
       this.spawnerTask.perform(spawnerConfig);
@@ -221,6 +221,7 @@ export default class SpawnerService extends Service {
 
   // spawn one time objects that won't respawn
   spawnUniques() {
+    if(guardianReview(this.scene)) return;
     if (this.uniques && this.uniques.agents && this.uniques.agents.length > 0) {
       this.uniques.agents.forEach(unique => {
         let agentConfig = this.agentPool.getAgentConfig(unique.agentKey);

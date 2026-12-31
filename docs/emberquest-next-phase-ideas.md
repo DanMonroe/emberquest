@@ -23,3 +23,14 @@ Existing Rhinoreme icebreaker (transport m7_1, ID 701) begins at (39,34), just o
 - "A reinforced vessel waits at the southern harbor. Ordinary boats cannot break the pack ice."
 - "The Rhinoreme's iron prow was forged for frozen waters. Look for a landing before continuing on foot."
 - More precise guidance only after confirming the real playable route, including docking, sea/ice flags, and ship retrieval/rescue behavior. Static tile connectivity alone does not establish that the boat can reach the northern landing. Do not change travel flags or expose cache coordinates to ordinary players as a shortcut.
+
+## Encounter ideas from the scenery review
+
+- Scarstone mines — Test the two Crystal Guardians in the draft. For a later gameplay pass consider cold slow, temporary crystal obstacles with escape checks and Shardbreaker, Prism Bow or Crystal Heart rewards.
+- Frostwood — Four keeps at (35,37), (34,38), (35,38), (33,39) use weapon 5101. Two sit on water. Use existing bodies for the giant transformation. The single desert keep at (17,22) on m2 is a possible sandstone variant.
+- Silverwood — Use the existing wose elder or golem to wake a root-covered boulder. Keep forest visibility unchanged.
+- Embattled Cliffs — A weathered cliff face could unfold into the existing young cyclops and hurl scree.
+- Pirate Bay — Consider a wreck of broken spars and canvas reassembling into an existing ghost ship. Keep dock lanes clear.
+- Lost Pyramid — A carved sun guardian could wake beside the existing sunfollowers. Keep the stair and treasure approaches clear.
+
+These are visual candidates for review. No changes to ordinary spawn pools or equipment.
