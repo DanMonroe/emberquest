@@ -949,6 +949,7 @@ Dan`);
         // show found it modal
         this.epmModalContainerClass = 'chest';
         await this.modals.open('chest-dialog', {
+          artTheme:chest.artTheme,
           coords:geocache.coords,
           parking:geocache.parking,
           gccode:geocache.gccode,

@@ -1,3 +1,4 @@
+import { rewardImage } from 'emberquest/utils/regional-chests';
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { inject as service } from '@ember/service';
@@ -11,13 +12,8 @@ export default class ChestDialogComponent extends Component {
   @service inventory;
 
   get chestArtwork() {
-    if (this.game.debug?.art !== 'classic' && ['GC8V6VH','GC8QB1C','GC8V6WP'].includes(this.cacheData?.gccode)) {
-      return '/images/items/hd/chests/mariner-reward.gif';
-    }
-    if (this.game.debug?.art !== 'classic' && ['GC8V6XE','GC8V6XF'].includes(this.cacheData?.gccode)) {
-      return '/images/items/hd/chests/corsair-reward.gif';
-    }
-    return this.game.debug?.art === 'classic' ? '/images/common/closed-treasure-chest.png' : HD_CHEST_CLOSED;
+    if (this.game.debug?.art === 'classic') return '/images/common/closed-treasure-chest.png';
+    return rewardImage(this.cacheData?.artTheme, this.game.gameManager?.effectPreferences?.reducedMotion) || HD_CHEST_CLOSED;
   }
 
   @tracked cacheData;

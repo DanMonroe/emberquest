@@ -1,5 +1,5 @@
 import { itemFacing } from 'emberquest/utils/visual-elevation';
-import { chestTheme } from 'emberquest/utils/regional-chests';
+import { chestTheme, chestArtScale } from 'emberquest/utils/regional-chests';
 
 export default class Chest {
 
@@ -53,8 +53,8 @@ export default class Chest {
     const chest = this.scene.add.sprite(chestObj.x, chestObj.y, texture);
 
     // The HD source is exactly 4× the original logical frame dimensions.
-    // The royal cache fills most of one hex, including its open-lid pose.
-    const artScale = regional ? ({ scarab: 2.5, highland: 2 }[theme] || 1) : 1;
+    this.artTheme = regional ? theme : null;
+    const artScale = chestArtScale(this.artTheme);
     chest.setScale(spriteConfig.scale * artScale / (useHD ? 4 : 1));
     // The original chest faces southeast. Mirror the entire opening sequence.
     if (useHD && itemFacing(this.scene.mapname,'chest',chestObj)==='sw') chest.setFlipX(true);

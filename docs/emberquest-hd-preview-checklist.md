@@ -60,3 +60,10 @@ Review each on desktop, tablet and phone, including landscape and portrait layou
 ### Pirate Bay mimic
 
 - [ ] [Corsair Mimic](https://deploy-preview-42--eager-shaw-5f97a8.netlify.app/play?map=m12&x=29&y=13&spawnpreview=corsair-mimic) — Walk east from (29,13) toward (32,13). Check the disguise against ordinary Corsair chests, hidden name, fog and proximity reveal, tongue pull, bite, collapse and retry. Confirm that the two real caches and saved gold remain unchanged.
+
+### Larger regional treasure chests
+
+- [ ] Check the crown chest in the castle storeroom against the table, door and player's path. Check the final vault chest separately.
+- [ ] Review glacier, greenwood, sunvault, amethyst and cinder designs at normal zoom. Watch the lid open, the brief light and the settled open state. Revisit after saving.
+- [ ] Compare the Pirate Bay mimic with real Corsair chests. Check the larger Mariner design on the islands and at sea. Confirm the original Scarab, Highland and coffin sizing.
+- [ ] Check fog, classic mode, reduced-motion dialog images, pickup distance and one-time rewards. Confirm shared cache GC8V6X6 uses each map's own style.

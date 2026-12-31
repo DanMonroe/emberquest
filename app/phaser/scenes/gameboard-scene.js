@@ -151,7 +151,7 @@ export class GameboardScene extends Phaser.Scene {
       });
     }
     const theme = chestTheme(this.mapname);
-    if (theme && this.useGroundsHDArt()) {
+    if (theme && this.ember.debug?.art !== 'classic') {
       for (let i = 0; i < 4; i++) {
         const key = theme + '-c' + i;
         if (!this.textures.exists(key)) this.load.image(key, '/images/items/hd/chests/' + key + '.webp');

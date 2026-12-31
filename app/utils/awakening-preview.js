@@ -1,3 +1,4 @@
+import { chestArtScale } from './regional-chests';
 import { getHDArt } from './agent-art';
 import { advanceDuel, crystalDuel, strike } from './crystal-duel';
 import { guardianReview, giantReview } from './spawn-preview';
@@ -415,7 +416,7 @@ function installGuardianDuel(scene,c,art){
     .setOrigin(.5,.94).setDisplaySize(112,112).setDepth(3);
   const body=scene.add.image(home.x,home.y+24,art?.key || key(c.theme),art?.frames[0] || 0).setOrigin(.5,.947).setDepth(4);
   // Pure scenery, never registered as a collectible or board object.
-  const bait=mimic && scene.add.image(home.x,home.y,'corsair-c0').setScale(.075).setDepth(4);
+  const bait=mimic && scene.add.image(home.x,home.y,'corsair-c0').setScale(.075*chestArtScale('corsair')).setDepth(4);
   if(bait)body.setVisible(false);
   const fx=scene.add.graphics().setDepth(5);
   const text=(color,size)=>scene.add.text(0,0,'',{fontFamily:'sans-serif',fontSize:size+'px',
@@ -563,7 +564,7 @@ function installGuardianDuel(scene,c,art){
       bait.setVisible(asleep);
       const frame=won?(age<400?4:5):phase==='rise'?(wake<.42?0:1):
         warning?(charge<.75?2:3):impact?(volley?3:2):1;
-      const size=phase==='rise' && !reduced?mix(.125,.48,clamp(wake*1.7)):.48;
+      const size=phase==='rise' && !reduced?mix(.25,.48,clamp(wake*1.7)):.48;
       body.clearTint().setVisible(!asleep).setPosition(x,y+14).setFrame(frame)
         .setScale(size).setFlipX(p.x>x).setAlpha(won?clamp((1600-age)/600):1);
     }else if(c.stages){
