@@ -1,7 +1,15 @@
 import { module, test } from 'qunit';
-import { GROUNDS_HD_PATCHES, ISLAND_HD_PATCHES, WORLD_HD_PATCHES, MARAUDER_HD_PATCHES, outdoorHDPatches, groundsTextureKey, isGroundsFoliage, isGroundsWater, isGroundsLava, isGroundsIce } from 'emberquest/utils/grounds-art';
+import { mountainView, GROUNDS_HD_PATCHES, ISLAND_HD_PATCHES, WORLD_HD_PATCHES, MARAUDER_HD_PATCHES, outdoorHDPatches, groundsTextureKey, isGroundsFoliage, isGroundsWater, isGroundsLava, isGroundsIce } from 'emberquest/utils/grounds-art';
 
 module('Unit | Utility | grounds-art', function() {
+  test('Desolate Mountains shows connected peaks without changing line of sight', function(assert) {
+    assert.strictEqual(outdoorHDPatches('m2'), WORLD_HD_PATCHES);
+    const rock={tF:4,w:'Mdd'}, path={tF:6,w:'Ds'};
+    const visible=new Set(['0_0']);
+    const tiles=[[rock,rock,rock,rock],[path,{...rock,spcl:{value:2}},path,path]];
+    assert.deepEqual([...mountainView(visible,tiles)],['0_0','1_0','2_0']);
+    assert.deepEqual([...visible],['0_0']);
+  });
   test('HD quadrants cover the original map exactly', function(assert) {
     assert.deepEqual(GROUNDS_HD_PATCHES.map(p => [p.x,p.y,p.width,p.height]), [
       [0,0,576,666], [576,0,576,666], [0,666,576,666], [576,666,576,666]
@@ -69,4 +77,3 @@ module('Unit | Utility | grounds-art', function() {
     ['Gg','Gg^Efm','Hh','Rb','Ww'].forEach(w => assert.false(isGroundsFoliage(w)));
   });
 });
-

@@ -1,3 +1,4 @@
+import { isShipCannon, startCannon } from 'emberquest/utils/cannon-effects';
 import Phaser from "phaser";
 
 export default class Projectile extends Phaser.Physics.Arcade.Sprite {
@@ -9,7 +10,7 @@ export default class Projectile extends Phaser.Physics.Arcade.Sprite {
   }
 
 
-  fire(attacker, radians, weapon){
+  fire(attacker, radians, weapon, targetTile, didAttackHit){
     const x = Math.cos(radians);
     const y = Math.sin(radians);
 
@@ -32,19 +33,31 @@ export default class Projectile extends Phaser.Physics.Arcade.Sprite {
     this.setVisible(true);
 
     this.setPosition(worldXY.x, worldXY.y);
+    if (targetTile && this.scene.ember.debug?.art !== 'classic' && isShipCannon(weapon)) {
+      this.cannon = startCannon(this.scene, this.originOfProjectile, targetTile, radians, didAttackHit);
+      this.setVisible(false);
+    }
     this.setVelocityY(y * (weapon.velocity || 300));
     this.setVelocityX(x * (weapon.velocity || 300));
 
   }
 
+  finishCannon(collision) {
+    if (!this.cannon) return;
+    this.cannon.finish(this.x, this.y, collision);
+    this.cannon = null;
+  }
+
   preUpdate(time, delta) {
     super.preUpdate(time, delta);
+    this.cannon?.draw(this.x, this.y);
 
     // const cameraBounds = this.scene.cameras.main;
     // if (this.y <= 0 || this.x <= 0 || this.y >= cameraBounds.height || this.x >= cameraBounds.width ||
     //   (this.projectileDistance(this.originOfProjectile.x, this.x, this.originOfProjectile.y, this.y) > 200)) {
 
     if (this.projectileDistance(this.originOfProjectile.x, this.x, this.originOfProjectile.y, this.y) > 200) {
+      this.finishCannon(false);
       this.setActive(false);
       this.setVisible(false);
     }

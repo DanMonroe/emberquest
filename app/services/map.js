@@ -1,3 +1,4 @@
+import { mountainView } from 'emberquest/utils/grounds-art';
 import { withGalleon } from 'emberquest/utils/pirate-bay';
 import { tracked } from '@glimmer/tracking';
 import { isMapTour } from 'emberquest/utils/spawn-preview';
@@ -324,7 +325,13 @@ export default class MapService extends Service {
 
     if (board.scene.softFog) {
       try {
-        board.scene.softFog.update(visibleTiles, board.scene.allSeenTiles);
+        const {scene} = board;
+        if (scene.mapname === 'm2' && scene.useGroundsHDArt()) {
+          const tiles = scene.data.get('tileAttributes');
+          scene.softFog.update(mountainView(visibleTiles, tiles), mountainView(scene.allSeenTiles, tiles));
+        } else {
+          scene.softFog.update(visibleTiles, scene.allSeenTiles);
+        }
       } catch (error) {
         console.warn('Soft fog failed; using classic fog', error);
         board.scene.softFog.destroy();

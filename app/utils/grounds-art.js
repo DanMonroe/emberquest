@@ -50,7 +50,7 @@ export function outdoorHDPatches(mapName) {
   if(mapName === 'intro2') return GROUNDS_HD_PATCHES;
   if(mapName === 'intro3') return ISLAND_HD_PATCHES;
   if(mapName === 'final') return MARAUDER_HD_PATCHES;
-  if (['m4','m5','m6','m7','m8','m9','m10','m11','m12','m13'].includes(mapName)) return WORLD_HD_PATCHES;
+  if (['m2','m4','m5','m6','m7','m8','m9','m10','m11','m12','m13'].includes(mapName)) return WORLD_HD_PATCHES;
   return [];
 }
 
@@ -73,3 +73,33 @@ export function isGroundsLava(terrain) { return /^Ql/.test(terrain || '') && !/\
 // Sea ice is distinct from snow and open water; bridge cells never fracture.
 export function isGroundsIce(terrain) { return /^Ai(?:$|\^)/.test(terrain || '') && !/\^B/.test(terrain || ''); }
 
+
+// Fill only contiguous ridge terrain behind a visible mountain face. Never
+// add an actor, cache, wall, portal, or walkable tile to the gameplay FOV.
+export function mountainView(keys, tiles) {
+  const result = new Set(keys);
+  const mountain = (x,y) => {
+    const tile = tiles[y]?.[x];
+    return tile?.tF === 4 && !tile.spcl && tile.w?.startsWith('M');
+  };
+  let front = [];
+  for (const key of keys) {
+    const [x,y] = key.split('_').map(Number);
+    if (mountain(x,y)) front.push([x,y]);
+  }
+  for (let step=0; step<2; step++) {
+    const next = [];
+    for (const [x,y] of front) {
+      const row = y + (x%2 ? -1 : 1);
+      for (const [i,j] of [[x,y-1],[x,y+1],[x-1,y],[x+1,y],[x-1,row],[x+1,row]]) {
+        const key = i+'_'+j;
+        if (mountain(i,j) && !result.has(key)) {
+          result.add(key);
+          next.push([i,j]);
+        }
+      }
+    }
+    front = next;
+  }
+  return result;
+}

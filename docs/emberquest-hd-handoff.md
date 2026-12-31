@@ -2,6 +2,14 @@
 
 This is the living context for a new chat or coding session. Read it and the current branch before making changes. Update it with new approvals and implementation decisions. Dan owns the original game and art direction.
 
+## Standing art rule for every CEHD session — no sticker effect
+
+Paint permanent scenery into one continuous environment at every scale, down to the camps inside a stronghold. Apply this to mountains, forests, buildings, tents, docks, ruins and small details on every map. A flattened image can still look pasted together. Reject repeated miniature settlements, isolated cutouts, halos, abrupt edges and mismatched scale, lighting or perspective.
+
+Design each place around its surroundings. Connect doors and tents to worn paths, carry paving under awnings, bank sand against walls, and use shared cast shadows and contact shadows. Vary silhouettes and spacing. Keep interactive or moving elements such as chests, enemies and ships independent where needed and ground them in the same scene.
+
+Before sharing a preview, inspect the exported map at overview and normal play zoom, including nested spaces, entrances and seams. Compare with approved references. If something looks pasted on, repaint that area before presenting it. Check that paths, puzzles, caches and entrances remain readable and reachable and that players can discover the artwork under normal fog. Record what was actually checked.
+
 ## Working branch and reviews
 - Repository: DanMonroe/emberquest; active HD branch `feature/emberquest-hd`; draft PR #42. Do not merge into production/master unless Dan explicitly requests it.
 - Use the existing Netlify deploy preview, not a new website or unrelated preview. Base: https://deploy-preview-42--eager-shaw-5f97a8.netlify.app/play
@@ -39,7 +47,7 @@ This is the living context for a new chat or coding session. Read it and the cur
 - All new art pending in-game review. No new movement or visibility flags. Recheck other earlier areas for remaining blocky runs, especially boundaries adjoining gates and voids.
 
 ## New chat starter
-“Continue EmberQuest HD. Read docs/emberquest-hd-handoff.md on feature/emberquest-hd in DanMonroe/emberquest, inspect draft PR #42 and use its existing Netlify gameplay preview. Preserve the approved style and logical map geometry. Continue from the current branch head.”
+“Continue EmberQuest HD. Read docs/emberquest-hd-handoff.md on feature/emberquest-hd in DanMonroe/emberquest, inspect draft PR #42 and use its existing Netlify gameplay preview. Apply the standing no-sticker rule and review both the whole map and its interior details. Preserve the approved style and logical map geometry. Continue from the current branch head.”
 
 ## Draft review updates
 Direct map URLs on deploy-preview-42 default to unobscured terrain, even with fog=soft. The Fog off / Fog on button toggles both fog layers for the tour without altering actual sight, discovery or normal gameplay. Direct map URLs allow unrestricted terrain movement and use a temporary save. Only the whirlpool scenario explicitly starts aboard ship. Keep production travel unchanged.
@@ -72,3 +80,7 @@ See [enemy inventory](emberquest-hd-enemies.md). Run `node scripts/enemy-invento
 
 ## Pirate Bay ship encounter
 The HD branch adds a wandering pirate galleon at (8,23) through withGalleon. It shares the original seven-ship limit and spawn interval. The seven ghost locations are unchanged. Review from the west dock at [5,22](https://deploy-preview-42--eager-shaw-5f97a8.netlify.app/play?map=m12&x=5&y=22&spawnpreview=pirate-galleon). The named preview forces the ship only on the draft host.
+
+## Desolate Mountains and naval fire
+The m2 HD terrain uses four registered quadrants. Check the southern ridge at (21,36) and the courtyard at (16,20). No movement flags changed. Soft fog extends the painted view up to two connected mountain cells beyond visible faces without expanding actor sight or discovery. Check caches (13,20) and (14,27), pyramid (41,21), and docks (15,8) and (21,46).
+HD ship cannons use a visual arc above the original physics path, a muzzle flash, water spray on misses and sparks and smoke on hits. Reduced motion suppresses the arc and particle trails. Tower shots retain their existing effect.
