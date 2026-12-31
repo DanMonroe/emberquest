@@ -9,7 +9,7 @@ module('Unit | Utility | spawn-preview',function(){
     assert.deepEqual(roster.map(u=>[u.x,u.y]),[[35,37],[37,38],[33,39]]);
     assert.strictEqual(keeps.length,4);
     assert.strictEqual(keeps[2].x,35);
-    assert.deepEqual(giantShipPreview(PREVIEW_HOST,'m10','river-giants','hd'),{x:26,y:38,transportId:1001});
+    assert.deepEqual(giantShipPreview(PREVIEW_HOST,'m10','river-giants','hd'),{x:26,y:37,transportId:1001});
     assert.deepEqual(approach[0],[27,38]);
     assert.deepEqual(approach[approach.length-1],[32,37]);
   });

@@ -21,17 +21,36 @@ export function sentinelLayout(uniques) {
     .map(u=>u.agentKey==='keep' && u.uniqueId===3 ? {...u,x:37,y:38} : u);
 }
 
-export const approach=[[27,38],[28,37],[29,37],[30,37],[31,37],[32,37]];
+export const approach=[[27,38],[28,37],[29,38],[30,37],[31,37],[32,37]];
 export function installPass(scene) {
   if(!giantReview(scene) || !scene.textures.exists('sentinel-pass')) return;
   // Native coordinates shared by regional and fallback terrain.
   scene.add.image(1411,2342,'sentinel-pass').setOrigin(0);
 }
 
+// Phaser smooths out long frames. Keep a slow device from stretching
+// the entire review while still displaying each stage after a pause.
+function reviewClock(){
+  let last;
+  return (time,delta)=>{
+    const elapsed=last===undefined?delta:Math.min(300,Math.max(delta,time-last));
+    last=time;
+    return elapsed;
+  };
+}
+
 export function sailToPass(scene) {
   if(!giantReview(scene)) return;
   const player=scene.player?.container, move=player?.moveToObject;
   if(!player?.boardedTransport || !move) return;
+  // Map tours move the transport's board position on arrival. Keep the
+  // hull and its crew with the player between hexes, even under manual control.
+  function followHull(){
+    const ship=player.boardedTransport;
+    if(player.active && ship?.active)ship.setPosition(player.x,player.y);
+  }
+  scene.events.on('postupdate',followHull);
+  scene.events.once('shutdown',()=>scene.events.off('postupdate',followHull));
   const camera=scene.cameras.main, oldZoom=camera.zoom, oldSpeed=move.speed;
   const focus={x:1725,y:2698};
   const frame=()=>camera.setZoom(Math.min(oldZoom,camera.width/815,camera.height/420));
@@ -49,10 +68,16 @@ export function sailToPass(scene) {
     camera.setZoom(oldZoom);
     camera.startFollow(player);
   }
+  const elapsed=reviewClock();
   function sail(time,delta) {
-    if(scene.game.paused || move.isRunning || !player.active)return;
+    const step=elapsed(time,delta);
+    if(scene.game.paused || !player.active)return;
+    if(move.isRunning){
+      move.setSpeed(60*step/Math.max(1,delta));
+      return;
+    }
     if(!player.boardedTransport)return cancel();
-    wait-=delta;
+    wait-=step;
     if(wait>0)return;
     if(next===approach.length)return cancel();
     const [x,y]=approach[next++];
@@ -95,7 +120,9 @@ export function dressKeep(scene,actor) {
   sprite.setVisible(false);
   let rise=0,shot=0,delay=0,triggered=false;
   actor.giantThrow=()=>{shot=800;};
+  const elapsed=reviewClock();
   function animate(time,delta){
+    delta=elapsed(time,delta);
     const p=scene.player?.container;
     if(!p || !actor.active || actor.deathInProgress || scene.game.paused)return;
     const d=Math.hypot(p.x-actor.x,p.y-actor.y);

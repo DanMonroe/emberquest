@@ -13,4 +13,4 @@ Keep this list in play order. Leave each box open until Dan reports reviewing it
 
 - [ ] [Frost Guardian](https://deploy-preview-42--eager-shaw-5f97a8.netlify.app/play?map=m3-hut-cave&x=13&y=8&spawnpreview=frost-guardian) — Watch the ice volley and ground strike. Tap the giant to shatter it early.
 - [ ] [Amethyst Guardian](https://deploy-preview-42--eager-shaw-5f97a8.netlify.app/play?map=cave1&x=30&y=5&spawnpreview=amethyst-guardian) — Watch the crystal burst and temporary wall. Both guardian demonstrations loop automatically.
-- [ ] [Frostwood — The Sleeping Sentinels](https://deploy-preview-42--eager-shaw-5f97a8.netlify.app/play?map=m10&x=26&y=38&spawnpreview=river-giants) — Let the galley sail toward the two banks and the island. Tap or steer for manual control. Refresh to replay.
+- [ ] [Frostwood — The Sleeping Sentinels](https://deploy-preview-42--eager-shaw-5f97a8.netlify.app/play?map=m10&x=26&y=37&spawnpreview=river-giants) — Let the galley sail toward the two banks and the island. Tap or steer for manual control. Refresh to replay.

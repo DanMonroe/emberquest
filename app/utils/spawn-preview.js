@@ -74,7 +74,7 @@ export function guardianReview(scene, location=typeof window==='undefined'?null:
 
 export function giantShipPreview(host,map,kind,art) {
   if(host!==PREVIEW_HOST || map!=='m10' || kind!=='river-giants' || art==='classic') return null;
-  return {x:26,y:38,transportId:1001};
+  return {x:26,y:37,transportId:1001};
 }
 
 export function giantReview(scene, location=typeof window==='undefined'?null:window.location) {
