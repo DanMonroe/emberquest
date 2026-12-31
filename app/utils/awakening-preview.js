@@ -20,6 +20,10 @@ export function dressKeep(scene,actor) {
   actor.addAt(sprite,0);
   actor.phaserAgentSprite.setVisible(false);
   const reduced=scene.ember.gameManager.effectPreferences?.reducedMotion;
+  // The channel keeps are only a hex apart. Their original red labels cover
+  // the keep immediately behind them. Put their meters under their feet.
+  actor.levelIndicator?.setVisible(false);
+  if(actor.rexChess?.tileXYZ.y===38) actor.statusBarOffsetY=115;
   let rise=0,shot=0;
   actor.giantThrow=()=>{ shot=650; };
   function animate(time,delta) {
@@ -74,6 +78,7 @@ export function installGuardian(scene) {
     stroke:'#141226',strokeThickness:4
   }).setDepth(6).setOrigin(.5,1);
   label.setVisible(false);
+  let previousTime=null;
   let elapsed=0,death=null,aim=null,landing=null,impact=null;
   const point=p=>({x:p.x,y:p.y});
   function defeat(player) {
@@ -86,10 +91,14 @@ export function installGuardian(scene) {
     defeat(scene.player.container);
     return true;
   };
-  function tick(time,delta) {
+  function tick(time) {
     const player=scene.player?.container;
+    // Smoothed Phaser deltas can stretch the review on low-frame-rate displays.
+    const now=Number.isFinite(time)?time:performance.now();
+    const dt=previousTime===null?0:Math.max(0,now-previousTime);
+    previousTime=now;
     if(!player?.active || scene.game.paused) return;
-    elapsed+=Math.min(delta,90);
+    elapsed+=Math.min(dt,500);
     const t=elapsed;
     fx.clear();
     shade.clear();
