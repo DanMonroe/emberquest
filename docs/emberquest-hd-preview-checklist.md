@@ -44,3 +44,10 @@ For all eight encounters, check the approach at normal zoom and with fog enabled
 - [ ] **Inventory system** — Review item browsing, selection, artwork, details, costs, unlocking, insufficient gold, equipped slots, equip, unequip, swap confirmation and enlarged map view. Verify equipment and gold after reopening and reloading a save.
 
 Review each on desktop, tablet and phone, including landscape and portrait layouts. Leave approval to Dan.
+
+### Enemy motion and defeat review
+
+- [ ] Bear — Compare sniffing, head lift, bite, collapse and final resting pose. Check feet against terrain at normal zoom.
+- [ ] Wandering Islands crab — Check claw opening, snap, folded legs and final overturned pose.
+- [ ] Pirate Bay — Check the galleon and ghost ship wake and sinking, including fog changes during defeat.
+- [ ] Check dust-devil dispersal, ice crab arrival and the Fire Ghost fade. Compare classic art and reduced motion. Verify immediate tile release and one reward per defeat.

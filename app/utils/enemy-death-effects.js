@@ -1,8 +1,12 @@
+import { motionSheet } from './creature-motion';
 import { sceneReviewCombat } from './review-combat';
 
 // Effects are display-only; no rexBoard object, physics body, loot or collision.
 export function deathStyle(config={}) {
   const id=(config.hdArt || config.name || '').toLowerCase();
+  if (/ghost-ship|expedition-pirate/.test(id)) return 'ship';
+  if (/dustdevil/.test(id)) return 'sand';
+  if (/keep/.test(id)) return 'rubble';
   if (/skeleton/.test(id)) return 'bones';
   if (/fireghost|firewisp|demon|fireslicer|hellhound|flapper|blasphemist/.test(id)) return 'embers';
   if (/eyestalk|ghost|wraith|shadow|lich/.test(id)) return 'mist';
@@ -19,7 +23,7 @@ const REVIEW_DURATION = 2200;
 // and world scale. In particular, a large enemy remains a large death effect.
 export function playEnemyDeath(enemy, scene) {
   const src=enemy.phaserAgentSprite;
-  if (scene.ember.debug?.art==='classic' || !src?.frame || enemy.alpha<=0) return false;
+  if (!enemy.visible || scene.ember.debug?.art==='classic' || !src?.frame || enemy.alpha<=0) return false;
   const tile=enemy.rexChess?.tileXYZ;
   if (!tile) return false;
   const position={x:tile.x,y:tile.y};
@@ -86,8 +90,37 @@ export function playEnemyDeath(enemy, scene) {
       root.add(g);
       tween(g,{scale:2.5,alpha:0,duration:ms*.65,delay:ms*delay,ease:'Sine.Out'});
     };
+    const sheet=motionSheet(enemy);
     if (reduced) {
       tween(makeImage(),{alpha:0,duration:ms*.9});
+    } else if(sheet){
+      const im=makeImage(sheet,4);
+      scene.time.delayedCall(ms*.28,()=>{
+        if(im.scene)im.setFrame(5);
+      });
+      tween(im,{alpha:0,duration:ms*.32,delay:ms*.65});
+      burst(6,'dot',[0xb7a178,0x745239],16,-4);
+    } else if(enemy.config.hdArt==='hd-volcanic-elemental-fireghost' && enemy.hdEnemyArt){
+      // Keep the authored six-frame fade alive after the real actor leaves the board.
+      const death=enemy.config.animeframes.death;
+      const im=makeImage(enemy.hdEnemyArt.key,death.prefix+death.start+'.png');
+      for(let i=death.start+1;i<=death.end;i++){
+        scene.time.delayedCall((i-death.start)*1000/death.rate,()=>{
+          if(im.scene)im.setFrame(death.prefix+i+'.png');
+        });
+      }
+      burst(18,'dot',[0xffd557,0xff773b,0xffefc5],29,28);
+      tween(im,{alpha:0,delay:ms*.7,duration:ms*.25});
+    } else if(style==='ship'){
+      const hull=makeImage();
+      tween(hull,{angle:src.flipX?-19:19,y:22*unit,duration:ms*.8,ease:'Quad.In'});
+      tween(hull,{alpha:0,delay:ms*.43,duration:ms*.5});
+      burst(16,'dot',[0x97dbea,0xedffff,0x5187a0],31,-11);
+      burst(7,'shard',[0x996037,0x59432c],23,-6);
+    } else if(style==='sand'){
+      const vortex=makeImage();
+      tween(vortex,{y:-16*unit,alpha:0,duration:ms*.7});
+      burst(23,'dot',[0x97623f,0xd9ac71,0xffdd96],37,-24);
     } else if(style==='bones' && enemy.hdEnemyArt?.key==='hd-icewilde-undead-1') {
       // Anatomical pieces of the existing 288px skeleton: axe, skull,
       // shoulders/torso, left boot and right boot, then a fading bone pile.

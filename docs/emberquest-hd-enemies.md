@@ -45,3 +45,9 @@ The legacy play fixture uses an object instead of the expected array. Its entrie
 ## Classic keys outside standard spawns
 
 dreadbat, lieutenant, horseman, wizard, hydra-black, weasadillo, shadow, wraith, blue-salamander.
+
+## December 31 motion audit
+
+At acec1da5 the inventory passed 97 active actor keys and 38 transport configurations across 31 map definitions. The 24 HD atlases inspected contained 541 frame rectangles within image bounds. There were 97 repeated alpha masks within individual atlases. Matching silhouettes can include color changes or held poses. Revisit the spider's repeated attack poses in a future animation pass. The final Fire Ghost death frame retains 8% peak opacity by design.
+
+The bear, crab, ice crab, pirate galleon, dust devil and two keeps had only single-frame configured sequences. Supplemental bear and crab sheets now contain six poses each in row-major order (idle pair, strike pair, defeat pair). The original atlases and single-frame definitions remain the fallback. The ice crab, ships and dust devil receive arrival effects. Ship sinking, keep rubble, sand dispersal and the Fire Ghost fade run on detached visual objects. Ice crab attacks, continuous ship and vortex motion, and keep attacks are still candidates for extra drawn frames.

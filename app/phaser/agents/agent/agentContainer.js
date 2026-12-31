@@ -1,3 +1,4 @@
+import { entrance, playCreaturePose } from 'emberquest/utils/creature-motion';
 import BasePhaserAgentContainer from "../base-phaser-agent-container";
 import {task} from "ember-concurrency-decorators";
 import {timeout,waitForProperty } from "ember-concurrency";
@@ -100,6 +101,7 @@ export default class AgentContainer extends BasePhaserAgentContainer {
     this.add(agentSprite);
 
     this.phaserAgentSprite = agentSprite;
+    entrance(this);
     if (this.hdEnemyArt && !this.hdEnemyArt.rotationPeriodMs &&
         ['m9','m9-castle','m11'].includes(this.scene.mapname) &&
         !this.ember.gameManager?.effectPreferences?.reducedMotion) {
@@ -170,6 +172,7 @@ export default class AgentContainer extends BasePhaserAgentContainer {
     // A continuous rotation uses a fixed HD texture, independent of combat animations.
     if (this.hdEnemyArt?.rotationPeriodMs) return;
     try {
+      if(playCreaturePose(this,key))return;
       switch (key) {
         case this.ember.constants.ANIMATION.KEY.REST:
           // start playing the rest animation

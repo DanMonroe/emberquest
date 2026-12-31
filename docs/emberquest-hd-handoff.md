@@ -160,3 +160,6 @@ The Arena shares the single-image HD loader with the cabins and adds no blockers
 ## Pending interface work
 
 Dan added the top menu, every dialog and the full inventory system to the HD backlog. Track each independently in the [interface checklist](emberquest-hd-preview-checklist.md#interface-and-inventory). These are planned updates. No gameplay or economy changes have been agreed.
+
+### Enemy motion
+Dan encourages extra frames, special entrances, styling and dying animations. See the enemy inventory and consolidated checklist. The bear and crab have six extra HD poses each. Classic and reduced-motion modes retain the fallback. Node simulations covered defeat cleanup and reduced motion. Live visual checks remain pending.

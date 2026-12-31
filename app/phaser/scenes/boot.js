@@ -125,6 +125,10 @@ export class BootScene extends Phaser.Scene {
     if (this.ember.debug?.art !== 'classic') {
       this.load.atlas(CEMETERY_EMERGENCE_TEXTURE, '/images/agents/hd/cemetery-emergence.webp', '/images/agents/hd/cemetery-emergence.json');
       this.load.atlas('hd-young-ogre', '/images/agents/hd/young-ogre.webp', '/images/agents/hd/young-ogre.json');
+      for(const [name,size] of [['bear',288],['crab',216]]){
+        this.load.spritesheet('hd-'+name+'-motion','/images/agents/hd/'+name+'-motion.webp',
+          {frameWidth:size,frameHeight:size});
+      }
       this.load.atlas('hd-dog', '/images/agents/hd/dog.webp', '/images/agents/hd/dog.json');
       this.load.atlas('hd-woodland-animals', '/images/agents/hd/woodland-animals.webp', '/images/agents/hd/woodland-animals.json');
       this.load.atlas('hd-woses', '/images/agents/hd/woses.webp', '/images/agents/hd/woses.json');
