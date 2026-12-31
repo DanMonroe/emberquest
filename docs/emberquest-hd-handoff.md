@@ -86,3 +86,5 @@ The HD branch adds a wandering pirate galleon at (8,23) through withGalleon. It 
 ## Desolate Mountains and naval fire
 The m2 HD terrain uses four registered quadrants. Check the southern ridge at (21,36) and the courtyard at (16,20). No movement flags changed. Soft fog extends the painted view up to two connected mountain cells beyond visible faces without expanding actor sight or discovery. Check caches (13,20) and (14,27), pyramid (41,21), and docks (15,8) and (21,46).
 HD ship cannons use a visual arc above the original physics path, a muzzle flash, water spray on misses and sparks and smoke on hits. Reduced motion suppresses the arc and particle trails. Tower shots retain their existing effect.
+
+The draft pirate-galleon scenario loops a visual-only cannon exchange after spawn. The pirate misses toward the dock and the return shot hits the hull. Leave the pirate alive to watch. Uses the HD combat renderer without damage or resource costs.

@@ -1,5 +1,6 @@
 import { chestTheme } from 'emberquest/utils/regional-chests';
-import { isMapTour } from 'emberquest/utils/spawn-preview';
+import { previewBroadside } from 'emberquest/utils/cannon-effects';
+import { isMapTour, sceneSpawnPreview } from 'emberquest/utils/spawn-preview';
 import Phaser from 'phaser';
 import Chest from '../chest';
 import Door from '../door';
@@ -407,6 +408,9 @@ export class GameboardScene extends Phaser.Scene {
     agentContainer.rexChess.setBlocker();
 
     agentContainer.setVisibility();
+    if (this.mapname === 'm12' && sceneSpawnPreview(this)?.agent === 'pirate') {
+      previewBroadside(this, agentContainer);
+    }
 
     const startPatrol=()=>{
       if (agentObject.objectConfig.patrol.method !== 'static') agentContainer.transitionToPatrol();

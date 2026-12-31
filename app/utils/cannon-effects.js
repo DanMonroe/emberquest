@@ -19,7 +19,7 @@ function waterAt(scene,x,y) {
 
 function drawn(scene,x,y) {
   const p=scene.board.worldXYToTileXY(x,y,true);
-  return !!p && scene.lastSeenTiles?.has(p.x+'_'+p.y);
+  return !!p && (scene.lastSeenTiles?.has(p.x+'_'+p.y) || scene.cannonReviewShip?.active);
 }
 
 export function burst(g,kind,t,reduced) {
@@ -58,7 +58,7 @@ export function burst(g,kind,t,reduced) {
 
 function emit(scene,x,y,kind,reduced) {
   if(!drawn(scene,x,y))return;
-  const g=scene.add.graphics().setPosition(x,y);
+  const g=scene.add.graphics().setDepth(2).setPosition(x,y);
   burst(g,kind,0,reduced);
   scene.tweens.addCounter({from:0,to:1,duration:reduced?180:kind==='flash'?340:590,
     onUpdate: tween=>{if(g.scene)burst(g,kind,tween.getValue(),reduced);},
@@ -70,7 +70,7 @@ export function startCannon(scene,start,target,radians,hit) {
   const reduced=!!scene.ember.gameManager.effectPreferences?.reducedMotion;
   const end=scene.board.tileXYToWorldXY(target.x,target.y,true);
   const length=Math.max(1,Math.hypot(end.x-start.x,end.y-start.y)-23);
-  const g=scene.add.graphics();
+  const g=scene.add.graphics().setDepth(2);
   const ux=Math.cos(radians),uy=Math.sin(radians);
   const muzzle=Math.min(32,length*.55);
   emit(scene,start.x+ux*muzzle,start.y+uy*muzzle,'flash',reduced);
@@ -97,7 +97,7 @@ export function startCannon(scene,start,target,radians,hit) {
       if(collision && hit)emit(scene,x,y,'hit',reduced);
       else {
         // A missed shot clears the hull. Prefer a nearby water landing at shore.
-        const options=[[ux,uy],[-uy,ux],[uy,-ux],[-ux,-uy]];
+        const options=[[-ux,-uy],[-uy,ux],[uy,-ux],[ux,uy]];
         for(const [dx,dy] of options){
           const sx=x+dx*28,sy=y+dy*28;
           if(drawn(scene,sx,sy)&&waterAt(scene,sx,sy)){
@@ -109,4 +109,34 @@ export function startCannon(scene,start,target,radians,hit) {
       }
     }
   };
+}
+
+// Called only by the draft Pirate Bay galleon scenario. Use the same renderer
+// without making attacks, consuming ammo, or changing either actor's health.
+export function previewBroadside(scene, ship) {
+  scene.cannonReviewShip=ship;
+  let hit=false;
+  function launch() {
+    if(!ship.active || scene.cannonReviewShip!==ship) return;
+    const player=scene.player?.container;
+    if(!player?.active) return;
+    const from=hit?player:ship, to=hit?ship:player;
+    const start={x:from.x,y:from.y};
+    const angle=Math.atan2(to.y-from.y,to.x-from.x);
+    const distance=Math.max(1,Math.hypot(to.x-from.x,to.y-from.y)-23);
+    const shot=startCannon(scene,start,to.rexChess.tileXYZ,angle,hit);
+    const direct=hit;
+    const dx=distance*Math.cos(angle),dy=distance*Math.sin(angle);
+    scene.tweens.addCounter({
+      from:0,to:1,duration:970,
+      onUpdate:tween=>{
+        const t=tween.getValue();
+        shot.draw(start.x+t*dx,start.y+t*dy);
+      },
+      onComplete:()=>shot.finish(start.x+dx,start.y+dy,direct)
+    });
+    hit=!hit;
+    scene.time.delayedCall(2200,launch);
+  }
+  scene.time.delayedCall(650,launch);
 }
