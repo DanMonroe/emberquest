@@ -2,7 +2,7 @@
 
 Run `node scripts/enemy-inventory.cjs > enemy-inventory.json` after installing dependencies. This static audit checks spawn pools, unique encounters and transport definitions against the registry and atlas metadata. Review visual quality separately.
 
-All 96 actor keys referenced by standard maps and all 38 transport configurations have HD mappings. The three gryphon configurations share a rest frame and eight flight frames. Ghost Ship is in Pirate Bay. The pirate galleon has HD art but no current standard spawn. No spawn pools were changed.
+All 97 actor keys referenced by standard maps and all 38 transport configurations have HD mappings. The three gryphon configurations share a rest frame and eight flight frames. Ghost Ship is in Pirate Bay. The pirate galleon spawns at (8,23) in the same group as the seven Ghost Ship locations.
 
 ## Map roster
 
@@ -31,7 +31,7 @@ All 96 actor keys referenced by standard maps and all 38 transport configuration
 | m9-castle | Submariner | elemental-wave, merfolk-fighter, merfolk-siren | — |
 | m10 | Frostwood | ancientcyclop, bear, direwolf, goblin-impaler, goblin-rider, goliath, great-owl, keep, owl, rabbit, white-rabbit, youngcyclop | — |
 | m11 | Ember Forest | elemental-vine-beast, elf-archer, elf-fighter, eyestalk, seaserpent, wose-elder, wose-sapling, wose-shaman, young-eyestalk | — |
-| m12 | Pirate Bay | bear, dog, elemental-wave, fencer, ghast, ghost-ship, giant-mudcrawler, giant-piranha, green-salamander, humanoid_bandit, humanoid_footpad, humanoid_outlaw, hydra-green, mudcrawler, piranha, rabbit, saurian-warrior, spider, young-cuttlefish, young-piranha | — |
+| m12 | Pirate Bay | bear, dog, elemental-wave, fencer, ghast, ghost-ship, giant-mudcrawler, giant-piranha, green-salamander, humanoid_bandit, humanoid_footpad, humanoid_outlaw, hydra-green, mudcrawler, piranha, pirate, rabbit, saurian-warrior, spider, young-cuttlefish, young-piranha | — |
 | m13 | Wandering Islands | armored-myriapod, black-salamander, crab, elemental-wave, green-salamander, mudcrawler, piranha, scorpion, scorpling, young-cuttlefish, young-piranha | — |
 | smallcabin | Tight Quarters | — | — |
 | arena | Arena | lich | — |

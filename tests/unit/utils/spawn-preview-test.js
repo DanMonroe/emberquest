@@ -1,3 +1,4 @@
+import { withGalleon } from 'emberquest/utils/pirate-bay';
 import {module,test} from 'qunit';
 import {PREVIEW_HOST,PREVIEW_SPAWN_DELAY,specialSpawnPreview,findPreviewSpawn,whirlpoolShipPreview,shipPreviewBootData} from 'emberquest/utils/spawn-preview';
 module('Unit | Utility | spawn-preview',function(){
@@ -27,6 +28,19 @@ module('Unit | Utility | spawn-preview',function(){
     assert.deepEqual(next.spawnTile,{x:54,y:20});
     assert.strictEqual(data.boarded,101);
     assert.strictEqual(shipPreviewBootData(data,null,1),data);
+  });
+  test('Pirate Bay keeps its fleet cap and exposes one genuine galleon location',function(assert){
+    const original={spawnLocations:{agents:[{limit:7,locations:[{x:10,y:15,pool:['ghost-ship']}]}]}};
+    const map=withGalleon(original);
+    assert.strictEqual(original.spawnLocations.agents[0].locations.length,1);
+    assert.strictEqual(withGalleon(map),map);
+    assert.strictEqual(map.spawnLocations.agents[0].limit,7);
+    const preview=specialSpawnPreview(PREVIEW_HOST,'m12','pirate-galleon','hd');
+    assert.deepEqual(preview,{agent:'pirate',x:8,y:23,rate:4});
+    assert.strictEqual(findPreviewSpawn(map.spawnLocations.agents,preview).agent,'pirate');
+    assert.strictEqual(specialSpawnPreview(PREVIEW_HOST,'m12',null,'hd'),null);
+    assert.strictEqual(specialSpawnPreview(PREVIEW_HOST,'m9','pirate-galleon','hd'),null);
+    assert.strictEqual(specialSpawnPreview('example.org','m12','pirate-galleon','hd'),null);
   });
   test('uses only an original spawn with an eligible enemy',function(assert){
     const location={x:21,y:15,pool:['skeleton','ghost']};

@@ -1,3 +1,4 @@
+import { withGalleon } from 'emberquest/utils/pirate-bay';
 import { tracked } from '@glimmer/tracking';
 import { isMapTour } from 'emberquest/utils/spawn-preview';
 import Service from '@ember/service';
@@ -121,7 +122,7 @@ export default class MapService extends Service {
       default:
         return null;
     }
-    return result.default;
+    return mapToLoad === 'm12' ? withGalleon(result.default) : result.default;
   }
 
   mapSelectionObjects = [

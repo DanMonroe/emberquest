@@ -68,4 +68,7 @@ Both falls are painted into the northern m13 terrain quadrants. The western spri
 Twin Falls island at (43,12) now has continuous foliage over the former sand wedge, preserving land travel on this forest hex. Keep the adjacent channel clear.
 
 ## Cross-map enemy art audit
-See [enemy inventory](emberquest-hd-enemies.md). Run `node scripts/enemy-inventory.cjs` after art changes. Audit all maps together and reuse shared keys. The expedition atlases cover the 33 remaining active keys plus the inactive pirate galleon and the standard and rescue gryphons. All 96 active keys and 38 transport configurations pass static frame checks. Review animation quality separately. Preserve the original timing, stats and spawn logic.
+See [enemy inventory](emberquest-hd-enemies.md). Run `node scripts/enemy-inventory.cjs` after art changes. Audit all maps together and reuse shared keys. The expedition atlases cover the 33 remaining active keys plus the pirate galleon and the standard and rescue gryphons. All 97 active keys and 38 transport configurations pass static frame checks. Review animation quality separately. Preserve the original timing, stats and spawn logic.
+
+## Pirate Bay ship encounter
+The HD branch adds a wandering pirate galleon at (8,23) through withGalleon. It shares the original seven-ship limit and spawn interval. The seven ghost locations are unchanged. Review from the west dock at [5,22](https://deploy-preview-42--eager-shaw-5f97a8.netlify.app/play?map=m12&x=5&y=22&spawnpreview=pirate-galleon). The named preview forces the ship only on the draft host.

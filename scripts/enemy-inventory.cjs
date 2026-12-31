@@ -50,6 +50,7 @@ async function audit() {
     }
     transports[key]={hdArt,art:!hdArt?"Classic":!asset||missing.length?"Check":"HD",missing};
   }
+  const {GALLEON} = await import(moduleURL('app/utils/pirate-bay.js'));
   const ids = [...new Set(Array.from(read('app/services/map.js').matchAll(/tiledata\/([\w-]+)'/g),m=>m[1]))];
   for(const id of ids) {
     const source=clean(read('node_modules/emberquest-map-data/tiledata/'+id+'.js').split('sceneTiles:')[0]);
@@ -68,6 +69,11 @@ async function audit() {
         encounters.push({id,key,x:+xy[1],y:+xy[2],type:fixed?'Unique':'Pool',aggression:line.match(/aggressionScale:\s*(-?[\d.]+)/)?.[1]});
         keys.add(key);
       }
+    }
+    if (id === 'm12') {
+      const {x,y,pool:[key]} = GALLEON;
+      encounters.push({id,key,x,y,type:'Pool'});
+      keys.add(key);
     }
     for(const key of keys)if(!objectGroup)groups[key].maps.push(id);
     maps.push({id,name,keys:[...keys].sort(),objectGroup});

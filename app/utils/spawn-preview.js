@@ -1,3 +1,4 @@
+import { GALLEON } from './pirate-bay';
 // Deliberate review scenarios are opt-in and restricted to the HD draft deploy.
 export const PREVIEW_HOST='deploy-preview-42--eager-shaw-5f97a8.netlify.app';
 export const PREVIEW_SPAWN_DELAY=2500;
@@ -23,6 +24,7 @@ export function shipPreviewBootData(data,preview,seaFlag){
 }
 export function specialSpawnPreview(hostname,map,kind,art){
   if(hostname!==PREVIEW_HOST||art==='classic')return null;
+  if(map==='m12' && kind==='pirate-galleon')return {agent:GALLEON.pool[0],x:GALLEON.x,y:GALLEON.y,rate:4};
   if(map==='m9-castle'&&['merfolk-fighter','merfolk-siren','elemental-wave'].includes(kind))return {agent:kind,x:36,y:17,rate:4};
   if(map==='m11'&&['elemental-vine-beast','eyestalk','young-eyestalk'].includes(kind))return {agent:kind,x:11,y:7,rate:4};
   if(map==='cemetery'&&['skeleton','ghost','zombie-wose'].includes(kind))return {agent:kind,x:21,y:15,rate:4};
