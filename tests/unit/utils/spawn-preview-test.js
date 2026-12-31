@@ -4,6 +4,29 @@ import { withGalleon } from 'emberquest/utils/pirate-bay';
 import {module,test} from 'qunit';
 import {guardianReview,giantShipPreview,PREVIEW_HOST,PREVIEW_SPAWN_DELAY,specialSpawnPreview,findPreviewSpawn,whirlpoolShipPreview,shipPreviewBootData} from 'emberquest/utils/spawn-preview';
 module('Unit | Utility | spawn-preview',function(){
+  test('waiting before tapping preserves the rise and movement cannot rewrite an impact',function(assert){
+    const d=crystalDuel(), p={x:0,y:0};
+    advanceDuel(d,5000,p);
+    strike(d,150);
+    advanceDuel(d,1499,p);
+    assert.strictEqual(d.phase,'rise');
+    advanceDuel(d,1,p);
+    assert.strictEqual(d.phase,'rest');
+    advanceDuel(d,1100,p);
+    advanceDuel(d,1750,p);
+    p.x=100;
+    advanceDuel(d,500,p);
+    assert.strictEqual(d.hit,true);
+    assert.strictEqual(d.hearts,3);
+    advanceDuel(d,350,p);
+    advanceDuel(d,1100,p);
+    p.x=0;
+    advanceDuel(d,1750,p);
+    p.x=100;
+    advanceDuel(d,500,p);
+    assert.strictEqual(d.hit,false);
+    assert.strictEqual(d.hearts,3);
+  });
   test('crystal boss stays opt-in and can be dodged',function(assert){
     const scene={mapname:'cave1',ember:{debug:{art:'hd'}}};
     const loc={hostname:PREVIEW_HOST,search:'?map=cave1&x=30&y=5&spawnpreview=crystal-boss'};
