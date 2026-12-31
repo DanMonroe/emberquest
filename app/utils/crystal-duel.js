@@ -5,23 +5,26 @@ export function crystalDuel() {
 }
 
 export function strike(d,range) {
-  if(d.phase==='ready'){
-    d.phase='rise';
-    d.age=0;
-    return;
-  }
-  if(['rise','won','lost'].includes(d.phase) || d.cooldown>0 || range>315)return;
+  if(['ready','rise','won','lost'].includes(d.phase) || d.cooldown>0 || range>315)return;
   const melee=range<=98;
   d.cooldown=melee?720:960;
   d.shot={age:0,duration:melee?170:380,melee};
 }
 
-export function advanceDuel(d,delta,player) {
+export function advanceDuel(d,delta,player,home) {
+  if(d.phase==='ready'){
+    // Use world coordinates so camera zoom never changes the trigger.
+    if(Math.hypot(player.x-home.x,player.y-home.y)<=120){
+      d.phase='rise';
+      d.age=0;
+    }
+    return;
+  }
   d.age+=delta;
   d.flash=Math.max(0,d.flash-delta);
   d.hurt=Math.max(0,d.hurt-delta);
   d.cooldown=Math.max(0,d.cooldown-delta);
-  if(['won','lost','ready'].includes(d.phase))return;
+  if(['won','lost'].includes(d.phase))return;
   function enter(phase){
     d.phase=phase;
     d.age=0;
