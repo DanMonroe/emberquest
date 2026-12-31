@@ -414,7 +414,8 @@ function installCrystalBoss(scene,c){
     const dt=last===null?0:Math.min(250,Math.max(0,time-last));
     last=time;
     if(!p?.active || scene.game.paused)return;
-    advanceDuel(d,dt,p,home);
+    // lastSeenTiles is the current field of view. Explored tiles alone do not count.
+    advanceDuel(d,dt,p,home,scene.lastSeenTiles?.has(`${c.gx}_${c.gy}`));
     const {phase,age,target,volley}=d;
     const warning=phase==='warn',impact=phase==='impact',won=phase==='won';
     const wake=phase==='ready'?0:phase==='rise'?clamp(age/1500):1;
