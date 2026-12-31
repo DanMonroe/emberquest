@@ -372,3 +372,7 @@ key is distinct from melee. Lava highlights are clipped both to visible
 molten terrain and the original raster hazard and respect the fire
 effect preference. No changes to map collision, visibility, portals,
 equipment, ship rules or combat balance.
+
+## New regional enemies
+
+Dan encourages original enemies, including ambushes and mimics. Plan distinctive entrances, idle poses, attacks and death animations. In Royal Castle, new enemies must remain completely absent until the player has passed through the training maps. Preserve existing training encounters and scenery.

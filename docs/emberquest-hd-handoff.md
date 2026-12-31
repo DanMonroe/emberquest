@@ -163,3 +163,7 @@ Dan added the top menu, every dialog and the full inventory system to the HD bac
 
 ### Enemy motion
 Dan encourages extra frames, special entrances, styling and dying animations. See the enemy inventory and consolidated checklist. The bear and crab have six extra HD poses each. Classic and reduced-motion modes retain the fallback. Node simulations covered defeat cleanup and reduced motion. Live visual checks remain pending.
+
+## Royal Castle progression rule
+
+Dan requires all new Royal Castle enemies to stay absent until the player has passed through the training maps. Gate creation and restoration before spawning, including disguised enemies, visuals, sounds, damage and targeting. Preserve ordinary scenery, treasure and existing progression. Confirm the actual training exit before wiring the unlock. Persist completion per save. Keep the castle protected when completion is unknown, including older saves. Preview travel must never grant completion. This is a requirement for future spawns, pending implementation.

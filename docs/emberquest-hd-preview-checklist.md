@@ -51,3 +51,8 @@ Review each on desktop, tablet and phone, including landscape and portrait layou
 - [ ] Wandering Islands crab — Check claw opening, snap, folded legs and final overturned pose.
 - [ ] Pirate Bay — Check the galleon and ghost ship wake and sinking, including fog changes during defeat.
 - [ ] Check dust-devil dispersal, ice crab arrival and the Fire Ghost fade. Compare classic art and reduced motion. Verify immediate tile release and one reward per defeat.
+
+## Royal Castle progression
+
+- [ ] Start fresh, return during training and reload a partial save. Verify no new castle enemy appears, attacks or gives itself away, even with fog disabled.
+- [ ] Complete training through normal travel. Verify eligibility on return and after reload. Check older saves, new-game reset and preview isolation.
