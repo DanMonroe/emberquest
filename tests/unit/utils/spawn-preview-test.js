@@ -6,16 +6,18 @@ import {guardianReview,giantShipPreview,PREVIEW_HOST,PREVIEW_SPAWN_DELAY,special
 module('Unit | Utility | spawn-preview',function(){
   test('only proximity starts the full rise and movement cannot rewrite an impact',function(assert){
     const d=crystalDuel(), p={x:0,y:0};
-    const home={x:121,y:0};
-    advanceDuel(d,5000,p,home);
-    strike(d,121);
+    const home={x:141,y:0};
+    advanceDuel(d,5000,p,home,true);
+    strike(d,141);
     assert.strictEqual(d.phase,'ready');
     assert.strictEqual(d.shot,null);
     p.x=1;
-    advanceDuel(d,16,p,home);
+    advanceDuel(d,16,p,home,false);
+    assert.strictEqual(d.phase,'ready','fog hides the guardian even in range');
+    advanceDuel(d,16,p,home,true);
     assert.strictEqual(d.phase,'rise');
     assert.strictEqual(d.age,0);
-    strike(d,120);
+    strike(d,140);
     assert.strictEqual(d.shot,null);
     advanceDuel(d,1499,p);
     assert.strictEqual(d.phase,'rise');
@@ -42,7 +44,7 @@ module('Unit | Utility | spawn-preview',function(){
     assert.ok(guardianReview(scene,loc).boss);
     assert.strictEqual(guardianReview(scene,{...loc,hostname:'example.org'}),null);
     const d=crystalDuel(), p={x:0,y:0};
-    advanceDuel(d,0,p,{x:60,y:0});
+    advanceDuel(d,0,p,{x:60,y:0},true);
     advanceDuel(d,1500,p);
     advanceDuel(d,1100,p);
     p.x=65;
@@ -55,7 +57,7 @@ module('Unit | Utility | spawn-preview',function(){
   });
   test('blade hits harder and killing blow cancels the slam',function(assert){
     const d=crystalDuel(), p={x:0,y:0};
-    advanceDuel(d,0,p,{x:60,y:0});
+    advanceDuel(d,0,p,{x:60,y:0},true);
     advanceDuel(d,1500,p);
     strike(d,160);
     strike(d,60);
