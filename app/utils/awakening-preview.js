@@ -414,7 +414,7 @@ function installCrystalBoss(scene,c){
     const dt=last===null?0:Math.min(250,Math.max(0,time-last));
     last=time;
     if(!p?.active || scene.game.paused)return;
-    advanceDuel(d,dt,p);
+    advanceDuel(d,dt,p,home);
     const {phase,age,target,volley}=d;
     const warning=phase==='warn',impact=phase==='impact',won=phase==='won';
     const wake=phase==='ready'?0:phase==='rise'?clamp(age/1500):1;
@@ -473,7 +473,7 @@ function installCrystalBoss(scene,c){
       }
     }
     const waiting=phase==='ready';
-    title.setPosition(x,y-(waiting?86:151)).setVisible(!done())
+    title.setPosition(x,y-151).setVisible(!waiting && !done())
       .setText(c.name+(d.enraged?'  •  Fury':''));
     if(!waiting && !done()){
       fx.fillStyle(0x160e22,1).fillRect(x-74,y-139,148,10);
@@ -488,10 +488,10 @@ function installCrystalBoss(scene,c){
       fx.fillStyle(0x86e6db,1).fillRect(p.x-42,p.y+62,84*(1-d.cooldown/interval),4);
     }
     const message=done()?(won?'Crown shattered':'Defeated')+(age>1500?'  •  Tap to retry':''):
-      waiting?'Tap the crystals to begin':phase==='rise'?'Wait for the crown to rise':
+      waiting?'':phase==='rise'?'Wait for the crown to rise':
       warning?(volley?'Shard volley  •  Dodge':'Ground slam  •  Move clear'):
       impact?(d.hit?'Hit!':'Clear'):'Tap boss to attack  •  Floor to step';
-    hint.setText(message).setPosition(done()?p.x:waiting?x:p.x,done()?p.y+60:waiting?y+47:p.y+83);
+    hint.setVisible(!waiting).setText(message).setPosition(p.x,p.y+(done()?60:83));
   }
   scene.events.on('update',tick);
   scene.events.once('shutdown',()=>{
