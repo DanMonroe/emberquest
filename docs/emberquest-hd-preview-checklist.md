@@ -36,3 +36,11 @@ For all eight encounters, check the approach at normal zoom and with fog enabled
 ### Arena meadow
 
 - [ ] [Arena](https://deploy-preview-42--eager-shaw-5f97a8.netlify.app/play?map=arena&x=9&y=2) — Follow the lich patrol near (4,3) and (8,5). Walk across the compass ring, grass and shallow pools. Compare fog and classic mode. Use the direct map link since the field has no portals.
+
+## Interface and inventory
+
+- [ ] **Top menu** — Update the location and report control, status indicators, inventory, geocaches, messages, settings and help, zoom and volume. Check readability and touch targets without crowding the map.
+- [ ] **All dialogs** — Enumerate every dialog, modal and nested confirmation, then track each through redesign and review. Include chests, victory, messages, geocaches, settings, help, inventory, issue reporting and equipment swaps. Verify scrolling, dismissal and return to gameplay.
+- [ ] **Inventory system** — Review item browsing, selection, artwork, details, costs, unlocking, insufficient gold, equipped slots, equip, unequip, swap confirmation and enlarged map view. Verify equipment and gold after reopening and reloading a save.
+
+Review each on desktop, tablet and phone, including landscape and portrait layouts. Leave approval to Dan.

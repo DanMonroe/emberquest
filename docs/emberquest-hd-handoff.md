@@ -156,3 +156,7 @@ Victory names below are temporary feedback. Proposed powers are design notes for
 
 ### Arena and legacy map coverage
 The Arena shares the single-image HD loader with the cabins and adds no blockers or lights. See the updated map audit for reachability. Leave intro and play on their original art unless the legacy scenes return to normal play. The exported Arena was checked at overview and detail scale. Live approval is pending.
+
+## Pending interface work
+
+Dan added the top menu, every dialog and the full inventory system to the HD backlog. Track each independently in the [interface checklist](emberquest-hd-preview-checklist.md#interface-and-inventory). These are planned updates. No gameplay or economy changes have been agreed.

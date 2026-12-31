@@ -18,6 +18,14 @@ The organic feather is 24 logical pixels (up from 12), varying smoothly from 20�
 - Animation: small looping sprites, particles and shader effects instead of animated full-size maps. Prioritize torches, then water, foliage, and weather.
 - Plan a Classic/HD graphics preference once the new assets are production-ready.
 
+## Interface and inventory backlog
+
+Dan requested three HD updates. Track them separately in the [review checklist](emberquest-hd-preview-checklist.md).
+
+- **Top menu** — Refresh the entire in-game bar, including status, navigation and controls.
+- **All dialogs** — Inventory every dialog and nested prompt before redesigning them, including infrequent and endgame states.
+- **Inventory system** — Review how players find, inspect, unlock and manage equipment as well as the inventory screen itself.
+
 ## Verification and preview
 
 1. Run existing tests plus the soft-fog unit tests.
