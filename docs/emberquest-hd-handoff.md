@@ -54,7 +54,7 @@ Direct map URLs on deploy-preview-42 default to unobscured terrain, even with fo
 - Pirate Bay uses four registered quadrants, nine baked Corsair docks and FOV-clipped animated brows controlled by Fire. Check m12 (24,19) and (35,20). Both chests use four poses, a one-shot dialog animation and a saved open state. Review from (23,12) and (19,25). Regional styles elsewhere remain pending.
 
 ## Wandering Islands (m13)
-HD terrain registered to the 66 × 50 source grid. Four native quadrants. Teal pennants mark 15 docks. Keep the other bridge spans and four internal portal locations distinct. Mariner compass chests at (15,8), (31,15), (39,24) share the Pirate Bay animation sequence. The Dragon Plate cache retains its original tent and hidden sign actions. Review docks from (14,12), the central channel from (34,20) and the mountain crossing from (30,40). Enemy art and regional streaming remain pending.
+HD terrain registered to the 66 × 50 source grid. Four native quadrants. Teal pennants mark 15 docks. Keep the other bridge spans and four internal portal locations distinct. Mariner compass chests at (15,8), (31,15), (39,24) share the Pirate Bay animation sequence. The Dragon Plate cache retains its original tent and hidden sign actions. Review docks from (14,12), the central channel from (34,20) and the mountain crossing from (30,40). Regional streaming remains pending. Six of eleven enemy types have shared HD art. Crab, green salamander, black salamander, scorpion and scorpling still use classic art.
 
 ### Tropical beach revision for review
 Dan wanted a more integrated shoreline after reviewing the stone causeways. The Tidal Labyrinth direction replaces the masonry in e6ce041e with sandy routes, surf, palms, volcanic rock and an explorer camp. Keep the original maze, underwater ruins, mountain flags at (31,20) and (41,11), tent and sign interactions, chest animations, 15 docks and 52 crossing tiles. Review (36,23) at 0.44 zoom.
@@ -64,3 +64,5 @@ Dan chose the middle panel of Three tropical beach maze styles at (19,10), zoom 
 
 ### Waterfalls at (31,20) and (41,11)
 Both falls are painted into the northern m13 terrain quadrants. The western spring drops into a rock basin beside a sand path. The eastern twin falls feed the lagoon. No landmark sprites. Only the water highlights animate through the existing visibility-clipped water effect. Do not restore vent textures or change the original Mv travel and sight flags.
+
+Twin Falls island at (43,12) now has continuous foliage over the former sand wedge, preserving land travel on this forest hex. Keep the adjacent channel clear.
