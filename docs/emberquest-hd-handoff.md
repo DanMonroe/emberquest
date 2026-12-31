@@ -95,3 +95,5 @@ Four original instrumental MP3s in public/audio/hd follow the music mute and vol
 
 ## Lost Pyramid (m2_pyramid)
 The original 2124 × 1836 interior has four HD patches, six fire bowls with light anchors, animated molten rock and a four-frame scarab cache. Keep both exits (8,22) and (9,23), the four bridge hexes and the cache (23,9) reachable. All 211 ordinary land cells connect from the starting point. No terrain restrictions changed. Inspect the [approach](https://deploy-preview-42--eager-shaw-5f97a8.netlify.app/play?map=m2_pyramid&x=11&y=17), [bridge](https://deploy-preview-42--eager-shaw-5f97a8.netlify.app/play?map=m2_pyramid&x=16&y=14) and [inner chamber](https://deploy-preview-42--eager-shaw-5f97a8.netlify.app/play?map=m2_pyramid&x=20&y=11).
+
+The [royal treasury](https://deploy-preview-42--eager-shaw-5f97a8.netlify.app/play?map=m2_pyramid&x=24&y=6) has a lapis throne, gold lion armrests, jackal guardians and five additional fire bowls. Keep the king's possessions integrated into the galleries and the central carpet clear for the scarab chest. The furnishings are painted scenery.

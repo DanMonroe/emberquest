@@ -98,7 +98,9 @@ export default class CastleEffects {
     if (outdoors && scene.mapname==='m2_pyramid') {
       // Flame bowls and adjacent floor anchors in native painting coordinates.
       this.lights = [[646,943,684,997],[541,1026,601,1058],[810,1061,756,1020],
-        [708,1140,653,1100],[493,1213,550,1200],[653,1253,595,1240]]
+        [708,1140,653,1100],[493,1213,550,1200],[653,1253,595,1240],
+        [971,466,1036,504],[1157,344,1144,432],[1523,360,1468,432],
+        [1588,453,1522,504],[1764,592,1684,648]]
         .map(([x,y,ax,ay],i)=>({x,y,anchor:{x:ax,y:ay},radius:126,size:2,seed:1.73*i}));
     }
     this.crowns = [];
