@@ -130,3 +130,5 @@ Dan wants future map passes to look for places where scenery can become an enemy
 
 ### Amethyst Sovereign
 The opt-in PR #42 crystal-boss encounter at cave1 (30,5) shares the amethyst sprite sheet. Its four hearts, attacks, cooldowns and win/loss state live in crystal-duel.js. No rewards or saved character changes. Preserve both automatic demos and keep the boss separate from ordinary encounters. Check the [playable encounter](emberquest-hd-preview-checklist.md) on touch devices.
+
+Dec 31 — The first tap now starts the full 1.5-second rise even after a long wait. Impact feedback uses the position at damage resolution, so moving afterward cannot change Hit to Clear or vice versa. Verified the original preview loaded and woke on desktop. Ran focused duel logic checks in Node. Touch review and post-deploy visual verification remain open.
