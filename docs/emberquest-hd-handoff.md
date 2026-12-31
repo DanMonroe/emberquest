@@ -13,6 +13,7 @@ Before sharing a preview, inspect the exported map at overview and normal play z
 **Approved example (Dan, Dec 30)** — [Desolate Mountains courtyard at (16,20)](https://deploy-preview-42--eager-shaw-5f97a8.netlify.app/play?map=m2&x=16&y=20), [archived artwork](../public/images/maps/hd/m2-northwest.webp) in commit 8ad37543. The red awnings and stepped adobe buildings share the fortress walls, the pavers wear into sand at the gate, and wheel tracks lead into an open plaza. Use this level of integration for future settlements while adapting materials and architecture to the region. The earlier isolated little village clusters on bare sand were rejected.
 
 ## Working branch and reviews
+- Maintain [Dan’s preview checklist](emberquest-hd-preview-checklist.md) as each new HD area goes live. Only Dan’s review checks an item off.
 - Repository: DanMonroe/emberquest; active HD branch `feature/emberquest-hd`; draft PR #42. Do not merge into production/master unless Dan explicitly requests it.
 - Use the existing Netlify deploy preview, not a new website or unrelated preview. Base: https://deploy-preview-42--eager-shaw-5f97a8.netlify.app/play
 - Query parameters: `map=m9&x=54&y=20&fog=soft&spawnpreview=whirlpool` starts near the outer whirlpool aboard a randomly selected existing ship. Refresh reruns the preview scenario. Named spawn preview scenarios must be draft-host-only, use valid coordinates and preserve ordinary encounter logic outside the scenario. Verify the current commit's deploy status before claiming the preview is updated.
@@ -110,3 +111,9 @@ Use the [fixed camera stair review](https://deploy-preview-42--eager-shaw-5f97a8
 ## The Highlands (m1)
 Four native patches with shared ridge, meadow and shoreline transitions. Preserve crossings at (24,6), (21,13), (52,20), (23,24) and the docks at (19,36), (56,13). Soft fog uses the same mountain-only extension as m2. Three Highland chests share the four-pose emerald eagle design and original unmounted requirements and pickup bounds.
 The walking regions connect by gryphon. Preserve all four nests, including the [first gryphon](https://deploy-preview-42--eager-shaw-5f97a8.netlify.app/play?map=m1&x=47&y=39) at (48,38), and the mount sign at (47,40). The dock side includes the [rocky cache](https://deploy-preview-42--eager-shaw-5f97a8.netlify.app/play?map=m1&x=22&y=30) at (21,30). The nests (26,28) and (51,27) serve the region containing [snow](https://deploy-preview-42--eager-shaw-5f97a8.netlify.app/play?map=m1&x=32&y=10) and [green valley](https://deploy-preview-42--eager-shaw-5f97a8.netlify.app/play?map=m1&x=18&y=40) caches at (33,11) and (17,40). Fourth nest (41,12) is on the snow shelf near the eastern dock.
+
+## Scarstone Mountains (m3)
+
+Preserve the visual joke Dan identified from Monty Python and the Holy Grail. The small white rabbit patrols (44,37) and (44,38) near the Cave of Arrrrgh. Keep its ordinary appearance and original behavior. The rabbit is an actor and should never be baked into the painting.
+
+The four native patches share one painting. Inspected its overview and native crops across the Chilly Cabin seam at (32,16), cave at (42,36) and dock at (27,42). Preserve the approaches at (32,17), (43,37) and (28,42). As on the Highlands, extend scenery only for contiguous mountains. No gameplay sight or traversal changes.

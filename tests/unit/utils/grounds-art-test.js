@@ -11,6 +11,14 @@ module('Unit | Utility | grounds-art', function() {
     assert.strictEqual(chestTheme('m12'),'corsair');
     assert.strictEqual(chestTheme('m13'),'mariner');
   });
+  test('Scarstone uses world art and keeps the cave portal outside mountain reveals', function(assert) {
+    assert.strictEqual(outdoorHDPatches('m3'), WORLD_HD_PATCHES);
+    const ridge = { tF: 4, w: 'Mm' };
+    const cave = { tF: 6, w: 'Mm', spcl: { map: 'cave1' } };
+    const visible = new Set(['0_0']);
+    assert.deepEqual([...mountainView(visible, [[ridge, ridge, cave]])], ['0_0', '1_0']);
+    assert.deepEqual([...visible], ['0_0']);
+  });
   test('Desolate Mountains shows connected peaks without changing line of sight', function(assert) {
     assert.strictEqual(outdoorHDPatches('m2'), WORLD_HD_PATCHES);
     const rock={tF:4,w:'Mdd'}, path={tF:6,w:'Ds'};
