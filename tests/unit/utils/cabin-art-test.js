@@ -1,6 +1,15 @@
 import {module,test} from 'qunit';
 import { cabinArt,cabinLights,cabinLightPassable,cabinTextureKey } from 'emberquest/utils/cabin-art';
 module('Unit | Utility | cabin-art',function(){
+  test('Arena keeps the original field dimensions and all movement lanes',function(assert){
+    const arena=cabinArt('arena');
+    assert.strictEqual(arena.width,1368);
+    assert.strictEqual(arena.height,1548);
+    assert.deepEqual(arena.blockedTiles,[]);
+    assert.deepEqual(cabinLights('arena'),[]);
+    assert.strictEqual(cabinArt('intro'),null);
+    assert.strictEqual(cabinArt('play'),null);
+  });
   test('registered map bounds and existing fixtures',function(assert){
     assert.strictEqual(cabinArt('m4-cabin').width,1368);
     assert.strictEqual(cabinArt('m4-cabin').height,900);

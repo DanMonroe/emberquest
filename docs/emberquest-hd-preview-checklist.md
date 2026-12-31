@@ -32,3 +32,7 @@ Keep this list in play order. Leave each box open until Dan reports reviewing it
 
 ### Consolidated duel review
 For all eight encounters, check the approach at normal zoom and with fog enabled. Confirm no premature name or wake, a readable windup, dodge and hit outcomes, victory trophy, loss and retry. Repeat with effects muted and reduced motion enabled. On touch, test the root snare, ice lock, forced movement near obstacles, sea boarding and Sentinel stage transitions. Check that the original demos, ordinary maps and saved inventory remain unchanged.
+
+### Arena meadow
+
+- [ ] [Arena](https://deploy-preview-42--eager-shaw-5f97a8.netlify.app/play?map=arena&x=9&y=2) — Follow the lich patrol near (4,3) and (8,5). Walk across the compass ring, grass and shallow pools. Compare fog and classic mode. Use the direct map link since the field has no portals.

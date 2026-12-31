@@ -1,5 +1,7 @@
 // Native logical dimensions. The HD texture is purely a registered overlay.
 const CABINS = {
+  // Full-map overlay on the original meadow. The inset ring is walkable.
+  arena: {width:1368,height:1548,blockedTiles:[],lights:[]},
   smallcabin: {width:828,height:756,blockedTiles:[],lights:[]},
   igloo: {
     width:1314, height:1260, blockedTiles:[],

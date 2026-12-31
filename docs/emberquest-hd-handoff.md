@@ -153,3 +153,6 @@ Victory names below are temporary feedback. Proposed powers are design notes for
 | scree-eye | Crag Boots | Brace against the first knockback. |
 | drowned-frigate | Ghost Anchor | Cancel one undertow per voyage. |
 | dune-bastion | Sandglass | Extend the next heavy attack warning. |
+
+### Arena and legacy map coverage
+The Arena shares the single-image HD loader with the cabins and adds no blockers or lights. See the updated map audit for reachability. Leave intro and play on their original art unless the legacy scenes return to normal play. The exported Arena was checked at overview and detail scale. Live approval is pending.
