@@ -24,6 +24,7 @@ export function shipPreviewBootData(data,preview,seaFlag){
 }
 export function specialSpawnPreview(hostname,map,kind,art){
   if(hostname!==PREVIEW_HOST||art==='classic')return null;
+  if(map==='m4' && kind==='spider')return {agent:'spider',x:12,y:6,rate:4};
   if(map==='m12' && kind==='pirate-galleon')return {agent:GALLEON.pool[0],x:GALLEON.x,y:GALLEON.y,rate:4};
   if(map==='m9-castle'&&['merfolk-fighter','merfolk-siren','elemental-wave'].includes(kind))return {agent:kind,x:36,y:17,rate:4};
   if(map==='m11'&&['elemental-vine-beast','eyestalk','young-eyestalk'].includes(kind))return {agent:kind,x:11,y:7,rate:4};

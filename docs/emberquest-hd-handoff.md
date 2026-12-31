@@ -88,3 +88,7 @@ The m2 HD terrain uses four registered quadrants. Check the southern ridge at (2
 HD ship cannons use a visual arc above the original physics path, a muzzle flash, water spray on misses and sparks and smoke on hits. Reduced motion suppresses the arc and particle trails. Tower shots retain their existing effect.
 
 The draft pirate-galleon scenario loops a visual-only cannon exchange after spawn. The pirate misses toward the dock and the return shot hits the hull. Leave the pirate alive to watch. Uses the HD combat renderer without damage or resource costs.
+
+## HD battle sound and ranged attacks
+Use the [Meadows spider](https://deploy-preview-42--eager-shaw-5f97a8.netlify.app/play?map=m4&x=9&y=6&spawnpreview=spider) for webs and return arrows. The original spider spawn is (12,6). Tap the creature to review victory. The existing Pirate Bay broadside uses naval music. Phone browsers may require a tap for sound.
+Four original instrumental MP3s in public/audio/hd follow the music mute and volume settings. The final unique winged demon uses the boss cue. Combat fades back to exploration after inactivity. Use ranged-art.js for the shared player and enemy flight visuals. Keep original collision, inventory and damage rules.

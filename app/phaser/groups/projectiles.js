@@ -40,7 +40,7 @@ export default class Projectiles extends Phaser.Physics.Arcade.Group {
   enemyCollision (projectile, enemy) {
     // console.log('enemyCollision', projectile, enemy)
 
-    projectile.finishCannon(true);
+    projectile.finishEffect(true);
     projectile.active = false;
     projectile.visible = false;
     projectile.setVelocity(0);
@@ -56,7 +56,7 @@ export default class Projectiles extends Phaser.Physics.Arcade.Group {
 
   // playerCollision (projectile, player) {
   playerCollision (player, projectile) {  // why is this reversed?
-    projectile.finishCannon(true);
+    projectile.finishEffect(true);
     projectile.active = false;
     projectile.visible = false;
     projectile.setVelocity(0);

@@ -453,6 +453,7 @@ export default class GameManagerService extends Service {
               this.ember.constants.ANIMATION.KEY.WESTATTACK : this.ember.constants.ANIMATION.KEY.ATTACK);
           }
 
+          this.scene.combatScore?.fight(agentToAttack);
           const hit = this.didAttackHit(equippedMeleeWeapon, agentToAttack.agent, attacker.agent);
           // console.log('hit - melee', hit);
 
@@ -497,6 +498,7 @@ export default class GameManagerService extends Service {
           if (isInLineOfSight) {
             // ok to fire projectile
 
+            this.scene.combatScore?.fight(agentToAttack);
             const hit = this.didAttackHit(equippedRangedWeapon, agentToAttack.agent, attacker.agent);
             // console.log('hit - ranged', hit);
 
@@ -579,6 +581,7 @@ export default class GameManagerService extends Service {
   async enemyDied(enemy, player, scene, shouldAwardExperience = true) {
     if (!enemy?.active || enemy.deathInProgress || enemy.config?.indestructible) return;
     enemy.deathInProgress=true;
+    if(!scene.agents.getChildren().some(a=>a!==enemy && a.active && !a.deathInProgress && a.visible && a.alpha>0 && a.agent?.health>0 && Math.hypot(a.x-scene.player.container.x,a.y-scene.player.container.y)<200)) scene.combatScore?.win();
     const review=sceneReviewCombat(scene);
     // Capture the still-live sprite before detaching it, but do not wait
     // for the visual to finish before removing the real enemy.
@@ -640,6 +643,7 @@ export default class GameManagerService extends Service {
     // TODO what penalties?  For now, heal
     playerContainer.agent.health = playerContainer.agent.baseHealth;
 
+    scene.combatScore?.stop();
     this.deathCount++;
     await this.ember.savePlayerStats();
 

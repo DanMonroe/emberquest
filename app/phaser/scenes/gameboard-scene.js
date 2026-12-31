@@ -1,3 +1,5 @@
+import { loadScore, installScore } from 'emberquest/utils/combat-score';
+import { previewWeb } from 'emberquest/utils/ranged-art';
 import { chestTheme } from 'emberquest/utils/regional-chests';
 import { previewBroadside } from 'emberquest/utils/cannon-effects';
 import { isMapTour, sceneSpawnPreview } from 'emberquest/utils/spawn-preview';
@@ -118,6 +120,7 @@ export class GameboardScene extends Phaser.Scene {
 
   preload() {
     this.ember = this.game.ember;
+    loadScore(this);
 
     const loading = this.add.image(0, 0, 'wood_texture').setOrigin(0,0);
     loading.displayWidth = this.cameras.main.width;
@@ -182,6 +185,7 @@ export class GameboardScene extends Phaser.Scene {
     this.createInput();
     this.createBoard();
     this.createAudio();
+    installScore(this);
     this.createGroups();
     this.createChests();
     this.createDoors();
@@ -410,6 +414,8 @@ export class GameboardScene extends Phaser.Scene {
     agentContainer.setVisibility();
     if (this.mapname === 'm12' && sceneSpawnPreview(this)?.agent === 'pirate') {
       previewBroadside(this, agentContainer);
+    } else if(this.mapname==='m4' && sceneSpawnPreview(this)?.agent==='spider') {
+      previewWeb(this, agentContainer);
     }
 
     const startPatrol=()=>{

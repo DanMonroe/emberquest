@@ -475,6 +475,7 @@ if (true) {  // TODO remove
         // console.log('agent equippedRangedWeapon', equippedRangedWeapon)
         if (equippedRangedWeapon && this.ember.gameManager.hasEnoughPowerToUseItem(equippedRangedWeapon, this.agent)) {
 
+          this.scene.combatScore?.fight(this);
           const hit = this.ember.gameManager.didAttackHit(equippedRangedWeapon, this.ember.playerContainer.agent, this.agent);
 
           this.playSound(equippedRangedWeapon.audioRanged);
@@ -500,6 +501,7 @@ if (true) {  // TODO remove
             return;
           }
 
+          this.scene.combatScore?.fight(this);
           const hit = this.ember.gameManager.didAttackHit(equippedMeleeWeapon, this.ember.playerContainer.agent, this.agent);
 
           const meleeAttackDamage = hit ? this.agent.attackDamageDuringCombat : 0;

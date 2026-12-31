@@ -117,9 +117,10 @@ export function previewBroadside(scene, ship) {
   scene.cannonReviewShip=ship;
   let hit=false;
   function launch() {
-    if(!ship.active || scene.cannonReviewShip!==ship) return;
+    if(!ship.active || ship.deathInProgress || scene.cannonReviewShip!==ship) return;
     const player=scene.player?.container;
     if(!player?.active) return;
+    scene.combatScore?.naval();
     const from=hit?player:ship, to=hit?ship:player;
     const start={x:from.x,y:from.y};
     const angle=Math.atan2(to.y-from.y,to.x-from.x);
