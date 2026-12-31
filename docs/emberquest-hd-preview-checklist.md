@@ -67,3 +67,11 @@ Review each on desktop, tablet and phone, including landscape and portrait layou
 - [ ] Review glacier, greenwood, sunvault, amethyst and cinder designs at normal zoom. Watch the lid open, the brief light and the settled open state. Revisit after saving.
 - [ ] Compare the Pirate Bay mimic with real Corsair chests. Check the larger Mariner design on the islands and at sea. Confirm the original Scarab, Highland and coffin sizing.
 - [ ] Check fog, classic mode, reduced-motion dialog images, pickup distance and one-time rewards. Confirm shared cache GC8V6X6 uses each map's own style.
+
+### Silverwood wildlife
+
+- [ ] [Thorn Wolf](https://deploy-preview-42--eager-shaw-5f97a8.netlify.app/play?map=m5&x=14&y=10&spawnpreview=thornwolf) — Walk east from (14,10) to (17,10). Check Briar pounce and Thorn rush, sight, defeat and retry.
+
+- [ ] [Coppercap](https://deploy-preview-42--eager-shaw-5f97a8.netlify.app/play?map=m5&x=23&y=26&spawnpreview=morel) — Walk east from (23,26) to (26,26). Check Spore puff and Fairy ring, sight, defeat and retry.
+
+- [ ] [Lantern Wisp](https://deploy-preview-42--eager-shaw-5f97a8.netlify.app/play?map=m5&x=48&y=32&spawnpreview=wisp) — Walk east from (48,32) to (51,32). Check Guiding spark and Lantern flare, sight, defeat and retry.

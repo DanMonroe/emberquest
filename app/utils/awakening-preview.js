@@ -14,6 +14,10 @@ export function loadAwakenings(scene) {
   }
   const theme = guardianReview(scene)?.theme || (giantReview(scene) && 'river-giant');
   if(theme && !scene.textures.exists(key(theme))) {
+    if(guardianReview(scene)?.forest){
+      scene.load.spritesheet(key(theme),'/images/agents/hd/'+theme+'.webp',{frameWidth:288,frameHeight:256});
+      return;
+    }
     if(theme==='mimic'){
       scene.load.spritesheet(key(theme),'/images/agents/hd/mimic.webp',{frameWidth:288,frameHeight:224});
       return;
@@ -417,7 +421,7 @@ function installGuardianDuel(scene,c,art){
   const body=scene.add.image(home.x,home.y+24,art?.key || key(c.theme),art?.frames[0] || 0).setOrigin(.5,.947).setDepth(4);
   // Pure scenery, never registered as a collectible or board object.
   const bait=mimic && scene.add.image(home.x,home.y,'corsair-c0').setScale(.075*chestArtScale('corsair')).setDepth(4);
-  if(bait)body.setVisible(false);
+  if(bait || c.forest)body.setVisible(false);
   const fx=scene.add.graphics().setDepth(5);
   const text=(color,size)=>scene.add.text(0,0,'',{fontFamily:'sans-serif',fontSize:size+'px',
     fontStyle:'bold',color,stroke:'#100b1e',strokeThickness:5,align:'center'}).setOrigin(.5).setDepth(6);
@@ -447,7 +451,7 @@ function installGuardianDuel(scene,c,art){
       return true;
     }
     if(mimic && d.phase==='ready' && distance(p,home)<22)return true;
-    if(!(mimic && d.phase==='ready') && Math.abs(p.x-foot.x)<76 && p.y>foot.y-162 && p.y<foot.y+35){
+    if(!((mimic || c.forest) && d.phase==='ready') && Math.abs(p.x-foot.x)<(c.forest?46:76) && p.y>foot.y-(c.forest?79:162) && p.y<foot.y+35){
       const before=d.shot;
       strike(d,distance(player,foot));
       if(!before && d.shot){
@@ -495,10 +499,25 @@ function installGuardianDuel(scene,c,art){
     const [gx,gy,variant]=stages[stage];
     // lastSeenTiles is the current field of view. Explored tiles alone do not count.
     const previous=d.phase;
-    advanceDuel(d,dt,p,home,scene.lastSeenTiles?.has(`${gx}_${gy}`));
+    const inSight=scene.lastSeenTiles?.has(`${gx}_${gy}`);
+    if(c.forest){
+      body.setVisible(!!inSight);
+      if(!inSight && !done()){
+        if(d.phase!=='ready'){
+          const {hp,hearts}=d;
+          d=Object.assign(crystalDuel(c),{hp,hearts});
+        }
+        foot=home;
+        floor.clear();
+        fx.clear();
+        for(const label of [title,guard,hint])label.setVisible(false);
+        return;
+      }
+    }
+    advanceDuel(d,dt,p,home,inSight);
     const {phase,age,target,volley}=d;
     if(previous!==phase){
-      const cues=duelSounds[c.kind];
+      const cues=c.sounds || duelSounds[c.kind];
       if(phase==='rise')sound(cues[0]);
       if(phase==='warn')sound(cues[volley?1:2]);
       if(phase==='impact' && d.hit){
@@ -520,17 +539,47 @@ function installGuardianDuel(scene,c,art){
     let pose=wake<.4?0:wake<1?1:2;
     foot=home;
     if(warning || impact){
-      const color=d.enraged?0xff614e:0xffac50;
+      const color=c.kind==='wisp' && warning && charge<.45?c.light:d.enraged?0xff614e:0xffac50;
       const x=target.x,y=target.y+21;
       if(warning){
-        floor.fillStyle(color,.18).fillCircle(x,y,d.radius);
+        if(d.innerRadius){
+          floor.lineStyle(d.radius-d.innerRadius,color,.18).strokeCircle(x,y,(d.radius+d.innerRadius)/2);
+          floor.lineStyle(2,0xb8f790,1).strokeCircle(x,y,d.innerRadius);
+        }else floor.fillStyle(color,.18).fillCircle(x,y,d.radius);
         floor.lineStyle(2,color,1).strokeCircle(x,y,d.radius);
-        floor.lineStyle(3,0xfff0ba,.9).strokeCircle(x,y,d.radius*(1-charge));
+        floor.lineStyle(3,0xfff0ba,.9).strokeCircle(x,y,d.radius*(1-charge)+(d.innerRadius||0)*charge);
       }else{
         fx.lineStyle(4,c.light,1-blast).strokeCircle(x,y,d.radius*clamp(blast*3));
         if(!reduced)debris(fx,{x,y},blast,c,28,d.radius);
       }
-      if(mimic && volley){
+      if(c.forest){
+        if(c.kind==='wisp'){
+          pose=warning && charge<.75?2:3;
+          const u=warning?clamp((charge-.45)/.55):1;
+          const tx=mix(home.x,x,u),ty=mix(home.y-50,y,u);
+          for(let i=0;i<5;i++){
+            const theta=(reduced?0:time/220)+i*2*Math.PI/5;
+            const r=(1-u)*21+3;
+            fx.fillStyle(c.light,warning ? .8:1-blast).fillCircle(tx+r*Math.cos(theta),ty+r*Math.sin(theta),3);
+          }
+          fx.fillStyle(0xffe781,warning?1:1-blast).fillCircle(tx,ty,6);
+        }else if(c.kind==='morel'){
+          pose=warning && charge<.8?2:3;
+          const r=d.innerRadius||0;
+          for(let i=0;i<24;i++){
+            const a=i*2.4+(reduced?0:charge);
+            const radius=r+(d.radius-r)*(i%7+1)/8;
+            fx.fillStyle(c.light,warning ? .7:1-blast).fillCircle(x+radius*Math.cos(a),
+              y+radius*Math.sin(a)-(impact&&!reduced?blast*28:0),2+i%3);
+          }
+        }else if(c.kind==='thornwolf'){
+          const u=warning?clamp((charge-.62)/.38):1-clamp(blast/.65);
+          const stride=reduced?0:u*clamp(1-36/Math.max(1,distance(home,target)));
+          foot={x:mix(home.x,target.x,stride),y:mix(home.y,target.y,stride)};
+          pose=u>.36?3:2;
+          if(!reduced)foot.y-=Math.sin(u*Math.PI)*23;
+        }
+      }else if(mimic && volley){
         const reach=warning?clamp((charge-.6)/.4):1-clamp(blast*3);
         if(reach>0){
           const tx=mix(home.x,x,reach),ty=mix(home.y-26,y,reach);
@@ -558,8 +607,23 @@ function installGuardianDuel(scene,c,art){
       }
     }
     const {x,y}=foot;
-    if(!won && (!(c.stages || mimic) || wake))floor.fillStyle(0x110c1e,.48).fillEllipse(x,y+20,125,32);
-    if(mimic){
+    if(c.forest && !won)floor.fillStyle(0x111b11,.34).fillEllipse(x,y+15,61,16);
+    else if(!won && (!(c.stages || mimic) || wake))floor.fillStyle(0x110c1e,.48).fillEllipse(x,y+20,125,32);
+    if(c.forest){
+      if(!reduced && phase==='rest' && c.kind!=='wisp'){
+        const breath=Math.sin(age*Math.PI/1100);
+        if(c.kind==='morel'){
+          for(let i=-1;i<=1;i++)fx.fillStyle(c.light,breath*.65).fillCircle(x+22*i,y-51-breath*(12+i*5),2);
+        }else{
+          fx.fillStyle(c.light,breath*.7).fillEllipse(x,y+15,54,4);
+        }
+      }
+      const frame=won?(age<380?4:5):phase==='ready'||(phase==='rise' && wake<.33)?0:
+        warning||impact?pose:1;
+      const hover=c.kind==='wisp' && wake && !won ? 17+(reduced?0:5*Math.sin(time/280)):0;
+      body.clearTint().setFrame(frame).setPosition(x,y+16-hover).setScale(.36)
+        .setFlipX(p.x<x).setAlpha(won?clamp((1550-age)/620):1);
+    }else if(mimic){
       const asleep=phase==='ready';
       bait.setVisible(asleep);
       const frame=won?(age<400?4:5):phase==='rise'?(wake<.42?0:1):
@@ -594,8 +658,8 @@ function installGuardianDuel(scene,c,art){
     if(!reduced){
       if(phase==='rise' || won){
         const progress=won?age/1200:wake;
-        if(!art && !c.stages && !mimic)debris(fx,body,progress,c,won?110:40,135,!won);
-        else if(!mimic)transitionEffect(fx,c,x,y,progress,won);
+        if(!art && !c.stages && !mimic && !c.forest)debris(fx,body,progress,c,won?110:40,135,!won);
+        else if(!mimic && !c.forest)transitionEffect(fx,c,x,y,progress,won);
       }
     }
     if(d.shot){
@@ -609,11 +673,11 @@ function installGuardianDuel(scene,c,art){
       }
     }
     const waiting=phase==='ready';
-    title.setPosition(x,y-151).setVisible(!waiting && !done())
+    title.setPosition(x,y-(c.forest?112:151)).setVisible(!waiting && !done())
       .setText(c.name+(c.stages?' '+(stage+1)+'/3':'')+(d.enraged?'  •  Fury':''));
     if(!waiting && !done()){
-      fx.fillStyle(0x160e22,1).fillRect(x-74,y-139,148,10);
-      fx.fillStyle(d.enraged?0xff6857:c.attacks?c.light:0xdb82ff,1).fillRect(x-72,y-137,144*d.hp/(c.stages?45:120),6);
+      fx.fillStyle(0x160e22,1).fillRect(x-74,y-(c.forest?100:139),148,10);
+      fx.fillStyle(d.enraged?0xff6857:c.attacks?c.light:0xdb82ff,1).fillRect(x-72,y-(c.forest?98:137),144*d.hp/(c.hp ?? (c.stages?45:120)),6);
     }
     const range=distance(p,foot);
     if(d.rooted>0){
@@ -629,8 +693,10 @@ function installGuardianDuel(scene,c,art){
       fx.fillStyle(0x120e19,1).fillRect(p.x-43,p.y+61,86,6);
       fx.fillStyle(0x86e6db,1).fillRect(p.x-42,p.y+62,84*(1-d.cooldown/interval),4);
     }
-    const message=won && nextStage()?'Sentinel down  •  Sail east':done()?(won?'Victory  •  '+trophies[c.kind]:'Defeated')+(age>1500?'\nTap to retry':''):
+    const message=won && nextStage()?'Sentinel down  •  Sail east':done()?(won?'Victory  •  '+(c.trophy || trophies[c.kind]):'Defeated')+(age>1500?'\nTap to retry':''):
       waiting?(stage===1?'Sail northeast':stage===2?'Sail southeast':''):d.rooted?'Entangled  •  You can still attack':d.frozen?'Weapon frozen  •  Keep moving':phase==='rise'?(c.attacks?'Awakening…':'Wait for the crown to rise'):
+      warning && c.kind==='wisp' && charge<.45?'Tracking  •  Wait for orange':
+      warning && d.innerRadius?'Fairy ring  •  Stay in the green center':
       warning?(c.attacks?c.attacks[volley?0:1]+'  •  Dodge':volley?'Shard volley  •  Dodge':'Ground slam  •  Move clear'):
       impact?(d.hit?'Hit!':'Clear'):naval?'Tap ship to fire  •  Water to sail':'Tap boss to attack  •  Floor to step';
     hint.setVisible(!waiting || stage>0).setText(message).setPosition(p.x,p.y+(done()?60:83));

@@ -4,6 +4,42 @@ import { withGalleon } from 'emberquest/utils/pirate-bay';
 import {module,test} from 'qunit';
 import {guardianReview,giantShipPreview,PREVIEW_HOST,PREVIEW_SPAWN_DELAY,specialSpawnPreview,findPreviewSpawn,whirlpoolShipPreview,shipPreviewBootData} from 'emberquest/utils/spawn-preview';
 module('Unit | Utility | spawn-preview',function(){
+  test('Silverwood animals require the named HD draft and current sight',function(assert){
+    for(const [kind,x,y] of [['thornwolf',14,10],['morel',23,26],['wisp',48,32]]){
+      const scene={mapname:'m5',ember:{}};
+      const loc={hostname:PREVIEW_HOST,search:'?map=m5&x='+x+'&y='+y+'&spawnpreview='+kind};
+      const c=guardianReview(scene,loc);
+      assert.ok(c.forest);
+      assert.strictEqual(guardianReview(scene,{...loc,hostname:'example.org'}),null);
+      assert.strictEqual(guardianReview(scene,{...loc,search:loc.search+'&art=classic'}),null);
+      assert.strictEqual(guardianReview({...scene,mapname:'castle'},loc),null);
+      const d=crystalDuel(c),p={x:0,y:0},home={x:100,y:0};
+      assert.strictEqual(d.hp,c.hp);
+      advanceDuel(d,50,p,home,false);
+      assert.strictEqual(d.phase,'ready');
+      advanceDuel(d,50,p,home,true);
+      assert.strictEqual(d.phase,'rise');
+    }
+  });
+  test('Coppercap ring leaves both its center and its exterior safe',function(assert){
+    for(const [x,hit] of [[0,false],[31,false],[32,true],[95,true],[96,false]]){
+      const d=crystalDuel({kind:'morel',radii:[49,96]});
+      Object.assign(d,{phase:'rest',volley:false});
+      advanceDuel(d,1100,{x:0,y:0});
+      advanceDuel(d,d.windup,{x,y:0});
+      assert.strictEqual(d.hit,hit);
+    }
+  });
+  test('the wisp tracks early and locks before impact',function(assert){
+    const d=crystalDuel({kind:'wisp',windups:[2000,2000]});
+    d.phase='rest';
+    advanceDuel(d,1100,{x:0,y:0});
+    advanceDuel(d,800,{x:54,y:0});
+    advanceDuel(d,100,{x:108,y:0});
+    assert.strictEqual(d.target.x,54);
+    advanceDuel(d,1100,{x:108,y:0});
+    assert.strictEqual(d.hit,false);
+  });
   test('Corsair Mimic only appears on its Pirate Bay HD approach',function(assert){
     const scene={mapname:'m12',ember:{}};
     const loc={hostname:PREVIEW_HOST,search:'?map=m12&x=29&y=13&spawnpreview=corsair-mimic'};

@@ -1,6 +1,6 @@
 // This duel owns its clock and health. Never write to saved player attributes.
 export function crystalDuel(profile) {
-  return {profile,rooted:0,frozen:0,hp:profile?.stages?45:120, hearts:4, phase:'ready', age:0, cooldown:0, flash:0,
+  return {profile,rooted:0,frozen:0,hp:profile?.hp ?? (profile?.stages?45:120), hearts:4, phase:'ready', age:0, cooldown:0, flash:0,
     hurt:0, shot:null, target:null, volley:true, enraged:false};
 }
 
@@ -40,16 +40,21 @@ export function advanceDuel(d,delta,player,home,visible=false) {
       if(!d.hp)return enter('won');
     }
   }
+  if(d.phase==='warn' && d.profile?.kind==='wisp' && d.age<d.windup*.45){
+    d.target={x:player.x,y:player.y};
+  }
   if(d.phase==='rise' && d.age>=1500)enter('rest');
   if(d.phase==='rest' && d.age>=1100){
-    d.enraged=d.hp<=(d.profile?.stages?22:60);
+    d.enraged=d.hp<=(d.profile?.hp ?? (d.profile?.stages?45:120))/2;
     d.target={x:player.x,y:player.y};
     const slot=d.volley?0:1;
     d.windup=d.profile?.windups ? d.profile.windups[slot]*(d.enraged ? .75:1) : (d.enraged?1200:1750);
+    d.innerRadius=d.profile?.kind==='morel' && !d.volley ? 32 : 0;
     d.radius=d.profile?.radii?.[slot] ?? (d.volley?47:77);
     enter('warn');
   }else if(d.phase==='warn' && d.age>=d.windup){
-    d.hit=Math.hypot(player.x-d.target.x,player.y-d.target.y)<d.radius;
+    const distance=Math.hypot(player.x-d.target.x,player.y-d.target.y);
+    d.hit=distance>=(d.innerRadius || 0) && distance<d.radius;
     if(d.hit){
       d.hearts--;
       d.hurt=460;
