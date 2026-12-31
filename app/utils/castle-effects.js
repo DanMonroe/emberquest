@@ -10,6 +10,10 @@ const ART_SCALE = 3042 / 1000;
 const TAU = Math.PI * 2;
 const SIZE = 768;
 const FRAME_MS = 50;
+const CASCADES = [
+  [1672, 1395, 1446, 10, -5], [1707, 1393, 1445, 8, -3],
+  [2184, 723, 829, 6, -21], [2228, 756, 840, 4, -25]
+];
 const point = (x, y) => ({ x: x * ART_SCALE, y: y * ART_SCALE });
 const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 const tileKey = ({ x, y }) => x + '_' + y;
@@ -91,16 +95,6 @@ export default class CastleEffects {
     this.ctx = this.texture.getContext();
     this.image = scene.add.image(0, 0, this.textureKey).setOrigin(0).setVisible(false);
     this.lights = cabin ? cabinLights(scene.mapname) : outdoors ? [] : TORCHES.map(t => ({ ...t }));
-    if (outdoors && scene.mapname === 'm13') {
-      // Two small canvases below the normal fog and actors. Map tours can
-      // view both cones even when the player is outside their sight range.
-      this.vents = [[31,20],[41,11]].map(([x,y]) => {
-        const key = 'm13-vent-' + x;
-        const texture = scene.textures.createCanvas(key, 176, 208);
-        const image = scene.add.image(10 + 54*x, 72*y - 41, key).setOrigin(.5, 144/208);
-        return { key, texture, image, phase: x };
-      });
-    }
     this.crowns = [];
     this.visibleSet = null;
     this.tiles = [];
@@ -364,37 +358,32 @@ export default class CastleEffects {
     c.restore();
   }
 
-  drawVolcanoes(time, enabled) {
-    if (!this.vents || time - this.lastVentFrame < FRAME_MS) return;
-    this.lastVentFrame = time;
-    for (const { image, texture, phase } of this.vents) {
-      image.setVisible(enabled);
-      if (!enabled) continue;
-      const c = texture.getContext(), t = time / 1000 + phase;
-      c.clearRect(0,0,176,208);
-      const plume = (x,y,r,color) => {
-        const gradient = c.createRadialGradient(x,y,0,x,y,r);
-        gradient.addColorStop(0,color);
-        gradient.addColorStop(1,'rgba(40,29,34,0)');
-        c.fillStyle = gradient;
-        c.fillRect(x-r,y-r,2*r,2*r);
-      };
-      for (let i=0; i<11; i++) {
-        const age = (t*.32+i/11)%1;
-        plume(88+age*(28+12*Math.sin(3*t-8*age)),140-age*111,
-          18+age*24,'rgba(68,60,67,'+(.92*(1-age))+')');
+  // The falls themselves are painted into m13. Only moving water highlights
+  // use the existing fog-clipped water pass. Coordinates are in map pixels.
+  drawCascades(t) {
+    const c = this.ctx;
+    for (const [x, top, base, width, drift] of CASCADES) {
+      if (!this.visibleAt(x, (top + base) / 2)) continue;
+      for (let i = 0; i < 14; i++) {
+        const p = (t * (0.76 + (i % 3) * 0.11) + i * 0.618) % 1;
+        const u = p * (0.32 + 0.68 * p);
+        const px = x + width * Math.sin(17 * i) + drift * u;
+        const py = top + (base - top) * u;
+        c.strokeStyle = 'rgba(244,255,255,' + 0.62 * Math.sin(Math.PI * p) + ')';
+        c.lineWidth = 0.9 + u;
+        c.beginPath();
+        c.moveTo(px, py);
+        c.lineTo(px + drift * 0.09, py + 1 + 6 * u);
+        c.stroke();
       }
-      c.globalCompositeOperation = 'lighter';
-      const pulse = .5+.3*Math.sin(4*t)+.2*Math.sin(11*t);
-      plume(88,144,39+18*pulse,'rgba(255,62,2,'+(.52+.36*pulse)+')');
-      plume(88,144,12+6*pulse,'rgba(255,172,32,.94)');
-      for (let i=0; i<18; i++) {
-        const a=(t*.85+i/18)%1;
-        c.fillStyle='rgba(255,161,30,'+(1-a)+')';
-        c.fillRect(88+Math.cos(i*27)*a*41,144-(35+i*2)*a+14*a*a,2,3);
+      for (let i = 0; i < 3; i++) {
+        const p = (t * 0.9 + i / 3) % 1;
+        c.strokeStyle = 'rgba(214,255,255,' + 0.5 * (1 - p) + ')';
+        c.lineWidth = 1;
+        c.beginPath();
+        c.ellipse(x + drift, base, 3 + p * (width + 6), 1 + p * 4, 0, 0, Math.PI);
+        c.stroke();
       }
-      c.globalCompositeOperation = 'source-over';
-      texture.refresh();
     }
   }
 
@@ -413,6 +402,7 @@ export default class CastleEffects {
       }
       c.restore();
     });
+    if (this.outdoors && this.scene.mapname === 'm13') this.drawCascades(t);
     if (this.outdoors) { this.drawShipWake(t); return; }
     FOUNTAINS.forEach((p,i)=>{
       if(!this.visibleAt(p.x,p.y)) return;
@@ -645,7 +635,6 @@ export default class CastleEffects {
       if(!prefs.fire && !brazier.anims.isPaused)brazier.anims.pause();
       if(prefs.fire && brazier.anims.isPaused)brazier.anims.resume();
     }
-    this.drawVolcanoes(time, !!prefs.fire);
     const royalLit=!this.outdoors && !this.cabin && !!this.scene.ember.placedBrazier;
     const enabled=this.cabin ? prefs.fire || prefs.lighting : this.outdoors ? prefs.water || prefs.foliage || (['m5','m6','final','m12'].includes(this.scene.mapname) && prefs.fire) : royalLit || EFFECT_KEYS.some(k=>prefs[k]);
     if(!enabled){this.image.setVisible(false);return;}
@@ -690,11 +679,6 @@ export default class CastleEffects {
   }
 
   destroy() {
-    for (const { image, key } of this.vents || []) {
-      if (image.scene) image.destroy();
-      if (this.scene.textures.exists(key)) this.scene.textures.remove(key);
-    }
-    this.vents = null;
     if(this.image?.scene)this.image.destroy();
     if(this.scene.textures.exists(this.textureKey))this.scene.textures.remove(this.textureKey);
     this.crowns=[];this.tiles=[];this.artMask=null;this.outdoorCanopyMask=null;this.outdoorFoliageLayer=null;this.lavaMask=null;this.lavaLayer=null;this.image=null;
