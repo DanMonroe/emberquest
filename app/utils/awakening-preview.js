@@ -109,9 +109,10 @@ export function dressKeep(scene,actor) {
   const reduced=scene.ember.gameManager.effectPreferences?.reducedMotion;
   const ground=scene.add.graphics(), spray=scene.add.graphics();
   const sprite=scene.add.image(0,26,key('river-giant'),2).setOrigin(.5,.945);
-  actor.addAt(ground,0);
-  actor.addAt(sprite,1);
-  actor.add(spray);
+  // The fog toggle reveals terrain without expanding combat sight. Draw
+  // the static terrain reveal separately so it can follow that toggle too.
+  const reveal=scene.add.container(actor.x,actor.y,[ground,sprite,spray]);
+  reveal.setDepth(actor.depth+1);
   actor.phaserAgentSprite.setVisible(false);
   actor.levelIndicator?.setVisible(false);
   actor.statusBarOffsetY=river?-75:-49;
@@ -124,6 +125,8 @@ export function dressKeep(scene,actor) {
   function animate(time,delta){
     delta=elapsed(time,delta);
     const p=scene.player?.container;
+    reveal.setVisible(!!actor.active && !actor.deathInProgress);
+    reveal.setAlpha(scene.ember.map?.previewFog ? actor.alpha : 1);
     if(!p || !actor.active || actor.deathInProgress || scene.game.paused)return;
     const d=Math.hypot(p.x-actor.x,p.y-actor.y);
     const near=p.boardedTransport && d<radius+(triggered?85:0);
@@ -179,7 +182,10 @@ export function dressKeep(scene,actor) {
     }
   }
   scene.events.on('update',animate);
-  const detach=()=>scene.events.off('update',animate);
+  const detach=()=>{
+    scene.events.off('update',animate);
+    if(reveal.scene)reveal.destroy();
+  };
   actor.once('destroy',detach);
   scene.events.once('shutdown',detach);
 }
