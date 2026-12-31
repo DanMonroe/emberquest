@@ -10,6 +10,8 @@ Design each place around its surroundings. Connect doors and tents to worn paths
 
 Before sharing a preview, inspect the exported map at overview and normal play zoom, including nested spaces, entrances and seams. Compare with approved references. If something looks pasted on, repaint that area before presenting it. Check that paths, puzzles, caches and entrances remain readable and reachable and that players can discover the artwork under normal fog. Record what was actually checked.
 
+**Approved example (Dan, Dec 30)** — [Desolate Mountains courtyard at (16,20)](https://deploy-preview-42--eager-shaw-5f97a8.netlify.app/play?map=m2&x=16&y=20), [archived artwork](../public/images/maps/hd/m2-northwest.webp) in commit 8ad37543. The red awnings and stepped adobe buildings share the fortress walls, the pavers wear into sand at the gate, and wheel tracks lead into an open plaza. Use this level of integration for future settlements while adapting materials and architecture to the region. The earlier isolated little village clusters on bare sand were rejected.
+
 ## Working branch and reviews
 - Repository: DanMonroe/emberquest; active HD branch `feature/emberquest-hd`; draft PR #42. Do not merge into production/master unless Dan explicitly requests it.
 - Use the existing Netlify deploy preview, not a new website or unrelated preview. Base: https://deploy-preview-42--eager-shaw-5f97a8.netlify.app/play
