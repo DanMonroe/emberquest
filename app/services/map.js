@@ -326,7 +326,7 @@ export default class MapService extends Service {
     if (board.scene.softFog) {
       try {
         const {scene} = board;
-        if (scene.mapname === 'm2' && scene.useGroundsHDArt()) {
+        if (['m1','m2'].includes(scene.mapname) && scene.useGroundsHDArt()) {
           const tiles = scene.data.get('tileAttributes');
           scene.softFog.update(mountainView(visibleTiles, tiles), mountainView(scene.allSeenTiles, tiles));
         } else {

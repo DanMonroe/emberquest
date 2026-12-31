@@ -31,7 +31,9 @@ module('Unit | Utility | grounds-art', function() {
       [0,0,1170,522],[1170,0,1170,522],[0,522,1170,522],[1170,522,1170,522]
     ]);
     assert.notEqual(groundsTextureKey('northwest','intro3'),groundsTextureKey('northwest','intro2'));
-    assert.deepEqual(outdoorHDPatches('m1'),[]);
+    assert.strictEqual(outdoorHDPatches('m1'),WORLD_HD_PATCHES);
+    assert.strictEqual(chestTheme('m1'),'highland');
+    assert.deepEqual(outdoorHDPatches('unregistered'),[]);
   });
   test('world map quadrants cover odd native width with unique per-map keys', function(assert) {
     assert.strictEqual(outdoorHDPatches('m4'), WORLD_HD_PATCHES);
