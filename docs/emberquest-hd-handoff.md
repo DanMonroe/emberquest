@@ -66,3 +66,6 @@ Dan chose the middle panel of Three tropical beach maze styles at (19,10), zoom 
 Both falls are painted into the northern m13 terrain quadrants. The western spring drops into a rock basin beside a sand path. The eastern twin falls feed the lagoon. No landmark sprites. Only the water highlights animate through the existing visibility-clipped water effect. Do not restore vent textures or change the original Mv travel and sight flags.
 
 Twin Falls island at (43,12) now has continuous foliage over the former sand wedge, preserving land travel on this forest hex. Keep the adjacent channel clear.
+
+## Cross-map enemy art audit
+See [enemy inventory](emberquest-hd-enemies.md). Run `node scripts/enemy-inventory.cjs` after art changes. Audit all maps together and reuse shared keys. Prioritize the 12 shared classic keys. Verify animations separately in game. No enemy sprites or gameplay changed in the inventory pass.
