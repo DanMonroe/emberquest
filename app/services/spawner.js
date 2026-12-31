@@ -6,7 +6,7 @@ import { timeout } from 'ember-concurrency';
 import { task, restartableTask } from 'ember-concurrency-decorators';
 import {Transport} from "../objects/models/transport";
 import {Agent} from "../objects/models/agent";
-import { sceneSpawnPreview, findPreviewSpawn, PREVIEW_SPAWN_DELAY } from 'emberquest/utils/spawn-preview';
+import { stairReview, sceneSpawnPreview, findPreviewSpawn, PREVIEW_SPAWN_DELAY } from 'emberquest/utils/spawn-preview';
 import { sceneReviewCombat } from 'emberquest/utils/review-combat';
 import { startCemeteryEmergence } from 'emberquest/utils/cemetery-emergence';
 import { v4 } from "ember-uuid";
@@ -144,6 +144,7 @@ export default class SpawnerService extends Service {
       return;
     }
 
+    if(stairReview(scene)) return;
     // start all the spawners
     this.spawners.forEach(spawnerConfig => {
       this.spawnerTask.perform(spawnerConfig);

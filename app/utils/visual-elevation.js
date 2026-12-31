@@ -1,3 +1,4 @@
+import { stairReview } from './spawn-preview';
 // Heights are logical pixels above the painted floor, keyed by board hex.
 // Add another map here without changing the tile data or the physics grid.
 export const relief = {
@@ -6,10 +7,10 @@ export const relief = {
       // Arched bridge
       '16_12':8, '17_12':14, '17_13':10, '18_12':8,
       // Southwest staircase, then the twelve carpet cells
-      '21_10':12, '22_10':6,
-      '22_8':24, '23_8':24, '24_8':24,
-      '21_9':24, '22_9':24, '23_9':24, '24_9':24, '25_9':24, '26_9':24,
-      '23_10':24, '24_10':24, '25_10':24,
+      '21_10':15, '22_10':8,
+      '22_8':30, '23_8':30, '24_8':30,
+      '21_9':30, '22_9':30, '23_9':30, '24_9':30, '25_9':30, '26_9':30,
+      '23_10':30, '24_10':30, '25_10':30,
       // Throne stairs and upper landing
       '24_6':6, '25_6':12, '26_6':6,
       '23_5':18, '24_5':28, '25_5':36, '26_5':24
@@ -82,12 +83,66 @@ export function installElevation(scene) {
     for(const chest of scene.chests.getChildren()) draw(chest,true);
   }
   // Only the render pass sees the offsets. No accumulation in animation tweens.
-  scene.events.on('prerender',before);
+  // Run after movement, even on builds without a scene prerender event.
+  scene.events.on('preupdate',restore);
+  scene.events.on('postupdate',before);
+  if(stairReview(scene)) startStairReview(scene);
   scene.events.on('render',restore);
   scene.events.once('shutdown',()=>{
     restore();
-    scene.events.off('prerender',before);
+    scene.events.off('preupdate',restore);
+    scene.events.off('postupdate',before);
     scene.events.off('render',restore);
     scene.floorLift=null;
+  });
+}
+
+// Opt-in draft review. Drive the normal move plugin, stopping short of the cache.
+function startStairReview(scene) {
+  scene.time.delayedCall(1000,()=>{
+    const actor=scene.player?.container, move=actor?.moveToObject;
+    if(!move || !actor.active) return;
+    const camera=scene.cameras.main;
+    const speed=move.speed;
+    const center=scene.board.tileXYToWorldXY(21,10);
+    camera.stopFollow();
+    camera.centerOn(center.x,center.y-24);
+    const meter=scene.add.text(center.x,center.y+78,'',{
+      fontFamily:'sans-serif',fontSize:'15px',color:'#ffe19a',
+      backgroundColor:'#1e1610',padding:{x:10,y:5}
+    }).setOrigin(.5).setDepth(1000);
+    const route=[[21,10],[22,9],[21,10],[20,10]];
+    let step=0, wait=850, moving=false, previous=-1;
+    function tick(time,delta) {
+      const height=Math.round(scene.floorLift(actor.x,actor.y));
+      if(height!==previous) {
+        meter.setText('Elevation  +'+height+' px');
+        previous=height;
+      }
+      if(move.isRunning) return;
+      if(moving){
+        moving=false;
+        wait=step%2===0?1350:90;
+      }
+      wait-=delta;
+      if(wait>0)return;
+      const [x,y]=route[step];
+      move.setSpeed(56);
+      move.moveTo(x,y);
+      step=(step+1)%route.length;
+      moving=true;
+    }
+    function stop(){
+      scene.events.off('update',tick);
+      scene.input.off('pointerdown',stop);
+      scene.input.keyboard.off('keydown',stop);
+      meter.destroy();
+      move.setSpeed(speed || 400);
+      camera.startFollow(actor);
+    }
+    scene.events.on('update',tick);
+    scene.input.once('pointerdown',stop);
+    scene.input.keyboard.once('keydown',stop);
+    scene.events.once('shutdown',()=>scene.events.off('update',tick));
   });
 }

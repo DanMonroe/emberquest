@@ -52,3 +52,9 @@ export function findPreviewSpawn(groups,preview){
 export function isMapTour(location = typeof window === 'undefined' ? null : window.location) {
   return location?.hostname === PREVIEW_HOST && !!new URLSearchParams(location.search).get('map');
 }
+
+export function stairReview(scene,location=typeof window==='undefined'?null:window.location) {
+  if(!isMapTour(location) || scene.mapname!=='m2_pyramid' || scene.ember.debug?.art==='classic') return false;
+  const q=new URLSearchParams(location.search);
+  return q.get('stairs')==='1' && q.get('x')==='20' && q.get('y')==='10';
+}

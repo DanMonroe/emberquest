@@ -13,7 +13,7 @@ module('Unit | visual elevation',function(){
     for(const sign of [1,-1]){
       for(let step=0;step<=16;step++){
         const t=sign===1?step/16:1-step/16;
-        assert.strictEqual(sample(1090+108*t,756-72*t),24*t);
+        assert.strictEqual(sample(1090+108*t,756-72*t),30*t);
       }
     }
     assert.strictEqual(sample(442,1548),0);
@@ -33,11 +33,11 @@ module('Unit | visual elevation',function(){
       events:{on:(k,f)=>events[k]=f,once:(k,f)=>events[k]=f,off:k=>delete events[k]}};
     installElevation(scene);
     for(let i=0;i<3;i++){
-      events.prerender();
+      events.postupdate();
       assert.strictEqual(actor.y,648);
-      assert.strictEqual(actor.list[0].y,-21);
-      assert.strictEqual(actor.healthBar.y,-24);
-      assert.strictEqual(chest.y,624);
+      assert.strictEqual(actor.list[0].y,-27);
+      assert.strictEqual(actor.healthBar.y,-30);
+      assert.strictEqual(chest.y,618);
       events.render();
       assert.strictEqual(chest.y,648);
       assert.strictEqual(actor.list[0].y,3);
@@ -46,6 +46,6 @@ module('Unit | visual elevation',function(){
     assert.strictEqual(scene.floorLift,null);
     scene.useGroundsHDArt=()=>false;
     installElevation(scene);
-    assert.strictEqual(events.prerender,undefined);
+    assert.strictEqual(events.postupdate,undefined);
   });
 });
