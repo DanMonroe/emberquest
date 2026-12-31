@@ -54,6 +54,8 @@ export function startRanged(scene,start,target,angle,hit,kind,preview=false) {
   const end=scene.board.tileXYToWorldXY(target.x,target.y,true);
   const length=Math.max(1,Math.hypot(end.x-start.x,end.y-start.y)-20);
   const reduced=scene.ember.gameManager.effectPreferences?.reducedMotion;
+  const startLift=scene.floorLift?.(start.x,start.y) || 0;
+  const endLift=scene.floorLift?.(end.x,end.y) || 0;
   const g=scene.add.graphics().setDepth(2), tail=scene.add.graphics().setDepth(1);
   const visible=(x,y)=>{
     const p=scene.board.worldXYToTileXY(x,y,true);
@@ -66,17 +68,17 @@ export function startRanged(scene,start,target,angle,hit,kind,preview=false) {
       const t=Math.min(1,Math.hypot(x-start.x,y-start.y)/length);
       const {lift,rotation}=trajectory(kind,length,t,angle,reduced);
       const spin=!reduced && ['axe','bola'].includes(kind);
-      g.setPosition(x,y-lift).setRotation(spin?angle+t*4*Math.PI:rotation);
-      if(lift)tail.fillStyle(0x161421,.29).fillEllipse(x,y+4,12,4);
+      g.setPosition(x,y-lift-startLift*(1-t)-endLift*t).setRotation(spin?angle+t*4*Math.PI:rotation);
+      if(lift)tail.fillStyle(0x161421,.29).fillEllipse(x,y+4-(scene.floorLift?.(x,y)||0),12,4);
       if(kind==='web' && !reduced){
-        for(const dy of [-3,2])tail.lineStyle(1.4,0xe4faff,.8).lineBetween(start.x,start.y+dy,x,y-lift);
+        for(const dy of [-3,2])tail.lineStyle(1.4,0xe4faff,.8).lineBetween(start.x,start.y+dy-startLift,x,y-lift-startLift*(1-t)-endLift*t);
       }
       render(g,kind,t,reduced);
     },
     finish(x,y,collision){
       tail.destroy();g.destroy();
       if(!collision || !hit || !visible(x,y))return;
-      const fx=scene.add.graphics().setPosition(x,y).setDepth(2);
+      const fx=scene.add.graphics().setPosition(x,y-endLift).setDepth(2);
       scene.tweens.addCounter({from:0,to:1,duration:reduced?160:kind==='web'?800:380,
         onUpdate:tw=>{
           const t=tw.getValue(), a=1-t;

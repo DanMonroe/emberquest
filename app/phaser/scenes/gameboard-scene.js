@@ -1,3 +1,4 @@
+import { installElevation } from 'emberquest/utils/visual-elevation';
 import { loadScore, installScore } from 'emberquest/utils/combat-score';
 import { previewWeb } from 'emberquest/utils/ranged-art';
 import { chestTheme } from 'emberquest/utils/regional-chests';
@@ -187,6 +188,7 @@ export class GameboardScene extends Phaser.Scene {
     this.createAudio();
     installScore(this);
     this.createGroups();
+    installElevation(this);
     this.createChests();
     this.createDoors();
     this.createSigns();

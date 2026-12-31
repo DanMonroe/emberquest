@@ -99,3 +99,8 @@ The original 2124 × 1836 interior has four HD patches, six fire bowls with ligh
 The [royal treasury](https://deploy-preview-42--eager-shaw-5f97a8.netlify.app/play?map=m2_pyramid&x=24&y=6) has a lapis throne, gold lion armrests, jackal guardians and five additional fire bowls. Keep the king's possessions integrated into the galleries and the central carpet clear for the scarab chest. The furnishings are painted scenery.
 
 Keep the royal scarab cache prominent at 2.5× the ordinary regional chest scale throughout all four poses. The pickup body remains centered and unchanged at (23,9).
+
+## Reusable HD elevation and item direction
+In app/utils/visual-elevation.js add a relief entry keyed by the exact map name. Use heights keyed by x_y in native map pixels. Unlisted hexes stay at zero. The surface interpolates across staggered hex centers using the board's own world coordinates. Paint risers, shadows and matching top faces in the backdrop. Center the rug, steps and podium on the approach axis. Keep the logical board, physics, FOV and pickup coordinates flat. Actor children, bars, contact shadows and chests rise during rendering. Ranged effects blend between launch and landing elevations.
+For mirrored item art set items['chest:1'].facing to 'sw' for the southwest side or 'se' for the original. An individual chest's spriteConfig.facing takes precedence. Use the same orientation for every pose.
+Test the [stairs](https://deploy-preview-42--eager-shaw-5f97a8.netlify.app/play?map=m2_pyramid&x=19&y=11) walking northeast through (20,10), (21,10), (22,9) to the cache at (23,9). Check the reverse, the arched bridge and the throne steps. The royal platform rises 24 pixels, the highest throne landing 36. Classic art stays flat.

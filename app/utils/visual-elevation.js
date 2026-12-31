@@ -1,0 +1,93 @@
+// Heights are logical pixels above the painted floor, keyed by board hex.
+// Add another map here without changing the tile data or the physics grid.
+export const relief = {
+  m2_pyramid: {
+    heights: {
+      // Arched bridge
+      '16_12':8, '17_12':14, '17_13':10, '18_12':8,
+      // Southwest staircase, then the twelve carpet cells
+      '21_10':12, '22_10':6,
+      '22_8':24, '23_8':24, '24_8':24,
+      '21_9':24, '22_9':24, '23_9':24, '24_9':24, '25_9':24, '26_9':24,
+      '23_10':24, '24_10':24, '25_10':24,
+      // Throne stairs and upper landing
+      '24_6':6, '25_6':12, '26_6':6,
+      '23_5':18, '24_5':28, '25_5':36, '26_5':24
+    },
+    items: { 'chest:1': { facing:'sw' } }
+  }
+};
+
+export function itemFacing(map,kind,item) {
+  return item.spriteConfig?.facing ?? relief[map]?.items?.[kind+':'+item.id]?.facing;
+}
+
+// Split each strip between staggered columns into triangles. Sampling the
+// current world position also handles reversed moves and tour teleports.
+export function surface(board,heights) {
+  const center=(x,y)=>{const p=board.tileXYToWorldXY(x,y);return {x:p.x,y:p.y};};
+  const a=center(0,0), b=center(1,0), c=center(0,1);
+  const dx=b.x-a.x, dy=c.y-a.y;
+  const height=(x,y)=>heights[x+'_'+y] ?? 0;
+  return (px,py)=>{
+    const column=(px-a.x)/dx, x=Math.floor(column), u=column-x;
+    const y0=x%2 ? b.y : a.y, y1=x%2 ? a.y : b.y;
+    const row=(py-y0)/dy, y=Math.round(row), v=row-y;
+    const bottom=Math.round((y0-y1)/dy+y+.5);
+    if(Math.abs(v)*2<=u) {
+      return (1-u)*height(x,y)+(u*.5-v)*height(x+1,bottom-1)+(u*.5+v)*height(x+1,bottom);
+    }
+    const w=Math.abs(v)-u*.5;
+    return (1-u-w)*height(x,y)+w*height(x,y+Math.sign(v))+u*height(x+1,v>0?bottom:bottom-1);
+  };
+}
+
+export function installElevation(scene) {
+  const config=relief[scene.mapname];
+  if(!config || !scene.useGroundsHDArt()) return;
+  const sample=surface(scene.board,config.heights);
+  scene.floorLift=sample;
+  const shadows=scene.add.graphics();
+  const moved=new Map();
+  function shift(view,lift){
+    if(!view || moved.has(view)) return;
+    moved.set(view,view.y);
+    view.y-=lift;
+  }
+  function restore(){
+    for(const [view,y] of moved) view.y=y;
+    moved.clear();
+  }
+  function draw(actor,isChest=false){
+    if(!actor?.active || !actor.visible || actor.alpha<=0) return;
+    const lift=sample(actor.x,actor.y);
+    if(lift<=0) return;
+    const feet=actor.y-lift+(isChest?31:29);
+    const shade=actor.alpha*Math.min(1,lift/6);
+    shadows.fillStyle(0x23130c,.24*shade).fillEllipse(actor.x,feet,isChest?68:40,isChest?17:12);
+    shadows.fillStyle(0x23130c,.28*shade).fillEllipse(actor.x,feet-1,isChest?52:28,7);
+    if(isChest) shift(actor,lift);
+    else {
+      // Move children only. Camera, movement and collisions track their parent.
+      for(const child of actor.list) shift(child,lift);
+      shift(actor.healthBar,lift);
+      shift(actor.powerBar,lift);
+    }
+  }
+  function before(){
+    restore();
+    shadows.clear();
+    draw(scene.player?.container);
+    for(const agent of scene.agents.getChildren()) draw(agent);
+    for(const chest of scene.chests.getChildren()) draw(chest,true);
+  }
+  // Only the render pass sees the offsets. No accumulation in animation tweens.
+  scene.events.on('prerender',before);
+  scene.events.on('render',restore);
+  scene.events.once('shutdown',()=>{
+    restore();
+    scene.events.off('prerender',before);
+    scene.events.off('render',restore);
+    scene.floorLift=null;
+  });
+}
