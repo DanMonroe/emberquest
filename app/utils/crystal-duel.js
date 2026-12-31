@@ -7,6 +7,7 @@ export function crystalDuel() {
 export function strike(d,range) {
   if(d.phase==='ready'){
     d.phase='rise';
+    d.age=0;
     return;
   }
   if(['rise','won','lost'].includes(d.phase) || d.cooldown>0 || range>315)return;
@@ -42,7 +43,8 @@ export function advanceDuel(d,delta,player) {
     d.radius=d.volley?47:77;
     enter('warn');
   }else if(d.phase==='warn' && d.age>=d.windup){
-    if(Math.hypot(player.x-d.target.x,player.y-d.target.y)<d.radius){
+    d.hit=Math.hypot(player.x-d.target.x,player.y-d.target.y)<d.radius;
+    if(d.hit){
       d.hearts--;
       d.hurt=460;
       if(!d.hearts){
