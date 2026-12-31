@@ -135,3 +135,5 @@ Dec 31 — Dan requested proximity awakening. Within 140 world pixels of the dor
 
 ### Regional semi-boss drafts
 Dan wants one consolidated review later. Refer to the [preview checklist](emberquest-hd-preview-checklist.md) for Silverwood, Lost Pyramid, Embattled Cliffs, Pirate Bay and the Desert. Each uses a temporary duel with the Sovereign's 140 world pixel range and current sight requirement. The wreck starts aboard frigate 1202. Named HD reviews suppress ordinary agents and uniques. No items or persistent rewards. These are first-pass effects and existing HD actors with procedural resting forms. Check the terrain blend, fog, movement, boarding, combat timing and touch targets in live play before approval. Node checks covered logic and mocked scenes with atlas frame lists. No live visual sign-off.
+
+The two original automatic demos remain available. The separate frost-boss duel freezes weapon use on hits. The sentinel-boss duel uses galley 1001 with manual sailing, three sequential enemies and four shared hearts. All eight are draft-only. A simulated scene reached the third Sentinel victory. Check physical controls, fog and art in final review.

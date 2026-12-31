@@ -26,3 +26,6 @@ Keep this list in play order. Leave each box open until Dan reports reviewing it
 - [ ] [The Drowned Frigate](https://deploy-preview-42--eager-shaw-5f97a8.netlify.app/play?map=m12&x=9&y=25&spawnpreview=drowned-frigate) — Start (9,25), approach (12,25). Check Ghost broadside and Undertow, dodge, defeat and retry.
 
 - [ ] [The Walking Bastion](https://deploy-preview-42--eager-shaw-5f97a8.netlify.app/play?map=m2&x=20&y=22&spawnpreview=dune-bastion) — Start (20,22), approach (17,22). Check Sand lance and Dune quake, dodge, defeat and retry.
+
+- [ ] [Frost Guardian duel](https://deploy-preview-42--eager-shaw-5f97a8.netlify.app/play?map=m3-hut-cave&x=13&y=8&spawnpreview=frost-boss) — Approach (16,8) from (13,8). Take an ice hit and move during the weapon freeze.
+- [ ] [Sleeping Sentinels duel](https://deploy-preview-42--eager-shaw-5f97a8.netlify.app/play?map=m10&x=30&y=37&spawnpreview=sentinel-boss) — Sail from (30,37) toward (33,39), (35,37), then (37,38). Check each reveal with fog on, shared hearts and full retry.

@@ -108,6 +108,30 @@ module('Unit | Utility | spawn-preview',function(){
       }
     }
   });
+  test('ice hits freeze attacks briefly, without pausing the duel',function(assert){
+    const c=guardianReview({mapname:'m3-hut-cave',ember:{}},{hostname:PREVIEW_HOST,
+      search:'?map=m3-hut-cave&x=13&y=8&spawnpreview=frost-boss'});
+    const d=crystalDuel(c),p={x:0,y:0};
+    advanceDuel(d,0,p,p,true);
+    for(const dt of [1500,1100,1500])advanceDuel(d,dt,p);
+    assert.strictEqual(d.frozen,950);
+    strike(d,100);
+    assert.strictEqual(d.shot,null);
+    advanceDuel(d,950,p);
+    strike(d,100);
+    assert.ok(d.shot);
+  });
+  test('each sentinel has its own health and needs current sight',function(assert){
+    const c=guardianReview({mapname:'m10',ember:{}},{hostname:PREVIEW_HOST,
+      search:'?map=m10&x=30&y=37&spawnpreview=sentinel-boss'});
+    assert.deepEqual(c.stages,[[33,39,1],[35,37,0],[37,38,2]]);
+    const d=crystalDuel(c),p={x:0,y:0};
+    assert.strictEqual(d.hp,45);
+    advanceDuel(d,100,p,p,false);
+    assert.strictEqual(d.phase,'ready');
+    advanceDuel(d,100,p,p,true);
+    assert.strictEqual(d.phase,'rise');
+  });
   test('river preview starts upstream and remaps just the three review positions',function(assert){
     const keeps=[[35,37],[34,38],[35,38],[33,39]].map(([x,y],i)=>({agentKey:'keep',uniqueId:i+1,x,y}));
     const roster=sentinelLayout(keeps);

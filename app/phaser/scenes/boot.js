@@ -206,8 +206,9 @@ export class BootScene extends Phaser.Scene {
     // randomly selected M9 ship via the normal restore-boarded path.
     const host=typeof window==='undefined'?'':window.location.hostname;
     const query=host===PREVIEW_HOST?new URLSearchParams(window.location.search):null;
-    const wreck=guardianReview({mapname:newData.map,ember:this.game.ember});
-    const shipPreview=wreck?.kind==='drowned-frigate' ? {x:wreck.x,y:wreck.y,transportId:1202} : giantShipPreview(host,newData.map,query?.get('spawnpreview'),this.game.ember.debug?.art || query?.get('art')) || whirlpoolShipPreview(host,newData.map,
+    const duelPreview=guardianReview({mapname:newData.map,ember:this.game.ember});
+    const shipPreview=duelPreview?.kind==='sentinel-boss' ? {x:duelPreview.x,y:duelPreview.y,transportId:1001} :
+      duelPreview?.kind==='drowned-frigate' ? {x:duelPreview.x,y:duelPreview.y,transportId:1202} : giantShipPreview(host,newData.map,query?.get('spawnpreview'),this.game.ember.debug?.art || query?.get('art')) || whirlpoolShipPreview(host,newData.map,
       this.game.ember.debug?.spawnpreview || query?.get('spawnpreview'),
       this.game.ember.debug?.art || query?.get('art'));
     if(shipPreview){

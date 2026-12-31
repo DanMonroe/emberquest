@@ -60,6 +60,8 @@ export function stairReview(scene,location=typeof window==='undefined'?null:wind
 }
 
 const guardians = [
+  {"map":"m10","kind":"sentinel-boss","boss":true,"x":30,"y":37,"gx":33,"gy":39,"theme":"river-giant","name":"Sleeping Sentinels","light":10479604,"dark":4678779,"attacks":["Stone volley","Tidal blow"],"radii":[48,78],"windups":[1800,2200],"stages":[[33,39,1],[35,37,0],[37,38,2]]},
+  {"map":"m3-hut-cave","kind":"frost-boss","boss":true,"x":13,"y":8,"gx":16,"gy":8,"theme":"frost","name":"Frost Guardian","light":13367551,"dark":4556739,"attacks":["Ice needles","Glacial crush"],"radii":[45,75],"windups":[1500,2120]},
   {"map":"m2","kind":"dune-bastion","boss":true,"x":20,"y":22,"gx":17,"gy":22,"hdArt":"hd-catchup-elemental-golem","name":"The Walking Bastion","light":16764545,"dark":9982760,"attacks":["Sand lance","Dune quake"],"radii":[46,90],"windups":[1320,2400]},
   {"map":"m12","kind":"drowned-frigate","boss":true,"x":9,"y":25,"gx":12,"gy":25,"hdArt":"hd-expedition-ghost-ship","name":"The Drowned Frigate","light":10092515,"dark":2380897,"attacks":["Ghost broadside","Undertow"],"radii":[52,84],"windups":[1740,2480]},
   {"map":"m8","kind":"scree-eye","boss":true,"x":56,"y":16,"gx":59,"gy":16,"hdArt":"hd-catchup-youngcyclop","name":"The Scree-Eye","light":14731168,"dark":5851458,"attacks":["Scree shower","Boulder drop"],"radii":[58,79],"windups":[1550,2080]},
