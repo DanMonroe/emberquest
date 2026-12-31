@@ -1,3 +1,4 @@
+import { advanceDuel, crystalDuel, strike } from './crystal-duel';
 import { guardianReview, giantReview } from './spawn-preview';
 import { trajectory } from './ranged-art';
 
@@ -213,6 +214,7 @@ function debris(g,p,t,c,count,radius,reverse=false) {
 export function installGuardian(scene) {
   const c=guardianReview(scene);
   if(!c || !scene.textures.exists(key(c.theme))) return;
+  if(c.boss)return installCrystalBoss(scene,c);
   const pos=scene.board.tileXYToWorldXY(c.gx,c.gy);
   const home={x:pos.x,y:pos.y+22};
   const reduced=scene.ember.gameManager.effectPreferences?.reducedMotion;
@@ -340,6 +342,161 @@ export function installGuardian(scene) {
   scene.events.on('update',tick);
   scene.events.once('shutdown',()=>{
     scene.events.off('update',tick);
+    scene.guardianTap=null;
+  });
+}
+
+// A separate, opt-in encounter. Only the six poses and particle art are shared
+// with the automatic guardian demonstration.
+function installCrystalBoss(scene,c){
+  const camera=scene.cameras.main;
+  const at=(x,y)=>{
+    const p=scene.board.tileXYToWorldXY(x,y);
+    return {x:p.x,y:p.y};
+  };
+  const home=at(c.gx,c.gy);
+  const reduced=scene.ember.gameManager.effectPreferences?.reducedMotion;
+  const floor=scene.add.graphics().setDepth(2);
+  const body=scene.add.image(home.x,home.y+24,key(c.theme),0).setOrigin(.5,.947).setDepth(4);
+  const fx=scene.add.graphics().setDepth(5);
+  const text=(color,size)=>scene.add.text(0,0,'',{fontFamily:'sans-serif',fontSize:size+'px',
+    fontStyle:'bold',color,stroke:'#100b1e',strokeThickness:5,align:'center'}).setOrigin(.5).setDepth(6);
+  const title=text('#fbe7ff',17);
+  const hint=text('#ffdf92',16);
+  const guard=text('#ffffff',15);
+  const zoom=camera.zoom;
+  const fit=()=>camera.setZoom(Math.min(zoom,camera.height/480,camera.width/660));
+  fit();
+  scene.scale.on('resize',fit);
+  let d=crystalDuel(),last=null,origin=null,foot=home,interval=960;
+  const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+  const done=()=>d.phase==='won'||d.phase==='lost';
+  scene.guardianTap=pointer=>{
+    const player=scene.player?.container;
+    if(!player?.active || scene.game.paused)return true;
+    const p=camera.getWorldPoint(pointer.x,pointer.y);
+    if(done()){
+      if(d.age>1500){
+        d=crystalDuel();
+        foot=home;
+        last=null;
+      }
+      return true;
+    }
+    if(Math.abs(p.x-foot.x)<76 && p.y>foot.y-162 && p.y<foot.y+35){
+      const before=d.shot;
+      strike(d,distance(player,foot));
+      if(!before && d.shot){
+        interval=d.cooldown;
+        origin={x:player.x,y:player.y-12};
+      }
+      return true;
+    }
+    // Take one genuine adjacent step towards a floor tap, including on touch.
+    const move=player.moveToObject;
+    if(!move || move.isRunning || distance(p,player)<22)return true;
+    const tile=player.rexChess.tileXYZ;
+    let best=null,score=-Infinity;
+    for(let x=tile.x-1;x<=tile.x+1;x++){
+      for(let y=tile.y-1;y<=tile.y+1;y++){
+        if(!scene.mapData.sceneTiles[y]?.[x] || !scene.board.areNeighbors(tile,{x,y}))continue;
+        const center=at(x,y);
+        if(distance(center,home)<36)continue;
+        const dot=((center.x-player.x)*(p.x-player.x)+(center.y-player.y)*(p.y-player.y))/distance(center,player);
+        if(dot>score){best={x,y};score=dot;}
+      }
+    }
+    if(best && score>0)move.moveTo(best.x,best.y);
+    return true;
+  };
+  function tick(time){
+    const p=scene.player?.container;
+    const dt=last===null?0:Math.min(250,Math.max(0,time-last));
+    last=time;
+    if(!p?.active || scene.game.paused)return;
+    advanceDuel(d,dt,p);
+    const {phase,age,target,volley}=d;
+    const warning=phase==='warn',impact=phase==='impact',won=phase==='won';
+    const wake=phase==='ready'?0:phase==='rise'?clamp(age/1500):1;
+    const charge=warning?age/d.windup:0;
+    const blast=impact?age/850:0;
+    fx.clear();
+    floor.clear();
+    let pose=wake<.4?0:wake<1?1:2;
+    foot=home;
+    if(warning || impact){
+      const color=d.enraged?0xff614e:0xffac50;
+      const x=target.x,y=target.y+21;
+      if(warning){
+        floor.fillStyle(color,.18).fillCircle(x,y,d.radius);
+        floor.lineStyle(2,color,1).strokeCircle(x,y,d.radius);
+        floor.lineStyle(3,0xfff0ba,.9).strokeCircle(x,y,d.radius*(1-charge));
+      }else{
+        fx.lineStyle(4,c.light,1-blast).strokeCircle(x,y,d.radius*clamp(blast*3));
+        if(!reduced)debris(fx,{x,y},blast,c,28,d.radius);
+      }
+      if(volley){
+        pose=5;
+        for(let i=-1;i<=1;i++){
+          const u=clamp((charge-.24-.06*Math.abs(i))/.7);
+          if(warning){
+            const dx=mix(home.x+i*28,x,u);
+            const dy=mix(home.y-58,y,u)-(reduced?0:Math.sin(Math.PI*u)*51);
+            facet(fx,dx,dy,17,Math.atan2(y-home.y+58,x-home.x),c);
+          }
+        }
+      }else{
+        const f=warning?clamp((charge-.52)/.48):1-clamp((blast-.32)/.68);
+        const step=f*clamp(1-62/Math.max(1,distance(home,target)));
+        foot={x:mix(home.x,target.x,step),y:mix(home.y,target.y,step)};
+        pose=warning?3:4;
+      }
+    }
+    const {x,y}=foot;
+    if(!won)floor.fillStyle(0x110c1e,.48).fillEllipse(x,y+20,125,32);
+    body.clearTint().setPosition(x,y+24).setFrame(pose).setScale(.43+.13*wake)
+      .setFlipX(p.x>x).setAlpha(won?clamp(1-age/240):1);
+    if(d.flash && !reduced)body.setTintFill(0xffedfc);
+    else if(d.enraged)body.setTint(0xffadba);
+    if(!reduced){
+      if(phase==='rise')debris(fx,body,wake,c,40,130,true);
+      if(won)debris(fx,body,age/1550,c,110,145);
+    }
+    if(d.shot){
+      const u=d.shot.age/d.shot.duration;
+      const tx=mix(origin.x,x,u),ty=mix(origin.y,y-47,u);
+      if(d.shot.melee){
+        fx.lineStyle(5,0xffdf90,1).lineBetween(x-43,y-78,x-43+86*u,y-78+71*u);
+      }else{
+        fx.lineStyle(3,0xffdc83,.9).lineBetween(tx,ty,mix(origin.x,x,u-.14),mix(origin.y,y-47,u-.14));
+        fx.fillStyle(0xffffff).fillCircle(tx,ty,5);
+      }
+    }
+    const waiting=phase==='ready';
+    title.setPosition(x,y-(waiting?86:151)).setVisible(!done())
+      .setText(c.name+(d.enraged?'  •  Fury':''));
+    if(!waiting && !done()){
+      fx.fillStyle(0x160e22,1).fillRect(x-74,y-139,148,10);
+      fx.fillStyle(d.enraged?0xff6857:0xdb82ff,1).fillRect(x-72,y-137,144*d.hp/120,6);
+    }
+    const range=distance(p,foot);
+    const action=range>315?'Move closer':range<=98?'Blade':'Bow';
+    guard.setVisible(!waiting && !done()).setPosition(p.x,p.y+49)
+      .setColor(d.hurt?'#ff897e':'#fff4d3').setText('♥ '+d.hearts+' / 4   '+action);
+    if(!waiting && !done()){
+      fx.fillStyle(0x120e19,1).fillRect(p.x-43,p.y+61,86,6);
+      fx.fillStyle(0x86e6db,1).fillRect(p.x-42,p.y+62,84*(1-d.cooldown/interval),4);
+    }
+    const message=done()?(won?'Crown shattered':'Defeated')+(age>1500?'  •  Tap to retry':''):
+      waiting?'Tap the crystals to begin':phase==='rise'?'Wait for the crown to rise':
+      warning?(volley?'Shard volley  •  Dodge':'Ground slam  •  Move clear'):
+      impact?(d.hurt?'Hit!':distance(p,target)>=d.radius?'Clear':''):'Tap boss to attack  •  Floor to step';
+    hint.setText(message).setPosition(done()?p.x:waiting?x:p.x,done()?p.y+60:waiting?y+47:p.y+83);
+  }
+  scene.events.on('update',tick);
+  scene.events.once('shutdown',()=>{
+    scene.events.off('update',tick);
+    scene.scale.off('resize',fit);
     scene.guardianTap=null;
   });
 }

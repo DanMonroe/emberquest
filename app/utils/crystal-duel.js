@@ -1,0 +1,58 @@
+// This duel owns its clock and health. Never write to saved player attributes.
+export function crystalDuel() {
+  return {hp:120, hearts:4, phase:'ready', age:0, cooldown:0, flash:0,
+    hurt:0, shot:null, target:null, volley:true, enraged:false};
+}
+
+export function strike(d,range) {
+  if(d.phase==='ready'){
+    d.phase='rise';
+    return;
+  }
+  if(['rise','won','lost'].includes(d.phase) || d.cooldown>0 || range>315)return;
+  const melee=range<=98;
+  d.cooldown=melee?720:960;
+  d.shot={age:0,duration:melee?170:380,melee};
+}
+
+export function advanceDuel(d,delta,player) {
+  d.age+=delta;
+  d.flash=Math.max(0,d.flash-delta);
+  d.hurt=Math.max(0,d.hurt-delta);
+  d.cooldown=Math.max(0,d.cooldown-delta);
+  if(['won','lost','ready'].includes(d.phase))return;
+  function enter(phase){
+    d.phase=phase;
+    d.age=0;
+  }
+  if(d.shot){
+    d.shot.age+=delta;
+    if(d.shot.age>=d.shot.duration){
+      d.hp=Math.max(0,d.hp-(d.shot.melee?18:9));
+      d.shot=null;
+      d.flash=150;
+      if(!d.hp)return enter('won');
+    }
+  }
+  if(d.phase==='rise' && d.age>=1500)enter('rest');
+  if(d.phase==='rest' && d.age>=1100){
+    d.enraged=d.hp<=60;
+    d.target={x:player.x,y:player.y};
+    d.windup=d.enraged?1200:1750;
+    d.radius=d.volley?47:77;
+    enter('warn');
+  }else if(d.phase==='warn' && d.age>=d.windup){
+    if(Math.hypot(player.x-d.target.x,player.y-d.target.y)<d.radius){
+      d.hearts--;
+      d.hurt=460;
+      if(!d.hearts){
+        d.shot=null;
+        return enter('lost');
+      }
+    }
+    enter('impact');
+  }else if(d.phase==='impact' && d.age>=850){
+    d.volley=!d.volley;
+    enter('rest');
+  }
+}

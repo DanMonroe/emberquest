@@ -60,6 +60,7 @@ export function stairReview(scene,location=typeof window==='undefined'?null:wind
 }
 
 const guardians = [
+  { map:'cave1', kind:'crystal-boss', boss:true, x:30, y:5, gx:33, gy:5, theme:'amethyst', name:'Amethyst Sovereign', light:0xf3bdff, dark:0x9842e2 },
   { map:'m3-hut-cave', kind:'frost-guardian', x:13, y:8, gx:16, gy:7, theme:'frost', name:'Frost Guardian', light:0x84f4ff, dark:0x2172cf },
   { map:'cave1', kind:'amethyst-guardian', x:30, y:5, gx:33, gy:5, theme:'amethyst', name:'Amethyst Guardian', light:0xf3bdff, dark:0x9842e2 }
 ];

@@ -1,8 +1,43 @@
+import { advanceDuel, crystalDuel, strike } from 'emberquest/utils/crystal-duel';
 import { approach, sentinelLayout } from 'emberquest/utils/awakening-preview';
 import { withGalleon } from 'emberquest/utils/pirate-bay';
 import {module,test} from 'qunit';
 import {guardianReview,giantShipPreview,PREVIEW_HOST,PREVIEW_SPAWN_DELAY,specialSpawnPreview,findPreviewSpawn,whirlpoolShipPreview,shipPreviewBootData} from 'emberquest/utils/spawn-preview';
 module('Unit | Utility | spawn-preview',function(){
+  test('crystal boss stays opt-in and can be dodged',function(assert){
+    const scene={mapname:'cave1',ember:{debug:{art:'hd'}}};
+    const loc={hostname:PREVIEW_HOST,search:'?map=cave1&x=30&y=5&spawnpreview=crystal-boss'};
+    assert.ok(guardianReview(scene,loc).boss);
+    assert.strictEqual(guardianReview(scene,{...loc,hostname:'example.org'}),null);
+    const d=crystalDuel(), p={x:0,y:0};
+    strike(d,150);
+    advanceDuel(d,1500,p);
+    advanceDuel(d,1100,p);
+    p.x=65;
+    advanceDuel(d,1750,p);
+    assert.strictEqual(d.hearts,4);
+    advanceDuel(d,850,p);
+    advanceDuel(d,1100,p);
+    advanceDuel(d,1750,p);
+    assert.strictEqual(d.hearts,3);
+  });
+  test('blade hits harder and killing blow cancels the slam',function(assert){
+    const d=crystalDuel(), p={x:0,y:0};
+    strike(d,60);
+    advanceDuel(d,1500,p);
+    strike(d,160);
+    strike(d,60);
+    advanceDuel(d,960,p);
+    assert.strictEqual(d.hp,111);
+    strike(d,60);
+    advanceDuel(d,170,p);
+    assert.strictEqual(d.hp,93);
+    Object.assign(d,{hp:9,cooldown:0,phase:'warn',age:1600,windup:1750,volley:false});
+    strike(d,50);
+    advanceDuel(d,170,p);
+    assert.strictEqual(d.phase,'won');
+    assert.strictEqual(d.hearts,4);
+  });
   test('river preview starts upstream and remaps just the three review positions',function(assert){
     const keeps=[[35,37],[34,38],[35,38],[33,39]].map(([x,y],i)=>({agentKey:'keep',uniqueId:i+1,x,y}));
     const roster=sentinelLayout(keeps);
