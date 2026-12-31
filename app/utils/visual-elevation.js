@@ -105,9 +105,16 @@ function startStairReview(scene) {
     const camera=scene.cameras.main;
     const speed=move.speed;
     const center=scene.board.tileXYToWorldXY(21,10);
-    camera.stopFollow();
-    camera.centerOn(center.x,center.y-24);
-    const meter=scene.add.text(center.x,center.y+78,'',{
+    // Follow a stationary point so viewport changes preserve the framing.
+    const zoom=camera.zoom;
+    const focus={x:center.x,y:center.y-20};
+    camera.startFollow(focus);
+    function frame() {
+      camera.setZoom(Math.min(zoom,camera.height/280,camera.width/340));
+    }
+    frame();
+    scene.scale.on('resize',frame);
+    const meter=scene.add.text(center.x+65,center.y+80,'',{
       fontFamily:'sans-serif',fontSize:'15px',color:'#ffe19a',
       backgroundColor:'#1e1610',padding:{x:10,y:5}
     }).setOrigin(.5).setDepth(1000);
@@ -136,6 +143,8 @@ function startStairReview(scene) {
       scene.events.off('update',tick);
       scene.input.off('pointerdown',stop);
       scene.input.keyboard.off('keydown',stop);
+      scene.scale.off('resize',frame);
+      camera.setZoom(zoom);
       meter.destroy();
       move.setSpeed(speed || 400);
       camera.startFollow(actor);
@@ -143,6 +152,9 @@ function startStairReview(scene) {
     scene.events.on('update',tick);
     scene.input.once('pointerdown',stop);
     scene.input.keyboard.once('keydown',stop);
-    scene.events.once('shutdown',()=>scene.events.off('update',tick));
+    scene.events.once('shutdown',()=>{
+      scene.events.off('update',tick);
+      scene.scale.off('resize',frame);
+    });
   });
 }
