@@ -1,65 +1,25 @@
 # EmberQuest HD enemy inventory
 
-Run `node scripts/enemy-inventory.cjs > enemy-inventory.json` at the project root after installing dependencies. The JSON includes spawn coordinates and animation counts. This snapshot covers the agent pool and unique encounters at 3131039a. Map data is pinned at 2ae7f945.
+Run `node scripts/enemy-inventory.cjs > enemy-inventory.json` after installing dependencies. This static audit checks spawn pools, unique encounters and transport definitions against the registry and atlas metadata. Review visual quality separately.
 
-The 30 standard map definitions reference 96 agent keys. Of these, 63 have HD mappings with matching atlas frame names and 33 use classic artwork. The totals include actors with passive roles, structures and hazards. They exclude player transports, scenery and the legacy play fixture. Visual review and gameplay verification are separate.
+All 96 actor keys referenced by standard maps and all 38 transport configurations have HD mappings. The three gryphon configurations share a rest frame and eight flight frames. Ghost Ship is in Pirate Bay. The pirate galleon has HD art but no current standard spawn. No spawn pools were changed.
 
-## Shared upgrade queue
-
-Start with the 12 shared keys. Updating those once covers 25 of the 46 remaining map appearances.
-
-| Classic key | Maps | Map count |
-| --- | --- | ---: |
-| scorpion | m2, m2_pyramid, m13 | 3 |
-| ancientcyclop | m1, m10 | 2 |
-| bat | cave1, m3-hut-cave | 2 |
-| dwarf-fighter | m1, m3-hut | 2 |
-| dwarf-heavywarrior | m1, m3-hut | 2 |
-| dwarf-lord | m1, m3-hut | 2 |
-| dwarf-warrior | m1, m3-hut | 2 |
-| ghast | cave1, m12 | 2 |
-| green-salamander | m12, m13 | 2 |
-| sand-scuttler | m2, m2_pyramid | 2 |
-| scorpling | m2, m13 | 2 |
-| summoner | m2, m2_pyramid | 2 |
-| black-salamander | m13 | 1 |
-| camelmaster | m2 | 1 |
-| camelrider | m2 | 1 |
-| crab | m13 | 1 |
-| desert_keep | m2 | 1 |
-| dustdevil | m2 | 1 |
-| dwarf-guard | m3-hut | 1 |
-| dwarf-runesmith | m3-hut | 1 |
-| electric-myriapod | icecave | 1 |
-| elemental-genie | m2 | 1 |
-| fencer | m12 | 1 |
-| ghost-ship | m12 | 1 |
-| goblin-rider | m10 | 1 |
-| goblin-rocrider | m1 | 1 |
-| goliath | m10 | 1 |
-| hydra-green | m12 | 1 |
-| keep | m10 | 1 |
-| lich | arena | 1 |
-| saurian-warrior | m12 | 1 |
-| sunfollower | m2_pyramid | 1 |
-| tentacle | m2 | 1 |
-
-## Map coverage
+## Map roster
 
 | ID | Map | HD keys | Classic keys |
 | --- | --- | --- | --- |
 | final | Marauder Hideout | armored-myriapod, blasphemists, bloodbat, chaos-hero, elemental-fireghost, elemental-firewisp, fireslicer, flappers, general, goblin-impaler, hellhound, lesser-demon, red-salamander, shaman, siegetrooper, winged-demon, wyvern-black | — |
-| cave1 | Cave of Arrrrgh | armored-myriapod, myriapod, spider | bat, ghast |
+| cave1 | Cave of Arrrrgh | armored-myriapod, bat, ghast, myriapod, spider | — |
 | castle | Royal Castle | humanoid_peasant | — |
 | cemetery | Hill Cemetery | ghost, skeleton, zombie-wose | — |
-| icecave | Do you want to build a Yeti? | icecrab, yeti | electric-myriapod |
+| icecave | Do you want to build a Yeti? | electric-myriapod, icecrab, yeti | — |
 | igloo | Igloo | — | — |
-| m1 | The Highlands | bear, elemental-golem, elemental-wave, giant-mudcrawler, great-owl, mudcrawler, piranha, rabbit, seaserpent, white-rabbit, yeti, young-cuttlefish, young-piranha | ancientcyclop, dwarf-fighter, dwarf-heavywarrior, dwarf-lord, dwarf-warrior, goblin-rocrider |
-| m2 | Desolate Mountains | — | camelmaster, camelrider, desert_keep, dustdevil, elemental-genie, sand-scuttler, scorpion, scorpling, summoner, tentacle |
-| m2_pyramid | Lost Pyramid | fireslicer | sand-scuttler, scorpion, summoner, sunfollower |
+| m1 | The Highlands | ancientcyclop, bear, dwarf-fighter, dwarf-heavywarrior, dwarf-lord, dwarf-warrior, elemental-golem, elemental-wave, giant-mudcrawler, goblin-rocrider, great-owl, mudcrawler, piranha, rabbit, seaserpent, white-rabbit, yeti, young-cuttlefish, young-piranha | — |
+| m2 | Desolate Mountains | camelmaster, camelrider, desert_keep, dustdevil, elemental-genie, sand-scuttler, scorpion, scorpling, summoner, tentacle | — |
+| m2_pyramid | Lost Pyramid | fireslicer, sand-scuttler, scorpion, summoner, sunfollower | — |
 | m3 | Scarstone Mountains | bear, direwolf, elemental-wave, giant-piranha, great-owl, humanoid_bandit, humanoid_outlaw, icecrab, owl, piranha, rabbit, white-rabbit, young-cuttlefish, young-piranha | — |
-| m3-hut | Chilly Cabin | — | dwarf-fighter, dwarf-guard, dwarf-heavywarrior, dwarf-lord, dwarf-runesmith, dwarf-warrior |
-| m3-hut-cave | Secret Cave | — | bat |
+| m3-hut | Chilly Cabin | dwarf-fighter, dwarf-guard, dwarf-heavywarrior, dwarf-lord, dwarf-runesmith, dwarf-warrior | — |
+| m3-hut-cave | Secret Cave | bat | — |
 | m4 | The Meadows | bear, dog, humanoid_bandit, humanoid_footpad, humanoid_outlaw, rabbit, spider, wose-sapling | — |
 | m4-cabin | Meadow Cabin | humanoid_peasant | — |
 | m5 | Silverwood Forest | bear, dog, elemental-firewisp, elemental-golem, hellhound, mudcrawler, myriapod, rabbit, spider, wose-elder, wose-sapling, wose-shaman | — |
@@ -69,19 +29,19 @@ Start with the 12 shared keys. Updating those once covers 25 of the 46 remaining
 | m8-cabin | Hilltop Cabin | elf-fighter | — |
 | m9 | Sea of Misdirection | bear, dog, elemental-wave, giant-piranha, kraken, merfolk-fighter, merfolk-siren, piranha, rabbit, spider, whirlpool, whirlpoolinner, young-piranha | — |
 | m9-castle | Submariner | elemental-wave, merfolk-fighter, merfolk-siren | — |
-| m10 | Frostwood | bear, direwolf, goblin-impaler, great-owl, owl, rabbit, white-rabbit, youngcyclop | ancientcyclop, goblin-rider, goliath, keep |
+| m10 | Frostwood | ancientcyclop, bear, direwolf, goblin-impaler, goblin-rider, goliath, great-owl, keep, owl, rabbit, white-rabbit, youngcyclop | — |
 | m11 | Ember Forest | elemental-vine-beast, elf-archer, elf-fighter, eyestalk, seaserpent, wose-elder, wose-sapling, wose-shaman, young-eyestalk | — |
-| m12 | Pirate Bay | bear, dog, elemental-wave, giant-mudcrawler, giant-piranha, humanoid_bandit, humanoid_footpad, humanoid_outlaw, mudcrawler, piranha, rabbit, spider, young-cuttlefish, young-piranha | fencer, ghast, ghost-ship, green-salamander, hydra-green, saurian-warrior |
-| m13 | Wandering Islands | armored-myriapod, elemental-wave, mudcrawler, piranha, young-cuttlefish, young-piranha | black-salamander, crab, green-salamander, scorpion, scorpling |
+| m12 | Pirate Bay | bear, dog, elemental-wave, fencer, ghast, ghost-ship, giant-mudcrawler, giant-piranha, green-salamander, humanoid_bandit, humanoid_footpad, humanoid_outlaw, hydra-green, mudcrawler, piranha, rabbit, saurian-warrior, spider, young-cuttlefish, young-piranha | — |
+| m13 | Wandering Islands | armored-myriapod, black-salamander, crab, elemental-wave, green-salamander, mudcrawler, piranha, scorpion, scorpling, young-cuttlefish, young-piranha | — |
 | smallcabin | Tight Quarters | — | — |
-| arena | Arena | — | lich |
+| arena | Arena | lich | — |
 | intro | intro | — | — |
 | intro2 | Castle Grounds North | young-ogre | — |
 | intro3 | Castle Island | dog | — |
 | play | play | spider, young-ogre | — |
 
-The play fixture has an object instead of the agent group array expected by the spawner. Its entries are listed only for reference.
+The legacy play fixture uses an object instead of the expected array. Its entries are excluded from the standard map count. Counts include hazards and structures.
 
-## Registry keys without a standard map reference
+## Classic keys outside standard spawns
 
-pirate, dreadbat, lieutenant, horseman, wizard, hydra-black, weasadillo, shadow, wraith, blue-salamander. Check for other uses before making changes.
+dreadbat, lieutenant, horseman, wizard, hydra-black, weasadillo, shadow, wraith, blue-salamander.

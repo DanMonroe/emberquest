@@ -3,6 +3,7 @@ const fs = require('node:fs');
 const read = p => fs.readFileSync(p, 'utf8');
 const clean = s => s.replace(/\/\*[^]*?\*\/|\/\/[^\n]*/g, '');
 const val = (s, key) => s.match(new RegExp('\\b'+key+'\\s*:\\s*[\\x27"]([^\\x27"]+)'))?.[1];
+const transports = {};
 const groups = {};
 const maps = [];
 const encounters = [];
@@ -25,7 +26,7 @@ async function audit() {
     const asset = getHDArt(textures,{hdArt},'hd');
     const role = /^whirlpool/.test(key) ? 'Hazard' : /^(desert_)?keep$/.test(key) ? 'Structure' : 'Character';
     const frames = {}, missing = [];
-    for(const [,kind,s] of block.matchAll(/\b(rest|attack|range|ranged)\s*:\s*\{([^}]+)\}/g)) {
+    for(const [,kind,s] of block.matchAll(/\b(rest|attack|range|ranged|death)\s*:\s*\{([^}]+)\}/g)) {
       const start=Number(s.match(/start:\s*(\d+)/)?.[1]), end=Number(s.match(/end:\s*(\d+)/)?.[1]);
       if(Number.isFinite(start+end)) frames[kind]=end-start+1;
       if(asset && !asset.rotationPeriodMs)for(let n=start;n<=end;n++){
@@ -34,6 +35,20 @@ async function audit() {
       }
     }
     groups[key]={key,missing,name:val(block,'name')||key,role,art:missing.length?'Check':asset?'HD':hdArt?'Check':'Classic',hdArt,atlas:asset?.key,frames,maps:[]};
+  }
+  // Mounts and rescue transports live outside the enemy spawn pool.
+  for (const block of clean(read("app/services/transport-pool.js")).split("this.transportpool.set('").slice(1)) {
+    const key = block.split("'")[0];
+    const hdArt = val(block,"hdArt");
+    const asset = getHDArt(textures,{hdArt},"hd");
+    const missing = [];
+    for(const [,prefix,start,end] of block.matchAll(/prefix: '([^']+)', start: (\d+), end: (\d+)/g)) {
+      for(let n=Number(start);n<=Number(end);n++) {
+        const frame=prefix+n+".png";
+        if(!asset || !textures.get(asset.key).has(frame))missing.push(frame);
+      }
+    }
+    transports[key]={hdArt,art:!hdArt?"Classic":!asset||missing.length?"Check":"HD",missing};
   }
   const ids = [...new Set(Array.from(read('app/services/map.js').matchAll(/tiledata\/([\w-]+)'/g),m=>m[1]))];
   for(const id of ids) {
@@ -57,6 +72,6 @@ async function audit() {
     for(const key of keys)if(!objectGroup)groups[key].maps.push(id);
     maps.push({id,name,keys:[...keys].sort(),objectGroup});
   }
-  console.log(JSON.stringify({groups,maps,encounters},null,2));
+  console.log(JSON.stringify({groups,maps,encounters,transports},null,2));
 }
 audit().catch(e=>{console.error(e);process.exitCode=1;});

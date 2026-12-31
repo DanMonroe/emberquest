@@ -327,6 +327,7 @@ export default class TransportPoolService extends Service {
 
     this.transportpool.set('gryphon_1',
       Object.assign(Object.assign({}, this.baseTransport), {
+        hdArt: 'hd-expedition-gryphon',
         id: 9902,
         speed: 200,
         scale: 1.5,
@@ -484,6 +485,7 @@ export default class TransportPoolService extends Service {
     // Gryphon rescues (original: 9902)
     this.transportpool.set('rescue_gryphon_1',
       Object.assign(Object.assign({}, this.baseTransport), {
+        hdArt: 'hd-expedition-gryphon',
         id: 19902,
         speed: 200,
         scale: 1.5,
@@ -499,6 +501,7 @@ export default class TransportPoolService extends Service {
     );
     this.transportpool.set('rescue_gryphon_2',
       Object.assign(Object.assign({}, this.baseTransport), {
+        hdArt: 'hd-expedition-gryphon',
         id: 29902,
         speed: 200,
         scale: 1.5,

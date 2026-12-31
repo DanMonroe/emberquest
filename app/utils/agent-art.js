@@ -1,3 +1,4 @@
+import { EXPEDITION_HD_ART } from './expedition-art';
 import { ICEWILDE_HD_ART } from './icewilde-art';
 import { VOLCANIC_HD_ART } from './volcanic-art';
 import { CATCHUP_HD_ART } from './catchup-art';
@@ -38,6 +39,7 @@ const HD_ART = {
   'hd-merfolk-siren': {key:'hd-merfolk',scale:4,frames:["merfolk/siren/siren1.png","merfolk/siren/siren-magic-1.png","merfolk/siren/siren-magic-2.png"]},
   'hd-merfolk-fighter': {key:'hd-merfolk',scale:4,frames:["merfolk/fighter/fighter1.png","merfolk/fighter/fighter-attack-1.png","merfolk/fighter/fighter-attack-2.png","merfolk/fighter/fighter-attack-3.png","merfolk/fighter/fighter-attack-4.png","merfolk/fighter/fighter-attack-5.png","merfolk/fighter/fighter-attack-6.png"]},
   [WHIRLPOOL_HD_TEXTURE]: {key:WHIRLPOOL_HD_TEXTURE,frames:WHIRLPOOL_HD_FRAMES,scale:2.5,rotationPeriodMs:WHIRLPOOL_ROTATION_MS},
+  ...EXPEDITION_HD_ART,
   ...CATCHUP_HD_ART,
   ...VOLCANIC_HD_ART,
   ...ICEWILDE_HD_ART,

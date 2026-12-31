@@ -1,3 +1,4 @@
+import { EXPEDITION_HD_ART } from 'emberquest/utils/expedition-art';
 import { ICEWILDE_HD_ART } from 'emberquest/utils/icewilde-art';
 import { VOLCANIC_HD_ART } from 'emberquest/utils/volcanic-art';
 import { CATCHUP_HD_ART } from 'emberquest/utils/catchup-art';
@@ -88,6 +89,19 @@ module('Unit | Utility | agent-art', function() {
       assert.strictEqual(getHDArt({...textures,get:()=>({has:()=>false})},config,'hd'),null);
     }
   });
+  test('expedition artwork includes flight, enemy ships and classic fallback', function(assert) {
+    assert.strictEqual(Object.keys(EXPEDITION_HD_ART).length, 35);
+    assert.strictEqual(EXPEDITION_HD_ART['hd-expedition-gryphon'].frames.length, 9);
+    assert.strictEqual(EXPEDITION_HD_ART['hd-expedition-ghost-ship'].frames.length, 3);
+    assert.deepEqual(EXPEDITION_HD_ART['hd-expedition-pirate'].frames, ['ships/pirate-galleon1.png']);
+    for (const [hdArt, asset] of Object.entries(EXPEDITION_HD_ART)) {
+      const textures = { exists: key => key === asset.key, get: () => ({ has: name => asset.frames.includes(name) }) };
+      assert.strictEqual(getHDArt(textures, {hdArt}, 'hd'), asset);
+      assert.strictEqual(getHDArt(textures, {hdArt}, 'classic'), null);
+      assert.strictEqual(getHDArt({...textures, get: () => ({has: () => false})}, {hdArt}, 'hd'), null);
+    }
+  });
+
   test('animation timing is unchanged in HD', function(assert) {
     const config = {key: 'young-ogreattack', rate: 12, start: 1, end: 5, delays: {frameNum: 3, delay:300}};
     assert.deepEqual(enemyAnimation(config,true), {...config,key:'hd-young-ogreattack'});

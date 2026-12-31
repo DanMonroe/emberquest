@@ -102,6 +102,7 @@ export default class AgentPoolService extends Service {
     baseAgentclone = Object.assign({}, this.baseAgent);
     this.agentpool.set('pirate',
       Object.assign(baseAgentclone, {
+        hdArt: 'hd-expedition-pirate',
         id: agentId++,
         name: 'Pirate',
         hasMelee: false,
@@ -130,6 +131,7 @@ export default class AgentPoolService extends Service {
     baseAgentclone = Object.assign({}, this.baseAgent);
     this.agentpool.set('ghost-ship',
       Object.assign(baseAgentclone, {
+        hdArt: 'hd-expedition-ghost-ship',
         id: agentId++,
         name: 'Ghost Ship',
         hasMelee: false,
@@ -158,6 +160,7 @@ export default class AgentPoolService extends Service {
     baseAgentclone = Object.assign({}, this.baseAgent);
     this.agentpool.set('keep',
       Object.assign(baseAgentclone, {
+        hdArt: 'hd-expedition-keep',
         id: agentId++,
         name: 'Keep',
         hasMelee: false,
@@ -186,6 +189,7 @@ export default class AgentPoolService extends Service {
     baseAgentclone = Object.assign({}, this.baseAgent);
     this.agentpool.set('desert_keep',
       Object.assign(baseAgentclone, {
+        hdArt: 'hd-expedition-desert_keep',
         id: agentId++,
         name: 'Desert Keep',
         hasMelee: false,
@@ -213,6 +217,7 @@ export default class AgentPoolService extends Service {
     baseAgentclone = Object.assign({}, this.baseAgent);
     this.agentpool.set('bat',
       Object.assign(baseAgentclone, {
+        hdArt: 'hd-expedition-bat',
         id: agentId++,
         name: 'Bat',
         flagAttributes: {
@@ -275,6 +280,7 @@ export default class AgentPoolService extends Service {
     baseAgentclone = Object.assign({}, this.baseAgent);
     this.agentpool.set('goliath',
       Object.assign(baseAgentclone, {
+        hdArt: 'hd-expedition-goliath',
         id: agentId++,
         name: 'Goliath',
         offsets: {
@@ -293,6 +299,7 @@ export default class AgentPoolService extends Service {
     baseAgentclone = Object.assign({}, this.baseAgent);
     this.agentpool.set('ancientcyclop',
       Object.assign(baseAgentclone, {
+        hdArt: 'hd-expedition-ancientcyclop',
         id: agentId++,
         name: 'Ancient Cyclop',
         animeframes: {
@@ -363,6 +370,7 @@ export default class AgentPoolService extends Service {
     baseAgentclone = Object.assign({}, this.baseAgent);
     this.agentpool.set('camelmaster',
       Object.assign(baseAgentclone, {
+        hdArt: 'hd-expedition-camelmaster',
         id: agentId++,
         name: 'Camel Master',
         animeframes: {
@@ -378,6 +386,7 @@ export default class AgentPoolService extends Service {
     baseAgentclone = Object.assign({}, this.baseAgent);
     this.agentpool.set('camelrider',
       Object.assign(baseAgentclone, {
+        hdArt: 'hd-expedition-camelrider',
         id: agentId++,
         name: 'Camel Rider',
         animeframes: {
@@ -393,6 +402,7 @@ export default class AgentPoolService extends Service {
     baseAgentclone = Object.assign({}, this.baseAgent);
     this.agentpool.set('fencer',
       Object.assign(baseAgentclone, {
+        hdArt: 'hd-expedition-fencer',
         id: agentId++,
         name: 'Fencer',
         animeframes: {
@@ -491,6 +501,7 @@ export default class AgentPoolService extends Service {
     // Desert
     this.agentpool.set('summoner',
       Object.assign(baseAgentclone, {
+        hdArt: 'hd-expedition-summoner',
         id: agentId++,
         name: 'Summoner',
         animeframes: {
@@ -508,6 +519,7 @@ export default class AgentPoolService extends Service {
     // Desert
     this.agentpool.set('sunfollower',
       Object.assign(baseAgentclone, {
+        hdArt: 'hd-expedition-sunfollower',
         id: agentId++,
         name: 'Sun Follower',
         animeframes: {
@@ -555,6 +567,7 @@ export default class AgentPoolService extends Service {
     baseAgentclone = Object.assign({}, this.baseAgent);
     this.agentpool.set('hydra-green',
       Object.assign(baseAgentclone, {
+        hdArt: 'hd-expedition-hydra-green',
         id: agentId++,
         name: 'Green Hydra',
         animeframes: {
@@ -676,6 +689,7 @@ export default class AgentPoolService extends Service {
     baseAgentclone = Object.assign({}, this.baseAgent);
     this.agentpool.set('crab',
       Object.assign(baseAgentclone, {
+        hdArt: 'hd-expedition-crab',
         id: agentId++,
         name: 'Crab',
         animeframes: {
@@ -768,6 +782,7 @@ export default class AgentPoolService extends Service {
     baseAgentclone = Object.assign({}, this.baseAgent);
     this.agentpool.set('electric-myriapod',
       Object.assign(baseAgentclone, {
+        hdArt: 'hd-expedition-electric-myriapod',
         id: agentId++,
         name: 'Electric Myriapod',
         animeframes: {
@@ -904,6 +919,7 @@ export default class AgentPoolService extends Service {
     baseAgentclone = Object.assign({}, this.baseAgent);
     this.agentpool.set('dwarf-fighter',
       Object.assign(baseAgentclone, {
+        hdArt: 'hd-expedition-dwarf-fighter',
         id: agentId++,
         name: 'Dwarf Fighter',
         animeframes: {
@@ -916,6 +932,7 @@ export default class AgentPoolService extends Service {
     baseAgentclone = Object.assign({}, this.baseAgent);
     this.agentpool.set('dwarf-guard',
       Object.assign(baseAgentclone, {
+        hdArt: 'hd-expedition-dwarf-guard',
         id: agentId++,
         name: 'Dwarf Guard',
         animeframes: {
@@ -928,6 +945,7 @@ export default class AgentPoolService extends Service {
     baseAgentclone = Object.assign({}, this.baseAgent);
     this.agentpool.set('dwarf-heavywarrior',
       Object.assign(baseAgentclone, {
+        hdArt: 'hd-expedition-dwarf-heavywarrior',
         id: agentId++,
         name: 'Dwarf Heavy Warrior',
         animeframes: {
@@ -940,6 +958,7 @@ export default class AgentPoolService extends Service {
     baseAgentclone = Object.assign({}, this.baseAgent);
     this.agentpool.set('dwarf-lord',
       Object.assign(baseAgentclone, {
+        hdArt: 'hd-expedition-dwarf-lord',
         id: agentId++,
         name: 'Dwarf Lord',
         animeframes: {
@@ -952,6 +971,7 @@ export default class AgentPoolService extends Service {
     baseAgentclone = Object.assign({}, this.baseAgent);
     this.agentpool.set('dwarf-warrior',
       Object.assign(baseAgentclone, {
+        hdArt: 'hd-expedition-dwarf-warrior',
         id: agentId++,
         name: 'Dwarf Warrior',
         animeframes: {
@@ -964,6 +984,7 @@ export default class AgentPoolService extends Service {
     baseAgentclone = Object.assign({}, this.baseAgent);
     this.agentpool.set('dwarf-runesmith',
       Object.assign(baseAgentclone, {
+        hdArt: 'hd-expedition-dwarf-runesmith',
         id: agentId++,
         name: 'Dwarf Runesmith',
         animeframes: {
@@ -1029,6 +1050,7 @@ export default class AgentPoolService extends Service {
     baseAgentclone = Object.assign({}, this.baseAgent);
     this.agentpool.set('elemental-genie',
       Object.assign(baseAgentclone, {
+        hdArt: 'hd-expedition-elemental-genie',
         id: agentId++,
         name: 'Genie',
         animeframes: {
@@ -1062,6 +1084,7 @@ export default class AgentPoolService extends Service {
     baseAgentclone = Object.assign({}, this.baseAgent);
     this.agentpool.set('dustdevil',
       Object.assign(baseAgentclone, {
+        hdArt: 'hd-expedition-dustdevil',
         id: agentId++,
         name: 'Dustdevil',
         flagAttributes: {
@@ -1191,6 +1214,7 @@ export default class AgentPoolService extends Service {
     baseAgentclone = Object.assign({}, this.baseAgent);
     this.agentpool.set('lich',
       Object.assign(baseAgentclone, {
+        hdArt: 'hd-expedition-lich',
         id: agentId++,
         name: 'Lich',
         animeframes: {
@@ -1267,6 +1291,7 @@ export default class AgentPoolService extends Service {
     baseAgentclone = Object.assign({}, this.baseAgent);
     this.agentpool.set('goblin-rider',
       Object.assign(baseAgentclone, {
+        hdArt: 'hd-expedition-goblin-rider',
         id: agentId++,
         name: 'Goblin Wolf Rider',
         animeframes: {
@@ -1281,6 +1306,7 @@ export default class AgentPoolService extends Service {
     baseAgentclone = Object.assign({}, this.baseAgent);
     this.agentpool.set('goblin-rocrider',
       Object.assign(baseAgentclone, {
+        hdArt: 'hd-expedition-goblin-rocrider',
         id: agentId++,
         name: 'Goblin Roc Rider',
         animeframes: {
@@ -1420,6 +1446,7 @@ export default class AgentPoolService extends Service {
     baseAgentclone = Object.assign({}, this.baseAgent);
     this.agentpool.set('black-salamander',
       Object.assign(baseAgentclone, {
+        hdArt: 'hd-expedition-black-salamander',
         id: agentId++,
         name: 'Black Salamander',
         animeframes: {
@@ -1448,6 +1475,7 @@ export default class AgentPoolService extends Service {
     baseAgentclone = Object.assign({}, this.baseAgent);
     this.agentpool.set('green-salamander',
       Object.assign(baseAgentclone, {
+        hdArt: 'hd-expedition-green-salamander',
         id: agentId++,
         name: 'Green Salamander',
         animeframes: {
@@ -1481,6 +1509,7 @@ export default class AgentPoolService extends Service {
     // swamp
     this.agentpool.set('saurian-warrior',
       Object.assign(baseAgentclone, {
+        hdArt: 'hd-expedition-saurian-warrior',
         id: agentId++,
         name: 'Saurian Warrior',
         animeframes: {
@@ -1497,6 +1526,7 @@ export default class AgentPoolService extends Service {
     // Desert
     this.agentpool.set('sand-scuttler',
       Object.assign(baseAgentclone, {
+        hdArt: 'hd-expedition-sand-scuttler',
         id: agentId++,
         name: 'Sand Scuttler',
         animeframes: {
@@ -1512,6 +1542,7 @@ export default class AgentPoolService extends Service {
     baseAgentclone = Object.assign({}, this.baseAgent);
     this.agentpool.set('scorpion',
       Object.assign(baseAgentclone, {
+        hdArt: 'hd-expedition-scorpion',
         id: agentId++,
         name: 'Scorpion',
         animeframes: {
@@ -1527,6 +1558,7 @@ export default class AgentPoolService extends Service {
     baseAgentclone = Object.assign({}, this.baseAgent);
     this.agentpool.set('scorpling',
       Object.assign(baseAgentclone, {
+        hdArt: 'hd-expedition-scorpling',
         id: agentId++,
         name: 'Scorpling',
         animeframes: {
@@ -1543,6 +1575,7 @@ export default class AgentPoolService extends Service {
     baseAgentclone = Object.assign({}, this.baseAgent);
     this.agentpool.set('tentacle',
       Object.assign(baseAgentclone, {
+        hdArt: 'hd-expedition-tentacle',
         id: agentId++,
         name: 'Deep Tentacle',
         flagAttributes: {
@@ -1638,6 +1671,7 @@ export default class AgentPoolService extends Service {
     baseAgentclone = Object.assign({}, this.baseAgent);
     this.agentpool.set('ghast',
       Object.assign(baseAgentclone, {
+        hdArt: 'hd-expedition-ghast',
         id: agentId++,
         name: 'Ghast',
         animeframes: {
