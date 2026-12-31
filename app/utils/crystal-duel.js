@@ -1,6 +1,6 @@
 // This duel owns its clock and health. Never write to saved player attributes.
 export function crystalDuel(profile) {
-  return {profile,frozen:0,hp:profile?.stages?45:120, hearts:4, phase:'ready', age:0, cooldown:0, flash:0,
+  return {profile,rooted:0,frozen:0,hp:profile?.stages?45:120, hearts:4, phase:'ready', age:0, cooldown:0, flash:0,
     hurt:0, shot:null, target:null, volley:true, enraged:false};
 }
 
@@ -20,6 +20,7 @@ export function advanceDuel(d,delta,player,home,visible=false) {
     }
     return;
   }
+  d.rooted=Math.max(0,d.rooted-delta);
   d.frozen=Math.max(0,d.frozen-delta);
   d.age+=delta;
   d.flash=Math.max(0,d.flash-delta);
@@ -52,6 +53,7 @@ export function advanceDuel(d,delta,player,home,visible=false) {
     if(d.hit){
       d.hearts--;
       d.hurt=460;
+      if(d.hearts && !d.volley && d.profile?.kind==='rootwarden')d.rooted=1250;
       if(d.hearts && d.profile?.kind==='frost-boss')d.frozen=d.volley?950:1450;
       if(!d.hearts){
         d.shot=null;

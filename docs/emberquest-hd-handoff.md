@@ -137,3 +137,19 @@ Dec 31 — Dan requested proximity awakening. Within 140 world pixels of the dor
 Dan wants one consolidated review later. Refer to the [preview checklist](emberquest-hd-preview-checklist.md) for Silverwood, Lost Pyramid, Embattled Cliffs, Pirate Bay and the Desert. Each uses a temporary duel with the Sovereign's 140 world pixel range and current sight requirement. The wreck starts aboard frigate 1202. Named HD reviews suppress ordinary agents and uniques. No items or persistent rewards. These are first-pass effects and existing HD actors with procedural resting forms. Check the terrain blend, fog, movement, boarding, combat timing and touch targets in live play before approval. Node checks covered logic and mocked scenes with atlas frame lists. No live visual sign-off.
 
 The two original automatic demos remain available. The separate frost-boss duel freezes weapon use on hits. The sentinel-boss duel uses galley 1001 with manual sailing, three sequential enemies and four shared hearts. All eight are draft-only. A simulated scene reached the third Sentinel victory. Check physical controls, fog and art in final review.
+
+### Duel effects and reward concepts
+Effects use the existing sound sprite and mute/volume controls. Frost disables attacks briefly. The Rootwarden's heavy hit blocks tap movement for 1.25 seconds while attacks remain available. A heavy hit pushes away from Scree-Eye, the Bastion and Sentinels, or pulls toward the frigate when an adjacent visible travel tile is available. Verify against actual movement, fog and blockers. These are HD draft effects only.
+
+Victory names below are temporary feedback. Proposed powers are design notes for balance review. No awards, equipment, saves or stats change.
+
+| Review | Trophy | Possible power |
+| --- | --- | --- |
+| crystal-boss | Prism Bow | Split a charged shot between two targets. |
+| frost-boss | Rimeguard | Shorten the next weapon freeze. |
+| sentinel-boss | Riverstone Keel | Resist one tidal push while aboard. |
+| rootwarden | Briar Knot | Break the first snare in a fight. |
+| sun-guardian | Sun Disc | Reveal a hidden marking in a lit chamber. |
+| scree-eye | Crag Boots | Brace against the first knockback. |
+| drowned-frigate | Ghost Anchor | Cancel one undertow per voyage. |
+| dune-bastion | Sandglass | Extend the next heavy attack warning. |

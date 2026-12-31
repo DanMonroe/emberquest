@@ -29,3 +29,6 @@ Keep this list in play order. Leave each box open until Dan reports reviewing it
 
 - [ ] [Frost Guardian duel](https://deploy-preview-42--eager-shaw-5f97a8.netlify.app/play?map=m3-hut-cave&x=13&y=8&spawnpreview=frost-boss) — Approach (16,8) from (13,8). Take an ice hit and move during the weapon freeze.
 - [ ] [Sleeping Sentinels duel](https://deploy-preview-42--eager-shaw-5f97a8.netlify.app/play?map=m10&x=30&y=37&spawnpreview=sentinel-boss) — Sail from (30,37) toward (33,39), (35,37), then (37,38). Check each reveal with fog on, shared hearts and full retry.
+
+### Consolidated duel review
+For all eight encounters, check the approach at normal zoom and with fog enabled. Confirm no premature name or wake, a readable windup, dodge and hit outcomes, victory trophy, loss and retry. Repeat with effects muted and reduced motion enabled. On touch, test the root snare, ice lock, forced movement near obstacles, sea boarding and Sentinel stage transitions. Check that the original demos, ordinary maps and saved inventory remain unchanged.

@@ -132,6 +132,16 @@ module('Unit | Utility | spawn-preview',function(){
     advanceDuel(d,100,p,p,true);
     assert.strictEqual(d.phase,'rise');
   });
+  test('roots restrict steps briefly but leave attacks available',function(assert){
+    const d=crystalDuel({kind:'rootwarden'}),p={x:0,y:0};
+    Object.assign(d,{phase:'warn',volley:false,windup:20,radius:50,target:p});
+    advanceDuel(d,20,p);
+    assert.strictEqual(d.rooted,1250);
+    strike(d,80);
+    assert.ok(d.shot);
+    advanceDuel(d,1250,p);
+    assert.strictEqual(d.rooted,0);
+  });
   test('river preview starts upstream and remaps just the three review positions',function(assert){
     const keeps=[[35,37],[34,38],[35,38],[33,39]].map(([x,y],i)=>({agentKey:'keep',uniqueId:i+1,x,y}));
     const roster=sentinelLayout(keeps);
