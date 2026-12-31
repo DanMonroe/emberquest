@@ -52,7 +52,9 @@ export default class Chest {
     const chest = this.scene.add.sprite(chestObj.x, chestObj.y, texture);
 
     // The HD source is exactly 4× the original logical frame dimensions.
-    chest.setScale(spriteConfig.scale / (useHD ? 4 : 1));
+    // The royal cache fills most of one hex, including its open-lid pose.
+    const artScale = regional && theme === 'scarab' ? 2.5 : 1;
+    chest.setScale(spriteConfig.scale * artScale / (useHD ? 4 : 1));
     chest.type = this.scene.ember.constants.SHAPE_TYPE_CHEST;
     this.animKeys = [];
     spriteConfig.animeframes.forEach((animation, index) => {
@@ -111,7 +113,8 @@ export default class Chest {
     } else chest.anims.play(this.found ? this.animKeys[1] : this.animKeys[0]);
 
     // Physics measures source pixels before sprite scaling. Preserve the old body.
-    this.sprite.body.setSize(useHD ? 80 : 20, useHD ? 80 : 20);
+    const pickupSize = (useHD ? 80 : 20) / artScale;
+    this.sprite.body.setSize(pickupSize, pickupSize, true);
 
     this.scene.add.existing(this.sprite);
 
