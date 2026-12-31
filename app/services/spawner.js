@@ -1,3 +1,4 @@
+import { sentinelLayout } from 'emberquest/utils/awakening-preview';
 import Service from '@ember/service';
 import { inject as service } from '@ember/service';
 import { tracked } from '@glimmer/tracking';
@@ -223,7 +224,8 @@ export default class SpawnerService extends Service {
   spawnUniques() {
     if(guardianReview(this.scene)) return;
     if (this.uniques && this.uniques.agents && this.uniques.agents.length > 0) {
-      this.uniques.agents.forEach(unique => {
+      const roster=giantReview(this.scene)?sentinelLayout(this.uniques.agents):this.uniques.agents;
+      roster.forEach(unique => {
         let agentConfig = this.agentPool.getAgentConfig(unique.agentKey);
         // console.log('unique agentConfig ', agentConfig)
 

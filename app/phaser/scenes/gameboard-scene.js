@@ -1,4 +1,4 @@
-import { loadAwakenings, installGuardian, dressKeep } from 'emberquest/utils/awakening-preview';
+import { loadAwakenings, installGuardian, dressKeep, installPass, sailToPass } from 'emberquest/utils/awakening-preview';
 import { installElevation } from 'emberquest/utils/visual-elevation';
 import { loadScore, installScore } from 'emberquest/utils/combat-score';
 import { previewWeb } from 'emberquest/utils/ranged-art';
@@ -197,6 +197,7 @@ export class GameboardScene extends Phaser.Scene {
     this.createSprites();
     this.createGameManager();
     installGuardian(this);
+    sailToPass(this);
     this.boardExperiments();
     this.ember.saveSceneData(this);
 
@@ -697,6 +698,7 @@ export class GameboardScene extends Phaser.Scene {
       }
     }
 
+    installPass(this);
     // Insert the effects after the registered artwork but before board/fog,
     // so even the original fog polygons remain above it.
     this.castleEffects = null;

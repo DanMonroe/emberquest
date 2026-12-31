@@ -1,7 +1,18 @@
+import { approach, sentinelLayout } from 'emberquest/utils/awakening-preview';
 import { withGalleon } from 'emberquest/utils/pirate-bay';
 import {module,test} from 'qunit';
 import {guardianReview,giantShipPreview,PREVIEW_HOST,PREVIEW_SPAWN_DELAY,specialSpawnPreview,findPreviewSpawn,whirlpoolShipPreview,shipPreviewBootData} from 'emberquest/utils/spawn-preview';
 module('Unit | Utility | spawn-preview',function(){
+  test('river preview starts upstream and remaps just the three review positions',function(assert){
+    const keeps=[[35,37],[34,38],[35,38],[33,39]].map(([x,y],i)=>({agentKey:'keep',uniqueId:i+1,x,y}));
+    const roster=sentinelLayout(keeps);
+    assert.deepEqual(roster.map(u=>[u.x,u.y]),[[35,37],[37,38],[33,39]]);
+    assert.strictEqual(keeps.length,4);
+    assert.strictEqual(keeps[2].x,35);
+    assert.deepEqual(giantShipPreview(PREVIEW_HOST,'m10','river-giants','hd'),{x:26,y:38,transportId:1001});
+    assert.deepEqual(approach[0],[27,38]);
+    assert.deepEqual(approach[approach.length-1],[32,37]);
+  });
   test('awakenings only run in the designated HD draft scenes',function(assert){
     const scene={mapname:'cave1',ember:{debug:{art:'hd'}}};
     const loc={hostname:PREVIEW_HOST,search:'?map=cave1&x=30&y=5&spawnpreview=amethyst-guardian'};

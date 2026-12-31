@@ -6,36 +6,150 @@ const mix = (a,b,t) => a+(b-a)*t;
 const key = theme => 'awakening-'+theme;
 
 export function loadAwakenings(scene) {
+  if(giantReview(scene) && !scene.textures.exists('sentinel-pass')) {
+    scene.load.image('sentinel-pass','/images/maps/hd/sentinel-pass.webp');
+  }
   const theme = guardianReview(scene)?.theme || (giantReview(scene) && 'river-giant');
   if(theme && !scene.textures.exists(key(theme))) {
-    scene.load.spritesheet(key(theme), '/images/agents/hd/'+theme+'.webp', {frameWidth:320,frameHeight:320});
+    scene.load.spritesheet(key(theme), '/images/agents/hd/'+(theme==='river-giant'?'sentinels':theme)+'.webp', {frameWidth:320,frameHeight:320});
   }
 }
 
-// The actual keeps retain the original bodies, sight checks and weapon cooldowns.
+// Only the named Frostwood review remaps the duplicate water keep.
+export function sentinelLayout(uniques) {
+  return uniques.filter(u=>u.agentKey!=='keep' || u.uniqueId!==2)
+    .map(u=>u.agentKey==='keep' && u.uniqueId===3 ? {...u,x:37,y:38} : u);
+}
+
+export const approach=[[27,38],[28,37],[29,37],[30,37],[31,37],[32,37]];
+export function installPass(scene) {
+  if(!giantReview(scene) || !scene.textures.exists('sentinel-pass')) return;
+  // Native coordinates shared by regional and fallback terrain.
+  scene.add.image(1411,2342,'sentinel-pass').setOrigin(0);
+}
+
+export function sailToPass(scene) {
+  if(!giantReview(scene)) return;
+  const player=scene.player?.container, move=player?.moveToObject;
+  if(!player?.boardedTransport || !move) return;
+  const camera=scene.cameras.main, oldZoom=camera.zoom, oldSpeed=move.speed;
+  const focus={x:1725,y:2698};
+  const frame=()=>camera.setZoom(Math.min(oldZoom,camera.width/815,camera.height/420));
+  camera.startFollow(focus);
+  frame();
+  let next=0,wait=3000,stopped=false;
+  function cancel(){
+    if(stopped)return;
+    stopped=true;
+    scene.events.off('update',sail);
+    scene.input.off('pointerdown',cancel);
+    scene.input.keyboard.off('keydown',cancel);
+    scene.scale.off('resize',frame);
+    move.setSpeed(oldSpeed || 400);
+    camera.setZoom(oldZoom);
+    camera.startFollow(player);
+  }
+  function sail(time,delta) {
+    if(scene.game.paused || move.isRunning || !player.active)return;
+    if(!player.boardedTransport)return cancel();
+    wait-=delta;
+    if(wait>0)return;
+    if(next===approach.length)return cancel();
+    const [x,y]=approach[next++];
+    move.setSpeed(60);
+    move.moveTo(x,y);
+    wait=next===approach.length?5400:260;
+  }
+  scene.events.on('update',sail);
+  scene.input.once('pointerdown',cancel);
+  scene.input.keyboard.once('keydown',cancel);
+  scene.scale.on('resize',frame);
+  scene.events.once('shutdown',()=>{
+    scene.events.off('update',sail);
+    scene.scale.off('resize',frame);
+    scene.input.off('pointerdown',cancel);
+    scene.input.keyboard.off('keydown',cancel);
+  });
+}
+
+// The ridge and island are part of the painting. Only expose the giants
+// as the galley approaches, then let the existing keep combat take over.
 export function dressKeep(scene,actor) {
   if(!giantReview(scene) || actor.config?.hdArt!=='hd-expedition-keep' ||
     !scene.textures.exists(key('river-giant'))) return;
-  const sprite=scene.add.image(0,26,key('river-giant'),0).setOrigin(.5,.945);
-  actor.addAt(sprite,0);
-  actor.phaserAgentSprite.setVisible(false);
+  const column=actor.rexChess.tileXYZ.x;
+  const river=column===37, south=column===33;
+  const variant=river?2:south?1:0;
+  const radius=river?282:south?228:237;
   const reduced=scene.ember.gameManager.effectPreferences?.reducedMotion;
-  // The channel keeps are only a hex apart. Their original red labels cover
-  // the keep immediately behind them. Put their meters under their feet.
+  const ground=scene.add.graphics(), spray=scene.add.graphics();
+  const sprite=scene.add.image(0,26,key('river-giant'),2).setOrigin(.5,.945);
+  actor.addAt(ground,0);
+  actor.addAt(sprite,1);
+  actor.add(spray);
+  actor.phaserAgentSprite.setVisible(false);
   actor.levelIndicator?.setVisible(false);
-  if(actor.rexChess?.tileXYZ.y===38) actor.statusBarOffsetY=115;
-  let rise=0,shot=0;
-  actor.giantThrow=()=>{ shot=650; };
-  function animate(time,delta) {
+  actor.statusBarOffsetY=river?-75:-49;
+  actor.sentinelSleeping=true;
+  actor.healthBar?.setVisible(false);
+  sprite.setVisible(false);
+  let rise=0,shot=0,delay=0,triggered=false;
+  actor.giantThrow=()=>{shot=800;};
+  function animate(time,delta){
     const p=scene.player?.container;
-    if(!p || !actor.active || scene.game.paused) return;
-    const distance=Math.hypot(p.x-actor.x,p.y-actor.y);
-    const near=p.boardedTransport && distance<(rise>0?257:215);
-    rise=clamp(rise+(near?1:-1)*delta/(reduced?1:1250));
+    if(!p || !actor.active || actor.deathInProgress || scene.game.paused)return;
+    const d=Math.hypot(p.x-actor.x,p.y-actor.y);
+    const near=p.boardedTransport && d<radius+(triggered?85:0);
+    if(!triggered && near)delay=river?1800:south?0:620;
+    triggered=!!near;
+    delay=Math.max(0,delay-delta);
+    rise=clamp(rise+(near && !delay?1:-1)*delta/(reduced?1:2150));
+    actor.sentinelSleeping=rise<1;
+    actor.healthBar?.setVisible(rise===1);
     shot=Math.max(0,shot-delta);
-    const pose=rise<1?Math.floor(rise*3):shot>400?4:shot>0?5:3;
-    sprite.setFrame(pose).setFlipX(p.x>actor.x).setScale(.345+rise*.036);
-    sprite.y=26-(reduced?0:Math.sin(rise*Math.PI)*5);
+    ground.clear();
+    spray.clear();
+    sprite.setVisible(rise>.28);
+    if(!triggered && !rise)return;
+    const t=time/1000,stage=clamp((rise-.28)/.72);
+    const h=stage*stage*(3-2*stage);
+    const surge=Math.sin(Math.PI*rise);
+    const foot=river?17:24;
+    ground.fillStyle(0x10212a,.42*h).fillEllipse(0,foot,river?132:109,32);
+    const size=river ? .665:.552;
+    const buried=Math.round(278*(1-h));
+    sprite.setFrame(variant+(shot>0?3:0))
+      .setFlipX(p.x>actor.x).setAlpha(clamp(stage*4))
+      .setScale(size).setCrop(0,0,320,320-buried);
+    sprite.y=foot+buried*size;
+    sprite.angle=reduced?0:(p.x>actor.x?1:-1)*5*Math.sin(Math.PI*shot/800);
+    if(rise<.55){
+      for(const side of [-1,1]){
+        const x=side*9,y=-21-rise*34;
+        ground.fillStyle(0xff7d19,.24).fillCircle(x,y,9);
+        ground.fillStyle(0xffea91,.94).fillEllipse(x,y,8,4);
+      }
+    }
+    if(river){
+      for(let i=0;i<3;i++){
+        const f=reduced ? .5:(t*.65+i/3)%1;
+        ground.lineStyle(2,0xb3eeff,(1-f)*.68).strokeEllipse(0,foot,98+95*f,31+34*f);
+      }
+      if(!reduced)for(let i=0;i<36;i++){
+        const f=(t*1.6+i*.618)%1;
+        const x=(i%2?1:-1)*(27+(i*17%39)+f*7);
+        const y=foot-(1-f*f)*92*h;
+        spray.lineStyle(1+i%3,0xbfeeff,(.14+surge*.47)*(1-f)*h)
+          .lineBetween(x,y,x+2,y+7+9*f);
+        spray.fillStyle(0xe5ffff,.55*h).fillCircle(x,foot+Math.sin(i+f*6)*7,1+i%3);
+      }
+    }
+    if(!reduced && surge>.01)for(let i=0;i<36;i++){
+      const f=(t*1.3+i*.618)%1, x=(i%2?1:-1)*(20+f*(24+i%32));
+      const y=foot+Math.cos(i)*12-(23+i%29)*4*f*(1-f);
+      spray.fillStyle(river?0xc9f6ff:i%3?0x938473:0x584c42,surge*(1-f))
+        .fillCircle(x,y,1+i%5);
+    }
   }
   scene.events.on('update',animate);
   const detach=()=>scene.events.off('update',animate);

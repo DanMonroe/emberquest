@@ -459,6 +459,10 @@ if (true) {  // TODO remove
     maxConcurrency: 1
   })
   *attack() {
+    if(this.sentinelSleeping) {
+      yield timeout(180);
+      return;
+    }
     if (this.ember.gameManager.gamePaused) {
       return;
     }
