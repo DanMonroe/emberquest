@@ -4,6 +4,28 @@ import { withGalleon } from 'emberquest/utils/pirate-bay';
 import {module,test} from 'qunit';
 import {guardianReview,giantShipPreview,PREVIEW_HOST,PREVIEW_SPAWN_DELAY,specialSpawnPreview,findPreviewSpawn,whirlpoolShipPreview,shipPreviewBootData} from 'emberquest/utils/spawn-preview';
 module('Unit | Utility | spawn-preview',function(){
+  test('Corsair Mimic only appears on its Pirate Bay HD approach',function(assert){
+    const scene={mapname:'m12',ember:{}};
+    const loc={hostname:PREVIEW_HOST,search:'?map=m12&x=29&y=13&spawnpreview=corsair-mimic'};
+    const c=guardianReview(scene,loc);
+    assert.deepEqual([c.gx,c.gy],[32,13]);
+    assert.strictEqual(guardianReview(scene,{...loc,hostname:'example.org'}),null);
+    assert.strictEqual(guardianReview(scene,{...loc,search:loc.search+'&art=classic'}),null);
+    assert.strictEqual(guardianReview(scene,{...loc,search:'?map=m12&x=29&y=13'}),null);
+    assert.strictEqual(guardianReview({...scene,mapname:'castle'},{...loc,search:loc.search.replace('m12','castle')}),null);
+    const d=crystalDuel(c),p={x:0,y:0},home={x:140,y:0};
+    strike(d,140);
+    advanceDuel(d,100,p,home,false);
+    assert.strictEqual(d.phase,'ready');
+    advanceDuel(d,100,p,home,true);
+    assert.strictEqual(d.phase,'rise');
+    for(const ms of [1500,1100])advanceDuel(d,ms,p);
+    p.x=60;
+    advanceDuel(d,d.windup,p);
+    assert.strictEqual(d.hearts,4);
+    advanceDuel(d,850,p);
+    assert.strictEqual(d.volley,false);
+  });
   test('the wreck uses a draft frigate only on its designated approach',function(assert){
     const scene={mapname:'m12',ember:{debug:{art:'hd'}}};
     const loc={hostname:PREVIEW_HOST,search:'?map=m12&x=9&y=25&spawnpreview=drowned-frigate'};

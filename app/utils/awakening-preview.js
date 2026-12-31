@@ -13,6 +13,10 @@ export function loadAwakenings(scene) {
   }
   const theme = guardianReview(scene)?.theme || (giantReview(scene) && 'river-giant');
   if(theme && !scene.textures.exists(key(theme))) {
+    if(theme==='mimic'){
+      scene.load.spritesheet(key(theme),'/images/agents/hd/mimic.webp',{frameWidth:288,frameHeight:224});
+      return;
+    }
     scene.load.spritesheet(key(theme), '/images/agents/hd/'+(theme==='river-giant'?'sentinels':theme)+'.webp', {frameWidth:320,frameHeight:320});
   }
 }
@@ -357,6 +361,7 @@ export function installGuardian(scene) {
 // with the automatic guardian demonstration.
 // Review-only trophy labels. No inventory or progression writes.
 const trophies={
+  'corsair-mimic':'False Doubloon',
   'crystal-boss':'Prism Bow',
   'frost-boss':'Rimeguard',
   'sentinel-boss':'Riverstone Keel',
@@ -368,6 +373,7 @@ const trophies={
 };
 
 const duelSounds={
+  'corsair-mimic':['castle_door_lock_02','throwknife','bite','goliathtree'],
   'crystal-boss':['chink','throwknife','punch','chink'],
   'frost-boss':['chink','arrow','chink','flamestrike'],
   'sentinel-boss':['roar','smallcannon','cannon2','oceanlap'],
@@ -388,6 +394,8 @@ function installGuardianDuel(scene,c,art){
     const p=scene.board.tileXYToWorldXY(x,y);
     return {x:p.x,y:p.y};
   };
+  const mimic=c.kind==='corsair-mimic';
+  if(mimic && (scene.mapname!=='m12' || !scene.textures.exists('corsair-c0')))return;
   const naval=!!c.stages || c.kind==='drowned-frigate';
   const stages=c.stages || [[c.gx,c.gy]];
   let stage=0,home=at(c.gx,c.gy);
@@ -406,6 +414,9 @@ function installGuardianDuel(scene,c,art){
   const facade=keep && scene.add.image(home.x,home.y+24,keep.key,keep.frames[0])
     .setOrigin(.5,.94).setDisplaySize(112,112).setDepth(3);
   const body=scene.add.image(home.x,home.y+24,art?.key || key(c.theme),art?.frames[0] || 0).setOrigin(.5,.947).setDepth(4);
+  // Pure scenery, never registered as a collectible or board object.
+  const bait=mimic && scene.add.image(home.x,home.y,'corsair-c0').setScale(.075).setDepth(4);
+  if(bait)body.setVisible(false);
   const fx=scene.add.graphics().setDepth(5);
   const text=(color,size)=>scene.add.text(0,0,'',{fontFamily:'sans-serif',fontSize:size+'px',
     fontStyle:'bold',color,stroke:'#100b1e',strokeThickness:5,align:'center'}).setOrigin(.5).setDepth(6);
@@ -434,7 +445,8 @@ function installGuardianDuel(scene,c,art){
       }
       return true;
     }
-    if(Math.abs(p.x-foot.x)<76 && p.y>foot.y-162 && p.y<foot.y+35){
+    if(mimic && d.phase==='ready' && distance(p,home)<22)return true;
+    if(!(mimic && d.phase==='ready') && Math.abs(p.x-foot.x)<76 && p.y>foot.y-162 && p.y<foot.y+35){
       const before=d.shot;
       strike(d,distance(player,foot));
       if(!before && d.shot){
@@ -490,6 +502,7 @@ function installGuardianDuel(scene,c,art){
       if(phase==='warn')sound(cues[volley?1:2]);
       if(phase==='impact' && d.hit){
         sound('punch');
+        if(volley && mimic)step(p,home,true);
         if(!volley && c.kind==='drowned-frigate')step(p,home,true);
         if(!volley && (c.stages || c.kind==='scree-eye' || c.kind==='dune-bastion')){
           step(p,{x:2*p.x-home.x,y:2*p.y-home.y},true);
@@ -516,7 +529,14 @@ function installGuardianDuel(scene,c,art){
         fx.lineStyle(4,c.light,1-blast).strokeCircle(x,y,d.radius*clamp(blast*3));
         if(!reduced)debris(fx,{x,y},blast,c,28,d.radius);
       }
-      if(art){
+      if(mimic && volley){
+        const reach=warning?clamp((charge-.6)/.4):1-clamp(blast*3);
+        if(reach>0){
+          const tx=mix(home.x,x,reach),ty=mix(home.y-26,y,reach);
+          fx.lineStyle(9,0x702653,1).lineBetween(home.x,home.y-26,tx,ty);
+          fx.lineStyle(4,0xe07594,1).lineBetween(home.x,home.y-28,tx,ty-2);
+        }
+      }else if(art){
         pose=warning?3:4;
         regionalAttack(fx,c,home,{x,y},d,warning?charge:blast,warning,reduced);
       }else if(volley){
@@ -537,8 +557,16 @@ function installGuardianDuel(scene,c,art){
       }
     }
     const {x,y}=foot;
-    if(!won && (!c.stages || wake))floor.fillStyle(0x110c1e,.48).fillEllipse(x,y+20,125,32);
-    if(c.stages){
+    if(!won && (!(c.stages || mimic) || wake))floor.fillStyle(0x110c1e,.48).fillEllipse(x,y+20,125,32);
+    if(mimic){
+      const asleep=phase==='ready';
+      bait.setVisible(asleep);
+      const frame=won?(age<400?4:5):phase==='rise'?(wake<.42?0:1):
+        warning?(charge<.75?2:3):impact?(volley?3:2):1;
+      const size=phase==='rise' && !reduced?mix(.125,.48,clamp(wake*1.7)):.48;
+      body.clearTint().setVisible(!asleep).setPosition(x,y+14).setFrame(frame)
+        .setScale(size).setFlipX(p.x>x).setAlpha(won?clamp((1600-age)/600):1);
+    }else if(c.stages){
       const h=reduced?Number(wake>0):wake;
       const cover=Math.round(280*(1-h));
       body.clearTint().setPosition(x,y+24+cover*.55).setScale(.55)
@@ -565,8 +593,8 @@ function installGuardianDuel(scene,c,art){
     if(!reduced){
       if(phase==='rise' || won){
         const progress=won?age/1200:wake;
-        if(!art && !c.stages)debris(fx,body,progress,c,won?110:40,135,!won);
-        else transitionEffect(fx,c,x,y,progress,won);
+        if(!art && !c.stages && !mimic)debris(fx,body,progress,c,won?110:40,135,!won);
+        else if(!mimic)transitionEffect(fx,c,x,y,progress,won);
       }
     }
     if(d.shot){

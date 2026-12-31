@@ -56,3 +56,7 @@ Review each on desktop, tablet and phone, including landscape and portrait layou
 
 - [ ] Start fresh, return during training and reload a partial save. Verify no new castle enemy appears, attacks or gives itself away, even with fog disabled.
 - [ ] Complete training through normal travel. Verify eligibility on return and after reload. Check older saves, new-game reset and preview isolation.
+
+### Pirate Bay mimic
+
+- [ ] [Corsair Mimic](https://deploy-preview-42--eager-shaw-5f97a8.netlify.app/play?map=m12&x=29&y=13&spawnpreview=corsair-mimic) — Walk east from (29,13) toward (32,13). Check the disguise against ordinary Corsair chests, hidden name, fog and proximity reveal, tongue pull, bite, collapse and retry. Confirm that the two real caches and saved gold remain unchanged.

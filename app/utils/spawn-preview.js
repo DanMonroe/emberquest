@@ -60,6 +60,9 @@ export function stairReview(scene,location=typeof window==='undefined'?null:wind
 }
 
 const guardians = [
+  { map:'m12', kind:'corsair-mimic', boss:true, x:29, y:13, gx:32, gy:13,
+    theme:'mimic', name:'Corsair Mimic', light:0xffcb63, dark:0x75314b,
+    attacks:['Tongue snare','Iron jaws'], radii:[45,72], windups:[1520,1890] },
   {"map":"m10","kind":"sentinel-boss","boss":true,"x":30,"y":37,"gx":33,"gy":39,"theme":"river-giant","name":"Sleeping Sentinels","light":10479604,"dark":4678779,"attacks":["Stone volley","Tidal blow"],"radii":[48,78],"windups":[1800,2200],"stages":[[33,39,1],[35,37,0],[37,38,2]]},
   {"map":"m3-hut-cave","kind":"frost-boss","boss":true,"x":13,"y":8,"gx":16,"gy":8,"theme":"frost","name":"Frost Guardian","light":13367551,"dark":4556739,"attacks":["Ice needles","Glacial crush"],"radii":[45,75],"windups":[1500,2120]},
   {"map":"m2","kind":"dune-bastion","boss":true,"x":20,"y":22,"gx":17,"gy":22,"hdArt":"hd-catchup-elemental-golem","name":"The Walking Bastion","light":16764545,"dark":9982760,"attacks":["Sand lance","Dune quake"],"radii":[46,90],"windups":[1320,2400]},

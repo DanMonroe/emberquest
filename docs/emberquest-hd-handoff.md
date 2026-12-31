@@ -167,3 +167,7 @@ Dan encourages extra frames, special entrances, styling and dying animations. Se
 ## Royal Castle progression rule
 
 Dan requires all new Royal Castle enemies to stay absent until the player has passed through the training maps. Gate creation and restoration before spawning, including disguised enemies, visuals, sounds, damage and targeting. Preserve ordinary scenery, treasure and existing progression. Confirm the actual training exit before wiring the unlock. Persist completion per save. Keep the castle protected when completion is unknown, including older saves. Preview travel must never grant completion. This is a requirement for future spawns, pending implementation.
+
+### Corsair Mimic
+
+The first mimic is a named HD draft encounter in Pirate Bay only. Its closed Corsair image is scenery, separate from the chest and cache systems. A successful tongue strike attempts one visible land step toward the mimic. False Doubloon is a temporary victory label. The scene simulation exercised six poses and retry. Live visual and touch checks are pending. Royal Castle has no mimic. The future castle training restriction remains in force.
