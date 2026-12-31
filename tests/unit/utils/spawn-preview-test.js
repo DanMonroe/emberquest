@@ -4,6 +4,18 @@ import { withGalleon } from 'emberquest/utils/pirate-bay';
 import {module,test} from 'qunit';
 import {guardianReview,giantShipPreview,PREVIEW_HOST,PREVIEW_SPAWN_DELAY,specialSpawnPreview,findPreviewSpawn,whirlpoolShipPreview,shipPreviewBootData} from 'emberquest/utils/spawn-preview';
 module('Unit | Utility | spawn-preview',function(){
+  test('the wreck uses a draft frigate only on its designated approach',function(assert){
+    const scene={mapname:'m12',ember:{debug:{art:'hd'}}};
+    const loc={hostname:PREVIEW_HOST,search:'?map=m12&x=9&y=25&spawnpreview=drowned-frigate'};
+    const wreck=guardianReview(scene,loc);
+    assert.strictEqual(wreck.kind,'drowned-frigate');
+    assert.strictEqual(guardianReview(scene,{...loc,search:loc.search+'&art=classic'}),null);
+    assert.strictEqual(guardianReview(scene,{...loc,hostname:'example.org'}),null);
+    assert.strictEqual(guardianReview(scene,{...loc,search:loc.search.replace('x=9','x=8')}),null);
+    const data=shipPreviewBootData({map:'m12'},{x:wreck.x,y:wreck.y,transportId:1202},1);
+    assert.strictEqual(data.boarded,1202);
+    assert.deepEqual(data.spawnTile,{x:9,y:25});
+  });
   test('only proximity starts the full rise and movement cannot rewrite an impact',function(assert){
     const d=crystalDuel(), p={x:0,y:0};
     const home={x:141,y:0};
@@ -71,6 +83,30 @@ module('Unit | Utility | spawn-preview',function(){
     advanceDuel(d,170,p);
     assert.strictEqual(d.phase,'won');
     assert.strictEqual(d.hearts,4);
+  });
+  test('regional guardians require sight and alternate their attack patterns',function(assert){
+    for(const [map,kind,x,y] of [
+      ['m5','rootwarden',16,23],['m2_pyramid','sun-guardian',18,7],
+      ['m8','scree-eye',56,16],['m12','drowned-frigate',9,25],['m2','dune-bastion',20,22]
+    ]){
+      const loc={hostname:PREVIEW_HOST,search:'?map='+map+'&x='+x+'&y='+y+'&spawnpreview='+kind};
+      const c=guardianReview({mapname:map,ember:{debug:{art:'hd'}}},loc);
+      assert.ok(c.boss && c.hdArt);
+      const d=crystalDuel(c),p={x:0,y:0},home={x:140,y:0};
+      advanceDuel(d,50,p,home,false);
+      assert.strictEqual(d.phase,'ready');
+      advanceDuel(d,50,p,home,true);
+      advanceDuel(d,1500,p);
+      for(let i=0;i<2;i++){
+        advanceDuel(d,1100,p);
+        assert.strictEqual(d.radius,c.radii[i]);
+        assert.strictEqual(d.windup,c.windups[i]);
+        p.x+=110;
+        advanceDuel(d,d.windup,p);
+        assert.strictEqual(d.hearts,4);
+        advanceDuel(d,850,p);
+      }
+    }
   });
   test('river preview starts upstream and remaps just the three review positions',function(assert){
     const keeps=[[35,37],[34,38],[35,38],[33,39]].map(([x,y],i)=>({agentKey:'keep',uniqueId:i+1,x,y}));

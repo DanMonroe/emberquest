@@ -60,6 +60,11 @@ export function stairReview(scene,location=typeof window==='undefined'?null:wind
 }
 
 const guardians = [
+  {"map":"m2","kind":"dune-bastion","boss":true,"x":20,"y":22,"gx":17,"gy":22,"hdArt":"hd-catchup-elemental-golem","name":"The Walking Bastion","light":16764545,"dark":9982760,"attacks":["Sand lance","Dune quake"],"radii":[46,90],"windups":[1320,2400]},
+  {"map":"m12","kind":"drowned-frigate","boss":true,"x":9,"y":25,"gx":12,"gy":25,"hdArt":"hd-expedition-ghost-ship","name":"The Drowned Frigate","light":10092515,"dark":2380897,"attacks":["Ghost broadside","Undertow"],"radii":[52,84],"windups":[1740,2480]},
+  {"map":"m8","kind":"scree-eye","boss":true,"x":56,"y":16,"gx":59,"gy":16,"hdArt":"hd-catchup-youngcyclop","name":"The Scree-Eye","light":14731168,"dark":5851458,"attacks":["Scree shower","Boulder drop"],"radii":[58,79],"windups":[1550,2080]},
+  {"map":"m2_pyramid","kind":"sun-guardian","boss":true,"x":18,"y":7,"gx":21,"gy":7,"hdArt":"hd-expedition-sunfollower","name":"Keeper of the Noon Sun","light":16768886,"dark":11887395,"attacks":["Sun lance","Solar eclipse"],"radii":[39,87],"windups":[1150,2380]},
+  {"map":"m5","kind":"rootwarden","boss":true,"x":16,"y":23,"gx":19,"gy":23,"hdArt":"hd-wose-elder","name":"Silverwood Rootwarden","light":13102206,"dark":6635815,"attacks":["Thorn burst","Root snare"],"radii":[42,82],"windups":[1350,2150]},
   { map:'cave1', kind:'crystal-boss', boss:true, x:30, y:5, gx:33, gy:5, theme:'amethyst', name:'Amethyst Sovereign', light:0xf3bdff, dark:0x9842e2 },
   { map:'m3-hut-cave', kind:'frost-guardian', x:13, y:8, gx:16, gy:7, theme:'frost', name:'Frost Guardian', light:0x84f4ff, dark:0x2172cf },
   { map:'cave1', kind:'amethyst-guardian', x:30, y:5, gx:33, gy:5, theme:'amethyst', name:'Amethyst Guardian', light:0xf3bdff, dark:0x9842e2 }

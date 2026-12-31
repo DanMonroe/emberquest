@@ -16,3 +16,13 @@ Keep this list in play order. Leave each box open until Dan reports reviewing it
 - [ ] [Frostwood — The Sleeping Sentinels](https://deploy-preview-42--eager-shaw-5f97a8.netlify.app/play?map=m10&x=26&y=37&spawnpreview=river-giants) — Let the galley sail toward the two banks and the island. Tap or steer for manual control. Refresh to replay.
 
 - [ ] [Amethyst Sovereign — playable crystal boss](https://deploy-preview-42--eager-shaw-5f97a8.netlify.app/play?map=cave1&x=30&y=5&spawnpreview=crystal-boss) — Walk toward the crystals. Check that the boss awakens automatically and stays unnamed until it rises. Tap the boss to shoot or slash up close. Tap the floor to step out of the orange circle. Watch for faster attacks below half health.
+
+- [ ] [Silverwood Rootwarden](https://deploy-preview-42--eager-shaw-5f97a8.netlify.app/play?map=m5&x=16&y=23&spawnpreview=rootwarden) — Start (16,23), approach (19,23). Check Thorn burst and Root snare, dodge, defeat and retry.
+
+- [ ] [Keeper of the Noon Sun](https://deploy-preview-42--eager-shaw-5f97a8.netlify.app/play?map=m2_pyramid&x=18&y=7&spawnpreview=sun-guardian) — Start (18,7), approach (21,7). Check Sun lance and Solar eclipse, dodge, defeat and retry.
+
+- [ ] [The Scree-Eye](https://deploy-preview-42--eager-shaw-5f97a8.netlify.app/play?map=m8&x=56&y=16&spawnpreview=scree-eye) — Start (56,16), approach (59,16). Check Scree shower and Boulder drop, dodge, defeat and retry.
+
+- [ ] [The Drowned Frigate](https://deploy-preview-42--eager-shaw-5f97a8.netlify.app/play?map=m12&x=9&y=25&spawnpreview=drowned-frigate) — Start (9,25), approach (12,25). Check Ghost broadside and Undertow, dodge, defeat and retry.
+
+- [ ] [The Walking Bastion](https://deploy-preview-42--eager-shaw-5f97a8.netlify.app/play?map=m2&x=20&y=22&spawnpreview=dune-bastion) — Start (20,22), approach (17,22). Check Sand lance and Dune quake, dodge, defeat and retry.

@@ -1,3 +1,4 @@
+import { getHDArt } from './agent-art';
 import { advanceDuel, crystalDuel, strike } from './crystal-duel';
 import { guardianReview, giantReview } from './spawn-preview';
 import { trajectory } from './ranged-art';
@@ -213,8 +214,14 @@ function debris(g,p,t,c,count,radius,reverse=false) {
 // A local sparring actor. All damage, barriers and frost are cosmetic.
 export function installGuardian(scene) {
   const c=guardianReview(scene);
-  if(!c || !scene.textures.exists(key(c.theme))) return;
-  if(c.boss)return installCrystalBoss(scene,c);
+  if(!c)return;
+  if(c.hdArt){
+    const art=getHDArt(scene.textures,c,'hd');
+    if(art)installGuardianDuel(scene,c,art);
+    return;
+  }
+  if(!scene.textures.exists(key(c.theme)))return;
+  if(c.boss)return installGuardianDuel(scene,c);
   const pos=scene.board.tileXYToWorldXY(c.gx,c.gy);
   const home={x:pos.x,y:pos.y+22};
   const reduced=scene.ember.gameManager.effectPreferences?.reducedMotion;
@@ -348,7 +355,7 @@ export function installGuardian(scene) {
 
 // A separate, opt-in encounter. Only the six poses and particle art are shared
 // with the automatic guardian demonstration.
-function installCrystalBoss(scene,c){
+function installGuardianDuel(scene,c,art){
   const camera=scene.cameras.main;
   const at=(x,y)=>{
     const p=scene.board.tileXYToWorldXY(x,y);
@@ -357,7 +364,10 @@ function installCrystalBoss(scene,c){
   const home=at(c.gx,c.gy);
   const reduced=scene.ember.gameManager.effectPreferences?.reducedMotion;
   const floor=scene.add.graphics().setDepth(2);
-  const body=scene.add.image(home.x,home.y+24,key(c.theme),0).setOrigin(.5,.947).setDepth(4);
+  const keep=c.kind==='dune-bastion' && getHDArt(scene.textures,{hdArt:'hd-expedition-desert_keep'},'hd');
+  const facade=keep && scene.add.image(home.x,home.y+24,keep.key,keep.frames[0])
+    .setOrigin(.5,.94).setDisplaySize(112,112).setDepth(3);
+  const body=scene.add.image(home.x,home.y+24,art?.key || key(c.theme),art?.frames[0] || 0).setOrigin(.5,.947).setDepth(4);
   const fx=scene.add.graphics().setDepth(5);
   const text=(color,size)=>scene.add.text(0,0,'',{fontFamily:'sans-serif',fontSize:size+'px',
     fontStyle:'bold',color,stroke:'#100b1e',strokeThickness:5,align:'center'}).setOrigin(.5).setDepth(6);
@@ -368,7 +378,7 @@ function installCrystalBoss(scene,c){
   const fit=()=>camera.setZoom(Math.min(zoom,camera.height/480,camera.width/660));
   fit();
   scene.scale.on('resize',fit);
-  let d=crystalDuel(),last=null,origin=null,foot=home,interval=960;
+  let d=crystalDuel(c),last=null,origin=null,foot=home,interval=960;
   const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
   const done=()=>d.phase==='won'||d.phase==='lost';
   scene.guardianTap=pointer=>{
@@ -377,7 +387,7 @@ function installCrystalBoss(scene,c){
     const p=camera.getWorldPoint(pointer.x,pointer.y);
     if(done()){
       if(d.age>1500){
-        d=crystalDuel();
+        d=crystalDuel(c);
         foot=home;
         last=null;
       }
@@ -436,7 +446,10 @@ function installCrystalBoss(scene,c){
         fx.lineStyle(4,c.light,1-blast).strokeCircle(x,y,d.radius*clamp(blast*3));
         if(!reduced)debris(fx,{x,y},blast,c,28,d.radius);
       }
-      if(volley){
+      if(art){
+        pose=warning?3:4;
+        regionalAttack(fx,c,home,{x,y},d,warning?charge:blast,warning,reduced);
+      }else if(volley){
         pose=5;
         for(let i=-1;i<=1;i++){
           const u=clamp((charge-.24-.06*Math.abs(i))/.7);
@@ -455,10 +468,17 @@ function installCrystalBoss(scene,c){
     }
     const {x,y}=foot;
     if(!won)floor.fillStyle(0x110c1e,.48).fillEllipse(x,y+20,125,32);
-    body.clearTint().setPosition(x,y+24).setFrame(pose).setScale(.43+.13*wake)
+    if(art){
+      const frame=pose===3?1:pose===4?art.frames.length-1:0;
+      body.clearTint().setFrame(art.frames[frame]).setPosition(x,y+24)
+        .setDisplaySize(155,155).setFlipX(p.x>x).setAlpha(won?clamp(1-age/350):wake);
+      if(facade)facade.setAlpha(1-wake);
+      if(wake<1)regionalRest(floor,c,x,y+20,1-wake);
+    }else body.clearTint().setPosition(x,y+24).setFrame(pose).setScale(.43+.13*wake)
       .setFlipX(p.x>x).setAlpha(won?clamp(1-age/240):1);
     if(d.flash && !reduced)body.setTintFill(0xffedfc);
     else if(d.enraged)body.setTint(0xffadba);
+    else if(facade)body.setTint(0xffcf8b);
     if(!reduced){
       if(phase==='rise')debris(fx,body,wake,c,40,130,true);
       if(won)debris(fx,body,age/1550,c,110,145);
@@ -478,20 +498,20 @@ function installCrystalBoss(scene,c){
       .setText(c.name+(d.enraged?'  •  Fury':''));
     if(!waiting && !done()){
       fx.fillStyle(0x160e22,1).fillRect(x-74,y-139,148,10);
-      fx.fillStyle(d.enraged?0xff6857:0xdb82ff,1).fillRect(x-72,y-137,144*d.hp/120,6);
+      fx.fillStyle(d.enraged?0xff6857:art?c.light:0xdb82ff,1).fillRect(x-72,y-137,144*d.hp/120,6);
     }
     const range=distance(p,foot);
-    const action=range>315?'Move closer':range<=98?'Blade':'Bow';
+    const action=range>315?'Move closer':c.kind==='drowned-frigate'?(range<=98?'Ram':'Cannon'):range<=98?'Blade':'Bow';
     guard.setVisible(!waiting && !done()).setPosition(p.x,p.y+49)
       .setColor(d.hurt?'#ff897e':'#fff4d3').setText('♥ '+d.hearts+' / 4   '+action);
     if(!waiting && !done()){
       fx.fillStyle(0x120e19,1).fillRect(p.x-43,p.y+61,86,6);
       fx.fillStyle(0x86e6db,1).fillRect(p.x-42,p.y+62,84*(1-d.cooldown/interval),4);
     }
-    const message=done()?(won?'Crown shattered':'Defeated')+(age>1500?'  •  Tap to retry':''):
-      waiting?'':phase==='rise'?'Wait for the crown to rise':
-      warning?(volley?'Shard volley  •  Dodge':'Ground slam  •  Move clear'):
-      impact?(d.hit?'Hit!':'Clear'):'Tap boss to attack  •  Floor to step';
+    const message=done()?(won?(art?'Victory':'Crown shattered'):'Defeated')+(age>1500?'  •  Tap to retry':''):
+      waiting?'':phase==='rise'?(art?'Awakening…':'Wait for the crown to rise'):
+      warning?(art?c.attacks[volley?0:1]+'  •  Dodge':volley?'Shard volley  •  Dodge':'Ground slam  •  Move clear'):
+      impact?(d.hit?'Hit!':'Clear'):c.kind==='drowned-frigate'?'Tap ship to fire  •  Water to sail':'Tap boss to attack  •  Floor to step';
     hint.setVisible(!waiting).setText(message).setPosition(p.x,p.y+(done()?60:83));
   }
   scene.events.on('update',tick);
@@ -500,4 +520,121 @@ function installCrystalBoss(scene,c){
     scene.scale.off('resize',fit);
     scene.guardianTap=null;
   });
+}
+
+function regionalRest(g,c,x,y,a){
+  if(c.kind==="sun-guardian"){
+    for(let i=0;i<3;i++){
+      g.fillStyle(0x84542b,a).fillRect(x-38+i*6,y-10-i*8,76-i*12,11);
+      g.fillStyle(0xd6ac62,a).fillRect(x-38+i*6,y-10-i*8,76-i*12,4);
+    }
+    g.fillStyle(0x453735,a).fillCircle(x,y-54,31);
+    g.lineStyle(5,0xd4a352,a).strokeCircle(x,y-54,28);
+    for(let i=0;i<12;i++){
+      const r=i*Math.PI/6;
+      facet(g,x+18*Math.cos(r),y-54+18*Math.sin(r),6,r,c,a);
+    }
+    g.fillStyle(0xd5a34e,a).fillCircle(x,y-54,9);
+    return;
+  }
+  if(c.kind==="scree-eye"){
+    for(const [dx,h,w] of [[16,86,42],[-20,54,33],[38,38,24],[-44,25,16]]){
+      g.fillStyle(0x514942,a).fillTriangle(x+dx-w,y,x+dx,y-h,x+dx+w,y);
+      g.fillStyle(0x9c8873,a).fillTriangle(x+dx-w,y,x+dx,y-h,x+dx-6,y-9);
+      g.fillStyle(0xcdbda4,a).fillTriangle(x+dx-w*.44,y-h*.6,x+dx,y-h,x+dx+7,y-h*.7);
+    }
+    return;
+  }
+  if(c.kind==="drowned-frigate"){
+    g.lineStyle(2,0xb5f9e8,a*.6).strokeEllipse(x,y,123,24);
+    for(let i=-3;i<=3;i++){
+      const u=x+i*14,v=y-Math.abs(i)*3;
+      g.lineStyle(7,0x513827,a).lineBetween(u-9,v,u+12,v-4);
+      g.lineStyle(2,0xb18657,a).lineBetween(u-9,v-3,u+12,v-7);
+    }
+    g.lineStyle(6,0x613f2b,a).lineBetween(x+12,y,x-26,y-58);
+    g.fillStyle(0xc2b99a,a*.84).fillTriangle(x-22,y-50,x+18,y-17,x-5,y-22);
+    return;
+  }
+  if(c.kind==="dune-bastion"){
+    g.fillStyle(0xbe8348,.35*a).fillEllipse(x,y,115,23);
+    return;
+  }
+  // ROOTS
+  for(let i=0;i<7;i++){
+    const dx=(i-3)*13;
+    g.fillStyle(i%2?0x444939:0x545b46,a).fillEllipse(x+dx,y-17+Math.abs(dx)*.3,35,39-Math.abs(dx)*.5);
+    g.fillStyle(i%2?0x638036:0x83944a,a).fillEllipse(x+dx-2,y-32+Math.abs(dx)*.5,29,11);
+    const end=x+dx*1.7;
+    g.lineStyle(6,c.dark,a).lineBetween(x+dx,y-23,end,y+6);
+    g.lineStyle(2,0xc79e62,a).lineBetween(x+dx-2,y-23,end,y+6);
+  }
+}
+
+function regionalAttack(g,c,home,p,d,t,warn,reduced){
+  const a=warn?1:1-t;
+  const f=warn&&!reduced?t:1;
+  const {x,y}=p;
+  if(c.kind==="sun-guardian"){
+    if(d.volley){
+      const u=mix(home.x,x,f),v=mix(home.y-75,y,f);
+      g.lineStyle(9,c.dark,.6*a).lineBetween(home.x,home.y-75,u,v);
+      g.lineStyle(3,c.light,a).lineBetween(home.x,home.y-75,u,v);
+      g.fillStyle(0xfff7c2,a).fillCircle(u,v,7);
+    }else{
+      const radius=d.radius*(1-.8*f);
+      g.fillStyle(0x251632,.45*a).fillCircle(x,y,radius);
+      g.lineStyle(5,c.light,a).strokeCircle(x,y,radius);
+    }
+    return;
+  }
+  if(c.kind==="scree-eye"){
+    const n=d.volley?5:1;
+    for(let i=0;i<n;i++){
+      const u=clamp(f*(1+i*.08)-i*.08);
+      const dx=mix(home.x,x+(i-(n-1)/2)*17,u);
+      const dy=mix(home.y-68,y,u)-(reduced?0:Math.sin(u*Math.PI)*92);
+      const r=d.volley?8:25;
+      g.fillStyle(c.dark,a).fillCircle(dx,dy,r);
+      g.fillStyle(c.light,a).fillTriangle(dx-r,dy,dx,dy-r,dx+r*.5,dy-r*.4);
+    }
+    return;
+  }
+  if(c.kind==="drowned-frigate"){
+    if(d.volley){
+      for(let i=-1;i<=1;i++){
+        const u=mix(home.x,x+i*24,f),v=mix(home.y-30,y,f);
+        g.fillStyle(c.light,a*.35).fillCircle(u,v,13);
+        g.fillStyle(c.dark,a).fillCircle(u,v,7);
+      }
+    }else{
+      for(let i=0;i<22;i++){
+        const theta=i*.54+f*5,r=4+i*3;
+        facet(g,x+r*Math.cos(theta),y+r*Math.sin(theta),7,theta+1.57,c,a);
+      }
+    }
+    return;
+  }
+  if(c.kind==="dune-bastion"){
+    if(d.volley){
+      for(let i=0;i<10;i++){
+        const u=clamp(f-i*.038);
+        facet(g,mix(home.x,x,u),mix(home.y-46,y,u),13-i,Math.atan2(y-home.y+46,x-home.x),c,a);
+      }
+    }else{
+      for(let i=0;i<3;i++){
+        g.lineStyle(4-i,c.light,a*.8).strokeCircle(x,y,Math.max(1,d.radius*f-i*13));
+      }
+    }
+    return;
+  }
+  // ROOT STRIKE
+  for(let i=0;i<9;i++){
+    const theta=i*2*Math.PI/9;
+    const dx=Math.cos(theta)*d.radius,dy=Math.sin(theta)*d.radius;
+    const u=x+dx*(1-f),v=y+dy*(1-f);
+    g.lineStyle(5,c.dark,a).lineBetween(x+dx,y+dy,u,v);
+    g.lineStyle(2,c.light,a).lineBetween(x+dx,y+dy-2,u,v-2);
+    facet(g,u,v,8,theta,c,a);
+  }
 }

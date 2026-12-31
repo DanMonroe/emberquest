@@ -1,6 +1,6 @@
 // This duel owns its clock and health. Never write to saved player attributes.
-export function crystalDuel() {
-  return {hp:120, hearts:4, phase:'ready', age:0, cooldown:0, flash:0,
+export function crystalDuel(profile) {
+  return {profile,hp:120, hearts:4, phase:'ready', age:0, cooldown:0, flash:0,
     hurt:0, shot:null, target:null, volley:true, enraged:false};
 }
 
@@ -42,8 +42,9 @@ export function advanceDuel(d,delta,player,home,visible=false) {
   if(d.phase==='rest' && d.age>=1100){
     d.enraged=d.hp<=60;
     d.target={x:player.x,y:player.y};
-    d.windup=d.enraged?1200:1750;
-    d.radius=d.volley?47:77;
+    const slot=d.volley?0:1;
+    d.windup=d.profile?.windups ? d.profile.windups[slot]*(d.enraged ? .75:1) : (d.enraged?1200:1750);
+    d.radius=d.profile?.radii?.[slot] ?? (d.volley?47:77);
     enter('warn');
   }else if(d.phase==='warn' && d.age>=d.windup){
     d.hit=Math.hypot(player.x-d.target.x,player.y-d.target.y)<d.radius;

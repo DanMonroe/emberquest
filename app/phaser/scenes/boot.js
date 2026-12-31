@@ -4,7 +4,7 @@ import { ICEWILDE_HD_ART } from 'emberquest/utils/icewilde-art';
 import { VOLCANIC_HD_ART } from 'emberquest/utils/volcanic-art';
 import { HD_CHEST_CLOSED, HD_CHEST_OPEN } from 'emberquest/utils/item-art';
 import Phaser from 'phaser';
-import { PREVIEW_HOST, giantShipPreview, whirlpoolShipPreview, shipPreviewBootData } from 'emberquest/utils/spawn-preview';
+import { guardianReview, PREVIEW_HOST, giantShipPreview, whirlpoolShipPreview, shipPreviewBootData } from 'emberquest/utils/spawn-preview';
 
 export class BootScene extends Phaser.Scene {
 
@@ -206,7 +206,8 @@ export class BootScene extends Phaser.Scene {
     // randomly selected M9 ship via the normal restore-boarded path.
     const host=typeof window==='undefined'?'':window.location.hostname;
     const query=host===PREVIEW_HOST?new URLSearchParams(window.location.search):null;
-    const shipPreview=giantShipPreview(host,newData.map,query?.get('spawnpreview'),this.game.ember.debug?.art || query?.get('art')) || whirlpoolShipPreview(host,newData.map,
+    const wreck=guardianReview({mapname:newData.map,ember:this.game.ember});
+    const shipPreview=wreck?.kind==='drowned-frigate' ? {x:wreck.x,y:wreck.y,transportId:1202} : giantShipPreview(host,newData.map,query?.get('spawnpreview'),this.game.ember.debug?.art || query?.get('art')) || whirlpoolShipPreview(host,newData.map,
       this.game.ember.debug?.spawnpreview || query?.get('spawnpreview'),
       this.game.ember.debug?.art || query?.get('art'));
     if(shipPreview){
