@@ -490,7 +490,7 @@ function installCrystalBoss(scene,c){
     const message=done()?(won?'Crown shattered':'Defeated')+(age>1500?'  •  Tap to retry':''):
       waiting?'Tap the crystals to begin':phase==='rise'?'Wait for the crown to rise':
       warning?(volley?'Shard volley  •  Dodge':'Ground slam  •  Move clear'):
-      impact?(d.hurt?'Hit!':distance(p,target)>=d.radius?'Clear':''):'Tap boss to attack  •  Floor to step';
+      impact?(d.hit?'Hit!':'Clear'):'Tap boss to attack  •  Floor to step';
     hint.setText(message).setPosition(done()?p.x:waiting?x:p.x,done()?p.y+60:waiting?y+47:p.y+83);
   }
   scene.events.on('update',tick);
