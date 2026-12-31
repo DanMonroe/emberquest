@@ -44,7 +44,14 @@ const SUBMARINER_HD_PATCHES=interiorHDPatches(2556,2556);
 const PYRAMID_HD_PATCHES=interiorHDPatches(2124,1836);
 const ICE_CAVE_HD_PATCHES=interiorHDPatches(2340,1980);
 
+const CABIN_HD_PATCHES = interiorHDPatches(1746, 1332);
+const SECRET_CAVE_HD_PATCHES = interiorHDPatches(1422, 972);
+const ARRRRGH_HD_PATCHES = interiorHDPatches(2124, 972);
+
 export function outdoorHDPatches(mapName) {
+  if (mapName === 'm3-hut') return CABIN_HD_PATCHES;
+  if (mapName === 'm3-hut-cave') return SECRET_CAVE_HD_PATCHES;
+  if (mapName === 'cave1') return ARRRRGH_HD_PATCHES;
   if(mapName==='m9-castle') return SUBMARINER_HD_PATCHES;
   if(mapName==='m2_pyramid') return PYRAMID_HD_PATCHES;
   if(mapName==='icecave') return ICE_CAVE_HD_PATCHES;

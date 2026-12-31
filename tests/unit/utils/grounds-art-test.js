@@ -3,6 +3,17 @@ import { module, test } from 'qunit';
 import { mountainView, GROUNDS_HD_PATCHES, ISLAND_HD_PATCHES, WORLD_HD_PATCHES, MARAUDER_HD_PATCHES, outdoorHDPatches, groundsTextureKey, isGroundsFoliage, isGroundsWater, isGroundsLava, isGroundsIce } from 'emberquest/utils/grounds-art';
 
 module('Unit | Utility | grounds-art', function() {
+  test('Scarstone interiors cover their native footprints with independent textures', function(assert) {
+    const keys = new Set();
+    for (const [map, w, h] of [['m3-hut',873,666], ['m3-hut-cave',711,486], ['cave1',1062,486]]) {
+      const patches = outdoorHDPatches(map);
+      assert.deepEqual(patches.map(p => [p.x,p.y,p.width,p.height]), [
+        [0,0,w,h], [w,0,w,h], [0,h,w,h], [w,h,w,h]
+      ]);
+      patches.forEach(p => keys.add(groundsTextureKey(p.key, map)));
+    }
+    assert.strictEqual(keys.size, 12);
+  });
   test('Lost Pyramid preserves the original canvas and isolates its cache art', function(assert) {
     assert.deepEqual(outdoorHDPatches('m2_pyramid').map(p=>[p.x,p.y,p.width,p.height]),[
       [0,0,1062,918],[1062,0,1062,918],[0,918,1062,918],[1062,918,1062,918]

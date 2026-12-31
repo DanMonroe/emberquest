@@ -117,3 +117,9 @@ The walking regions connect by gryphon. Preserve all four nests, including the [
 Preserve the visual joke Dan identified from Monty Python and the Holy Grail. The small white rabbit patrols (44,37) and (44,38) near the Cave of Arrrrgh. Keep its ordinary appearance and original behavior. The rabbit is an actor and should never be baked into the painting.
 
 The four native patches share one painting. Inspected its overview and native crops across the Chilly Cabin seam at (32,16), cave at (42,36) and dock at (27,42). Preserve the approaches at (32,17), (43,37) and (28,42). As on the Highlands, extend scenery only for contiguous mountains. No gameplay sight or traversal changes.
+
+## Scarstone interiors
+
+Use the [linked review checklist](emberquest-hd-preview-checklist.md) for direct gameplay starts. Leave Dan's boxes unchecked until he confirms each review. Include direct links in chat too.
+
+Chilly Cabin uses joined timber walls and flat rugs. Keep the lever (18,8) and trapdoor (25,10) as separate interactive sprites. The trapdoor leads to the ice mine ladder at (14,5). Leave room for the Secret Cave cache at (12,8). The Cave of Arrrrgh has a suspended bridge leading to the return portal (24,7), with the right chamber cache at (29,2). Preserve the deep chasm, frayed rope bridge, mining equipment, crystal veins and the small helmet on the approach. These are painted details. Inspect the bridge and return, the ladder, the two caches and the lever puzzle separately. All three backgrounds were checked against hex centers at overview and by detail crops. Keep original map data authoritative.
