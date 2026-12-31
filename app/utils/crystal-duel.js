@@ -11,10 +11,10 @@ export function strike(d,range) {
   d.shot={age:0,duration:melee?170:380,melee};
 }
 
-export function advanceDuel(d,delta,player,home) {
+export function advanceDuel(d,delta,player,home,visible=false) {
   if(d.phase==='ready'){
     // Use world coordinates so camera zoom never changes the trigger.
-    if(Math.hypot(player.x-home.x,player.y-home.y)<=120){
+    if(visible && Math.hypot(player.x-home.x,player.y-home.y)<=140){
       d.phase='rise';
       d.age=0;
     }
