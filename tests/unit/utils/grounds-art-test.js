@@ -1,7 +1,16 @@
+import { chestTheme } from 'emberquest/utils/regional-chests';
 import { module, test } from 'qunit';
 import { mountainView, GROUNDS_HD_PATCHES, ISLAND_HD_PATCHES, WORLD_HD_PATCHES, MARAUDER_HD_PATCHES, outdoorHDPatches, groundsTextureKey, isGroundsFoliage, isGroundsWater, isGroundsLava, isGroundsIce } from 'emberquest/utils/grounds-art';
 
 module('Unit | Utility | grounds-art', function() {
+  test('Lost Pyramid preserves the original canvas and isolates its cache art', function(assert) {
+    assert.deepEqual(outdoorHDPatches('m2_pyramid').map(p=>[p.x,p.y,p.width,p.height]),[
+      [0,0,1062,918],[1062,0,1062,918],[0,918,1062,918],[1062,918,1062,918]
+    ]);
+    assert.strictEqual(chestTheme('m2_pyramid'),'scarab');
+    assert.strictEqual(chestTheme('m12'),'corsair');
+    assert.strictEqual(chestTheme('m13'),'mariner');
+  });
   test('Desolate Mountains shows connected peaks without changing line of sight', function(assert) {
     assert.strictEqual(outdoorHDPatches('m2'), WORLD_HD_PATCHES);
     const rock={tF:4,w:'Mdd'}, path={tF:6,w:'Ds'};

@@ -95,6 +95,12 @@ export default class CastleEffects {
     this.ctx = this.texture.getContext();
     this.image = scene.add.image(0, 0, this.textureKey).setOrigin(0).setVisible(false);
     this.lights = cabin ? cabinLights(scene.mapname) : outdoors ? [] : TORCHES.map(t => ({ ...t }));
+    if (outdoors && scene.mapname==='m2_pyramid') {
+      // Flame bowls and adjacent floor anchors in native painting coordinates.
+      this.lights = [[646,943,684,997],[541,1026,601,1058],[810,1061,756,1020],
+        [708,1140,653,1100],[493,1213,550,1200],[653,1253,595,1240]]
+        .map(([x,y,ax,ay],i)=>({x,y,anchor:{x:ax,y:ay},radius:126,size:2,seed:1.73*i}));
+    }
     this.crowns = [];
     this.visibleSet = null;
     this.tiles = [];
@@ -636,7 +642,7 @@ export default class CastleEffects {
       if(prefs.fire && brazier.anims.isPaused)brazier.anims.resume();
     }
     const royalLit=!this.outdoors && !this.cabin && !!this.scene.ember.placedBrazier;
-    const enabled=this.cabin ? prefs.fire || prefs.lighting : this.outdoors ? prefs.water || prefs.foliage || (['m5','m6','final','m12'].includes(this.scene.mapname) && prefs.fire) : royalLit || EFFECT_KEYS.some(k=>prefs[k]);
+    const enabled=this.cabin ? prefs.fire || prefs.lighting : this.outdoors ? (this.lights.length>0 && prefs.lighting) || prefs.water || prefs.foliage || (['m5','m6','final','m12','m2_pyramid'].includes(this.scene.mapname) && prefs.fire) : royalLit || EFFECT_KEYS.some(k=>prefs[k]);
     if(!enabled){this.image.setVisible(false);return;}
     const changed=this.visibleSet!==this.scene.lastSeenTiles || this.previousPrefs!==prefs;
     if(!changed && time-this.lastFrame<FRAME_MS)return;
@@ -651,7 +657,7 @@ export default class CastleEffects {
     if(!this.cabin && prefs.water)this.drawWater(t);
     else {this.wake=[];this.lastShipPosition=null;}
     if(!this.cabin && prefs.foliage)this.drawFoliage(t);
-    if(this.outdoors && ['m5','m6','final'].includes(this.scene.mapname) && prefs.fire)this.drawLava(t);
+    if(this.outdoors && ['m5','m6','final','m2_pyramid'].includes(this.scene.mapname) && prefs.fire)this.drawLava(t);
     if (this.outdoors && this.scene.mapname === 'm12' && prefs.fire) this.drawPirateEyes(t);
     // A hidden flame may illuminate a visible floor through an unoccluded
     // ray; the flame itself never renders outside the current FOV.

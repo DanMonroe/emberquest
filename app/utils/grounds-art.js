@@ -41,10 +41,12 @@ export function interiorHDPatches(width,height) {
   });
 }
 const SUBMARINER_HD_PATCHES=interiorHDPatches(2556,2556);
+const PYRAMID_HD_PATCHES=interiorHDPatches(2124,1836);
 const ICE_CAVE_HD_PATCHES=interiorHDPatches(2340,1980);
 
 export function outdoorHDPatches(mapName) {
   if(mapName==='m9-castle') return SUBMARINER_HD_PATCHES;
+  if(mapName==='m2_pyramid') return PYRAMID_HD_PATCHES;
   if(mapName==='icecave') return ICE_CAVE_HD_PATCHES;
   if(mapName === 'cemetery') return CEMETERY_HD_PATCHES;
   if(mapName === 'intro2') return GROUNDS_HD_PATCHES;
