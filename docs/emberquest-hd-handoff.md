@@ -196,3 +196,6 @@ Dan rejected the CSS-only menu pass. Use the painted journal, forge frame and co
 
 ## Landscape dialog repairs
 Dan requested removal of the Credits tab and page. Cache entries use native details with the text inset past the leather spine. Cookies and message history share those margins. Settings, Help, FAQ and Self Help use one fixed Royal Forge frame with a scrolling center. Verify small landscape height, expanded caches, both sliders and recovery controls on iPhone.
+
+## Loading artwork
+Five original vistas in public/images/vistas replace the portal pattern, planks and cartoon loading dialog. Boot uses 0–80% for common assets, then 80–99% for scene assets. Portal loads use 0–99%. Scene creation sets 100% and releases the visual overlay. Percentages describe loader stages, not bytes. Existing quotes remain during travel. No new delay on cached maps. Review transitions, reduced motion, landscape phones and saved respawns.

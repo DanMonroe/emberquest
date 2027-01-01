@@ -1,3 +1,4 @@
+import { followLoader } from 'emberquest/utils/loading-landscape';
 import { loadAwakenings, installGuardian, dressKeep, installPass, sailToPass } from 'emberquest/utils/awakening-preview';
 import { installElevation } from 'emberquest/utils/visual-elevation';
 import { loadScore, installScore } from 'emberquest/utils/combat-score';
@@ -86,10 +87,7 @@ export class GameboardScene extends Phaser.Scene {
 
   constructor() {
     super({
-      key: 'gameboard',
-      pack: {
-        files: [ { type: 'image', key: 'wood_texture', url: '/images/wood_texture.png' } ]
-      }
+      key: 'gameboard'
     });
 
     this.projectiles;
@@ -125,9 +123,10 @@ export class GameboardScene extends Phaser.Scene {
     loadScore(this);
     loadAwakenings(this);
 
-    const loading = this.add.image(0, 0, 'wood_texture').setOrigin(0,0);
-    loading.displayWidth = this.cameras.main.width;
-    loading.scaleY = loading.scaleX;
+    const manager = this.ember.gameManager;
+    manager.loadingMap = this.mapname;
+    manager.loadingTitle = this.mapDisplayName || 'EmberQuest';
+    followLoader(this, manager, manager.loadingNewScene ? 0 : 80, 99);
 
     const mapTexture = this.textures.get(`map_${this.mapData.mapKey}`);
     if (mapTexture.key === undefined || mapTexture.key === '__MISSING') {
@@ -201,6 +200,8 @@ export class GameboardScene extends Phaser.Scene {
     this.boardExperiments();
     this.ember.saveSceneData(this);
 
+    this.ember.gameManager.loadingPercent = 100;
+    this.ember.gameManager.loadingVisible = false;
     this.ember.gameManager.loadingNewScene = false;
     this.ember.gameManager.pauseGame(false);
     // this.musicAudio.play();

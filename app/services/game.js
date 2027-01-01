@@ -552,6 +552,7 @@ export default class GameService extends Service {
         this.teleportInMap(scene, playerContainer, targetTile);
       } else {
         this.gameManager.pauseGame(true);
+        this.gameManager.beginLoading(targetTile.map);
         this.gameManager.loadingNewScene = true;
 
         scene.game.ember.saveSceneData(scene);

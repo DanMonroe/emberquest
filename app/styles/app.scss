@@ -116,101 +116,6 @@ $gc-blue: #048bb4;
 $gc-red: #fe5a02;
 $gc-black: #000;
 
-$color-0: #E9A129;	// Main Primary color */
-$color-1: #FFCE7D;
-$color-2: #F9BB53;
-$color-3: #C07E0F;
-$color-4: #995F00;
-
-@keyframes colorAnimation {
-  0% {
-    background-image:
-      linear-gradient(to right, $color-0, $color-1, $color-2, $color-3, $color-4);
-  }
-  20% {
-    background-image:
-      linear-gradient(to right, $color-1, $color-2, $color-3, $color-4, $color-0);
-  }
-  40% {
-    background-image:
-      linear-gradient(to right, $color-2, $color-3, $color-4, $color-0, $color-1);
-  }
-  60% {
-    background-image:
-      linear-gradient(to right, $color-3, $color-4, $color-0, $color-1, $color-2);
-  }
-  80% {
-    background-image:
-      linear-gradient(to right, $color-4, $color-0, $color-1, $color-2, $color-3);
-  }
-}
-
-
-.loading-scene {
-
-  .background {
-    position: fixed;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    width: 100vw;
-    height: 100vh;
-    //width: 85vw;
-    //height: 75vh;
-    background-size: cover;
-    background: url(/images/backgrounds/loading_background_blank.png) center center;
-    background-repeat: no-repeat;
-
-    .container {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      height: 100vh;
-
-      .dialog {
-        position: relative;
-        vertical-align: middle;
-        img {
-          text-align:center;
-          display:block;
-        }
-        .progress-container {
-          position: absolute;
-          top: 221px;
-          left: 100px;
-          width: 246px;
-          .progress-bar {
-            height: 18px;
-            background-image: linear-gradient(to right, $color-0, $color-1, $color-2, $color-3, $color-4);
-            transition: 0.4s linear;
-            transition-property: width, background-color;
-          }
-
-          .progress-infinite .progress-bar {
-            width: 100%;
-            background-image: linear-gradient(to right, $color-0, $color-1, $color-2, $color-3, $color-4);
-            animation: colorAnimation 4s infinite;
-          }
-
-        }
-        .quote-container {
-          position: absolute;
-          color: #6f4300;
-          font-size: 1.1em;
-          top: 281px;
-          left: 48px;
-          height: 4em;
-          .quote {
-            width: 380px;
-          }
-        }
-      }
-    }
-  }
-}
-
-
-
 // From ember-promise-modals
 .epm-scrolling-disabled {
   overflow: hidden;
@@ -239,7 +144,7 @@ body {
   height: 100vh;
   margin: 0;
   padding: 0;
-  //background: #22454f url(/images/backgrounds/portal-background.png);
+
   font-family: "Open Sans Condensed", "Helvetica Neue", Helvetica, Arial, sans-serif;
 }
 
@@ -326,7 +231,8 @@ a {
 }
 
 .play, .game, .landing {
-  background: #22454f url(/images/backgrounds/portal-background.png);
+  background:#0c1621 url('/images/vistas/realm.webp') center / cover fixed;
+  background-size:cover;
 }
 
 .landing {
@@ -2697,42 +2603,21 @@ button {
   }
 }
 
-.instructions-wrapper-top {
-  background: transparent url("/images/backgrounds/background_plank_top.png") no-repeat center;
-  width: 720px;
-  height: 75px;
-  padding: 0;
-  border: 0;
-  background-size: 720px 75px;
-  margin: 0 auto;
+.instructions-wrapper-top,.instructions-wrapper-bottom { display:none; }
+.landing {
+  min-height:100vh; padding:24px 0; box-sizing:border-box;
+  background-image:linear-gradient(#070f1955,#050e19bf),url('/images/vistas/realm.webp');
+  p.intro { margin:22px auto; max-width:90%; white-space:normal; overflow-wrap:anywhere;
+    font:clamp(16px,2vw,24px)/1.45 Georgia,serif; text-shadow:0 2px 5px #000; }
+  img.logo { width:min(580px,78vw); }
+  a { color:#ffda89; }
 }
 .instructions-wrapper-middle {
-  background: transparent url("/images/backgrounds/background_plank_middle.png") center;
-  width: 640px;
-  padding: 1px 40px;
-  border: 0;
-  background-size: contain;
-  resize: both;
-  margin: 0 auto;
-  .instructions {
-    margin-top: -60px;
-    color: #333;
-    p.p1 {
-      font-size: 1.4em;
-    }
-    .btn {
-      margin-left: 0;
-    }
-  }
-}
-.instructions-wrapper-bottom {
-  background: transparent url("/images/backgrounds/background_plank_bottom.png") no-repeat center;
-  width: 720px;
-  height: 75px;
-  padding: 0;
-  border: 0;
-  background-size: 720px 75px;
-  margin: 0 auto;
+  width:min(720px,94vw); box-sizing:border-box; margin:auto; padding:clamp(18px,4vw,42px);
+  background:radial-gradient(ellipse,#fff1ce,#e5c18d); border:5px ridge #ae7f40;
+  border-radius:14px; box-shadow:0 15px 35px #0009;
+  .instructions { margin:0; color:#352410; line-height:1.5; overflow-wrap:anywhere;
+    img { max-width:100%; } a { color:#754418; } }
 }
 
 .instructions {
@@ -4068,3 +3953,5 @@ button {
 }
 
 @import 'forge-journal';
+
+@import 'realm-loading';

@@ -59,6 +59,17 @@ export default class GameManagerService extends Service {
     if (this.scene) this.scene.game.paused = this.gamePaused;
   }
   @tracked loadingNewScene = false;
+  @tracked loadingVisible = false;
+  @tracked loadingMap = '';
+  @tracked loadingTitle = 'EmberQuest';
+  @tracked loadingPercent = 0;
+
+  beginLoading(map = '') {
+    this.loadingMap = map;
+    this.loadingTitle = map ? 'Journeying…' : 'EmberQuest';
+    this.loadingPercent = 0;
+    this.loadingVisible = true;
+  }
 
   counterSpeed = 1000;
   // @tracked levelStartXP;
