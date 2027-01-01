@@ -3,6 +3,26 @@ import { itemFacing, installElevation, relief, surface } from 'emberquest/utils/
 
 const board={tileXYToWorldXY:(x,y)=>({x:10+x*54,y:y*72+(x%2?0:36)})};
 module('Unit | visual elevation',function(){
+  test('north wharf offsets gunboat and passenger only while rendering',function(assert){
+    const events={};
+    const ship={active:true,config:{id:1101},...board.tileXYToWorldXY(45,4),list:[{y:0},{y:4}]};
+    const empty={getChildren:()=>[]};
+    const scene={board,mapname:'m11',useGroundsHDArt:()=>true,
+      transports:{getChildren:()=>[ship]},agents:empty,chests:empty,
+      add:{graphics:()=>({clear(){}})},
+      events:{on:(k,f)=>events[k]=f,once:(k,f)=>events[k]=f,off:k=>delete events[k]}};
+    installElevation(scene);
+    for(const distance of [0,30,60,72]){
+      ship.y=288-distance;
+      events.postupdate();
+      const drop=Math.max(0,24-distance*.4);
+      assert.deepEqual(ship.list.map(c=>c.y),[drop,4+drop]);
+      assert.strictEqual(ship.y,288-distance);
+      events.render();
+      assert.deepEqual(ship.list.map(c=>c.y),[0,4]);
+    }
+    events.shutdown();
+  });
   test('Icewilde snow path leads onto the flat northern dock',function(assert){
     const sample=surface(board,relief.m7.heights);
     const path=board.tileXYToWorldXY(54,8);

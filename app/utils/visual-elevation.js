@@ -104,6 +104,17 @@ export function installElevation(scene) {
   function before(){
     restore();
     shadows.clear();
+    // Close the gap between the hull and the north wharf during rendering.
+    // Keep the ship's physics position and the boarding hex unchanged.
+    if(scene.mapname==='m11'){
+      const ship=scene.transports?.getChildren().find(s=>s.active && s.config?.id===1101);
+      if(ship){
+        const berth=scene.board.tileXYToWorldXY(45,4);
+        const distance=Math.hypot(ship.x-berth.x,ship.y-berth.y);
+        const drop=24*Math.max(0,1-distance/60);
+        if(drop>0) for(const child of ship.list) shift(child,-drop);
+      }
+    }
     draw(scene.player?.container);
     for(const agent of scene.agents.getChildren()) draw(agent);
     for(const chest of scene.chests.getChildren()) draw(chest,true);
