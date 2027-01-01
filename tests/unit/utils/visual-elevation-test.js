@@ -15,6 +15,27 @@ module('Unit | visual elevation',function(){
     const ice=board.tileXYToWorldXY(56,9);
     assert.strictEqual(sample(ice.x,ice.y),0);
   });
+  test('Icewilde southern docks and bridge stay level between deck centers',function(assert){
+    const lift=surface(board,relief.m7.heights);
+    const routes=[
+      [[39,32],[39,33]],
+      [[53,44],[52,44]],
+      [[54,44],[55,45],[56,45],[57,46]]
+    ];
+    for(const route of routes){
+      const points=route.map(([x,y])=>board.tileXYToWorldXY(x,y));
+      const heights=route.length===2 ? [26,29] : [26,29,29,26];
+      for(let i=1;i<points.length;i++){
+        const a=points[i-1], b=points[i];
+        for(const t of [0,.25,.5,.75,1]){
+          assert.strictEqual(lift(a.x+(b.x-a.x)*t,a.y+(b.y-a.y)*t),
+            heights[i-1]*(1-t)+heights[i]*t);
+        }
+      }
+    }
+    const ship=board.tileXYToWorldXY(39,34);
+    assert.strictEqual(lift(ship.x,ship.y),0);
+  });
   test('feet follow the four docks and six bridges from road to deck',function(assert){
     const sample=surface(board,relief.m11.heights);
     const routes=[
