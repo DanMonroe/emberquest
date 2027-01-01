@@ -2,6 +2,22 @@ import { stairReview } from './spawn-preview';
 // Heights are logical pixels above the painted floor, keyed by board hex.
 // Add another map here without changing the tile data or the physics grid.
 export const relief = {
+  // Ember Forest: align the actor's foot anchor with the painted deck.
+  // Blend up on the road before reaching the water.
+  m11: {
+    heights: {
+      '45_6':26, '45_5':29,
+      '44_13':26, '45_13':29,
+      '33_15':26, '34_14':29,
+      '51_39':26, '52_38':29,
+      '35_8':26, '36_7':29, '37_7':26,
+      '30_22':26, '31_22':29, '32_21':26,
+      '5_27':26, '6_27':29, '7_28':26,
+      '22_34':26, '23_35':29, '24_35':26,
+      '7_37':26, '8_37':29, '9_38':26,
+      '12_41':26, '12_40':29, '12_39':26
+    }
+  },
   m2_pyramid: {
     heights: {
       // Arched bridge

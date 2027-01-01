@@ -3,6 +3,34 @@ import { itemFacing, installElevation, relief, surface } from 'emberquest/utils/
 
 const board={tileXYToWorldXY:(x,y)=>({x:10+x*54,y:y*72+(x%2?0:36)})};
 module('Unit | visual elevation',function(){
+  test('feet follow the four docks and six bridges from road to deck',function(assert){
+    const sample=surface(board,relief.m11.heights);
+    const routes=[
+      [[45,6],[45,5]],
+      [[44,13],[45,13]],
+      [[33,15],[34,14]],
+      [[51,39],[52,38]],
+      [[35,8],[36,7],[37,7]],
+      [[30,22],[31,22],[32,21]],
+      [[5,27],[6,27],[7,28]],
+      [[22,34],[23,35],[24,35]],
+      [[7,37],[8,37],[9,38]],
+      [[12,41],[12,40],[12,39]]
+    ];
+    for(const route of routes){
+      const [start,deck,end]=route.map(([x,y])=>board.tileXYToWorldXY(x,y));
+      assert.strictEqual(sample(deck.x,deck.y),29);
+      for(const bank of [start,end].filter(Boolean)){
+        for(let step=0;step<=10;step++){
+          const x=deck.x+(bank.x-deck.x)*step/10;
+          const y=deck.y+(bank.y-deck.y)*step/10;
+          assert.ok(Math.abs(29-sample(x,y))<3.01);
+        }
+      }
+    }
+    assert.strictEqual(sample(10,36),0);
+  });
+
   test('landing heights match at rest and blend in either direction',function(assert){
     const heights=relief.m2_pyramid.heights;
     const sample=surface(board,heights);
