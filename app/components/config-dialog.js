@@ -55,7 +55,7 @@ export default class ConfigDialogComponent extends Component {
     this.faqList.push({
       id: faqId++,
       title: 'My Avatar is stuck and can\'t move!  What can I do?',
-      content: 'Try refreshing your browser so the game will reload.  If that doesn\'t help, try following the tips in the \'Self Help\' tab on the left side of this dialog.'
+      content: 'Try refreshing your browser so the game will reload.  If that doesn\'t help, try following the tips in the \'Self Help\' tab at the top of this dialog.'
     });
     this.faqList.push({
       id: faqId++,
@@ -107,34 +107,17 @@ export default class ConfigDialogComponent extends Component {
   }
 
   get leftNavItems() {
-    let leftNavItems = [
-      {
-        text: 'Settings',
-        clazz: 'settings'
-      },
-      {
-        text: 'Help',
-        clazz: 'help'
-      },
-      {
-        text: 'FAQ',
-        clazz: 'faq'
-      },
-      {
-        text: 'Credits',
-        clazz: 'credits'
-      }
+    return [
+      {text:'Settings', clazz:'settings'},
+      {text:'Help', clazz:'help'},
+      {text:'FAQ', clazz:'faq'},
+      {text:'Self Help', clazz:'selfhelp'}
     ];
+  }
 
-    if (true || this.game.debug.selfhelp) {
-      leftNavItems.push(
-        {
-          text: 'Self Help',
-          clazz: 'selfhelp'
-        }
-      );
-    }
-    return leftNavItems;
+  @action
+  resetScroll(element) {
+    element.scrollTop = 0;
   }
 
   @action

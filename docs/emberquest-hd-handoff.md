@@ -193,3 +193,6 @@ Polar bears and Arctic wolves reuse bear and dog combat with separate six-frame 
 Dan approved the combined interface direction and requested scrolling or page turns on parchment. Royal Forge uses gold, navy and ruby for the header, settings, stats and reward actions. Ranger’s Journal uses parchment for inventory, messages, caches and help. Native reading regions allow vertical scroll. Inventory category changes animate the details leaf unless motion is reduced. Check keyboard scrolling, small landscape devices, enlarged map, purchase and swap persistence during consolidated testing. The concept images are visual references. No game balance or price changes.
 
 Dan rejected the CSS-only menu pass. Use the painted journal, forge frame and concept toolbar sprites under public/images/interface. Inventory opens to Weapons. Keep interactive text and item actions live. Verify against the original concept images at phone and desktop sizes.
+
+## Landscape dialog repairs
+Dan requested removal of the Credits tab and page. Cache entries use native details with the text inset past the leather spine. Cookies and message history share those margins. Settings, Help, FAQ and Self Help use one fixed Royal Forge frame with a scrolling center. Verify small landscape height, expanded caches, both sliders and recovery controls on iPhone.
