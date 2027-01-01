@@ -34,7 +34,7 @@ The elevation table covers all ten m11 crossing cells and all four m2_pyramid br
 
 ### Icewilde follow-up
 
-HD elevation now covers all three m7 docks and the two bridge cells. Verified the player's boots on (55,9), (52,44) and during southeast movement from (55,45) toward (56,45). Recheck the vertical dock (39,33) in the updated build. Six elevation tests passed in an isolated Node harness with stair review disabled.
+HD elevation now covers all three m7 docks and the two bridge cells. Verified the player's boots on (55,9), (52,44) and during southeast movement from (55,45) toward (56,45). Verified the vertical dock (39,33) after deployment. The boots sit on the boards, with a pale hexagon still visible underneath. Six elevation tests passed in an isolated Node harness with stair review disabled.
 
 **Art repair pending.** Pale hexagons beneath the southeast landing and bridge are baked into public/images/maps/hd/regions/m7/r3c3.webp. Inspect the matching southeast overview and the other regions. Restore continuous water, shore and piling shadows at both resolutions while preserving the deck centers.
 
