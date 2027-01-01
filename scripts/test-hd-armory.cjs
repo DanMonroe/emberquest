@@ -8,20 +8,22 @@ let script=fs.readFileSync('public/hd-armory/index.html','utf8').split('<script>
 eval(script+`
 let cases=0;
 for(let a of rows[0].children)for(let b of rows[1].children)for(let c of rows[2].children){
- a.onclick();b.onclick();c.onclick();assert(!ids.stage.innerHTML.includes('undefined'));cases++;
+ a.onclick();b.onclick();c.onclick();assert(!ids.stage.innerHTML.includes('undefined'));assert.equal(ids.stage.innerHTML.includes('scale(1 -1)'),selection[1]!==3);cases++;
 }
 for(let dir of ['west','east']){
  ids[dir].onclick();assert(timer);ids.pause.onclick();assert(!timer);
- assert.equal(selection[0],0);
- for(let b of rows[1].children)for(let c of rows[2].children){
- b.onclick();c.onclick();
+ assert.equal(selection[0],2);
+ for(let a of rows[0].children)for(let b of rows[1].children)for(let c of rows[2].children){
+ a.onclick();b.onclick();c.onclick();assert(!timer&&facing);
  for(let i=0;i<8;i++){
    ids.step.onclick();
    for(let el of [ids.stage,ids.mini]){
     const svg=el.innerHTML;
     assert.equal(svg.includes('scale(-1 1)'),dir==='west');
     assert(!/NaN|undefined/.test(svg));
-    assert(svg.includes('walk'+frame+'.webp'));
+    const file=['walk','steel','dragon'][selection[0]]+frame+'.webp';
+    assert(svg.includes(file)&&fs.existsSync('public/hd-armory/'+file));
+    assert.equal(svg.includes('scale(1 -1)'),selection[1]!==3);
     assert.equal(svg.includes('item'+(selection[1]+3)+'.webp'),selection[1]!==3);
     if(selection[2]!==3)assert(svg.includes('item'+selection[2]+'.webp'));
    }
@@ -29,6 +31,6 @@ for(let dir of ['west','east']){
  }
  }
 }
-reduced=true;ids.east.onclick();assert(!timer);ids.pause.onclick();assert(timer);rows[0].children[1].onclick();assert(!timer&&!facing);
+reduced=true;ids.east.onclick();assert(!timer);ids.pause.onclick();assert(timer);rows[0].children[1].onclick();assert(timer&&facing&&selection[0]===1);ids.still.onclick();assert(!timer&&!facing);
 console.log(cases,'cases passed')
 `);
