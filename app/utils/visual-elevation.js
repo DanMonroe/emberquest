@@ -19,9 +19,14 @@ export const relief = {
       '12_41':26, '12_40':29, '12_39':26
     }
   },
-  // Icewilde: the snow path enters the flat ice dock from the northwest.
+  // Icewilde: blend from each road onto the flat timber decks.
   m7: {
-    heights: { '54_8':26, '55_9':29 }
+    heights: {
+      '54_8':26, '55_9':29,
+      '39_32':26, '39_33':29,
+      '53_44':26, '52_44':29,
+      '54_44':26, '55_45':29, '56_45':29, '57_46':26
+    }
   },
   m2_pyramid: {
     heights: {
