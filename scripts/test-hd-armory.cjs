@@ -1,6 +1,6 @@
 const fs=require('fs'),assert=require('node:assert/strict');
 let rows=[],ids={},reduced=false;
-function node(){return {children:[],append(...cs){for(let c of cs){if(c.className==='row')rows.push(c);this.children.push(c)}},setAttribute(){}}}
+function node(){return {parentElement:{},children:[],append(...cs){for(let c of cs){if(c.className==='row')rows.push(c);this.children.push(c)}},setAttribute(){}}}
 let document={getElementById:id=>ids[id]??=node(),createElement:node,querySelectorAll:()=>rows};
 class Image{}
 const matchMedia=()=>({matches:reduced});
@@ -41,5 +41,30 @@ for(let dir of ['west','east']){
  }
 }
 reduced=true;ids.east.onclick();assert(!timer);ids.pause.onclick();assert(timer);rows[0].children[1].onclick();assert(timer&&facing&&selection[0]===1);ids.still.onclick();assert(!timer&&!facing);
+for(let move of ['strike','block','hit']){
+ ids[move].onclick();
+ assert.equal(selection[0],0);assert(!timer);
+ for(let side=0;side<2;side++){
+ ids.mirror.onclick();
+ for(let b of rows[1].children)for(let c of rows[2].children){
+ b.onclick();c.onclick();
+ for(let i=0;i<clips[move].length;i++){
+ ids.step.onclick();
+ const file='combat'+clips[move][frame]+'.webp';
+ assert(fs.existsSync('public/hd-armory/'+file));
+ for(let el of [ids.stage,ids.mini]){
+ const svg=el.innerHTML;
+ assert(svg.includes(file)&&!/NaN|undefined/.test(svg));
+ assert.equal(svg.includes('scale(-1 1)'),facing===-1);
+ assert.equal(svg.includes('item'+(selection[1]+3)+'.webp'),selection[1]!==3);
+ if(selection[2]!==3)assert(svg.includes('item'+selection[2]+'.webp'));
+ }
+ cases++;
+ }
+ }
+ }
+}
+ids.pause.onclick();assert(timer);
+rows[0].children[2].onclick();assert(!timer&&!action&&!facing);
 console.log(cases,'cases passed')
 `);

@@ -16,7 +16,8 @@ footer{display:flex;align-items:center;margin-top:20px;border-top:1px solid #fff
 footer svg{width:52px;height:78px}footer button{flex:none;padding:8px 12px;margin-left:auto}
 @media(max-width:700px){main{grid-template-columns:1fr;padding:4px 0}figure svg{height:40vh}section{padding:4px 3%}h1{font-size:28px;margin:4px 0}h2{margin:11px 0 5px}footer{margin-top:10px}button{font-size:13px}}
 figure svg{height:min(61vw,78vh,610px)}
-#motion{margin-top:6px}#motion[hidden]{display:none}
+#motion{margin-top:6px;align-items:center}#count{font-size:13px;width:45px;text-align:center}figure.combat svg{height:min(48vw,78vh,480px)}footer.combat svg{width:80px}
+@media(max-width:700px){figure.combat svg{height:34vh}}#motion[hidden]{display:none}
 footer svg{width:64px}
 @media(max-width:700px){figure svg{height:34vh}}
 </style>
@@ -24,9 +25,11 @@ footer svg{width:64px}
 <h1 id="title">Leather</h1>
 <h2>Pose</h2>
 <div class="row" id="poses"><button id="still">Stand</button><button id="west">Walk left</button><button id="east">Walk right</button></div>
-<div class="row" id="motion" hidden><button id="pause">Pause</button><button id="step">Next frame</button></div>
+<h2>Combat · Leather armor</h2>
+<div class="row"><button id="strike">Attack</button><button id="block">Block</button><button id="hit">Take hit</button></div>
+<div class="row" id="motion" hidden><button id="pause">Pause</button><button id="step">Next frame</button><button id="mirror">Turn</button><span id="count"></span></div>
 <div id="options"></div>
-<footer><div id="mini"></div><span>Map scale<br>approx. 74 px</span><button id="match">Match set</button></footer>
+<footer><div id="mini"></div><span>Map scale<br>size preview</span><button id="match">Match set</button></footer>
 </section></main>
 <script>
 const groups=[['Armor','Leather','Steel','Dragonscale'],['Weapon','Short sword','Longsword','Axe','None'],['Shield','Oak','Gilt','Dragon','None']];
@@ -63,43 +66,90 @@ function stride([body,weapon,shield],id){
   const fist='<clipPath id="'+id+'"><circle cx="'+x+'" cy="'+y+'" r="5.7"/></clipPath><g clip-path="url(#'+id+')">'+actor+'</g>';
   return '<svg role="img" aria-label="'+groups[0][body+1]+' walking '+(facing<0?'left':'right')+', '+groups[1][weapon+1]+', '+groups[2][shield+1]+'" viewBox="-7 0 206 256"><g transform="'+(facing<0?'translate(192 0) scale(-1 1)':'translate(0 0)')+' translate('+dx+' '+dy+')">'+guard+actor+blade+(blade?fist:'')+'</g></svg>';
 }
+// Hand centers, weapon angle, shield center and boot baseline in 192 x 256 cells.
+const poses=[
+  [124,70,23,128,103,231],[85,36,-30,126,93,231],
+  [74,9,-66,128,93,231],[117,9,-49,116,93,231],
+  [153,29,-4,114,96,225],[174,58,76,109,103,225],
+  [159,116,122,105,112,225],[112,70,30,115,100,226],
+  [81,123,42,132,122,234],[76,123,41,153,56,234],
+  [64,136,51,161,66,228],[89,128,49,139,55,231],
+  [68,119,46,143,84,234],[48,116,57,148,99,234],
+  [69,133,62,111,79,232],[88,131,41,150,80,232]
+];
+function combat(id){
+  const [,weapon,shield]=selection;
+  const index=clips[action][frame];
+  const [x,y,angle,sx,sy,foot]=poses[index];
+  const h=[94,112,106][weapon],s=[88,113,119][shield];
+  const actor='<image href="combat'+index+'.webp" width="192" height="256"/>';
+  const guard=shield===3?'':'<image href="item'+shield+'.webp" x="'+(sx-35)+'" y="'+(sy-s/2)+'" width="70" height="'+s+'"/>';
+  const blade=weapon===3?'':'<g transform="translate('+x+' '+y+') rotate('+angle+') scale(1 -1)"><image href="item'+(weapon+3)+'.webp" x="'+(-30+(weapon===2?23*h/360:0))+'" y="'+(-h*(weapon===2 ? .085 : .13))+'" width="60" height="'+h+'"/></g>';
+  const hand='<clipPath id="'+id+'"><circle cx="'+x+'" cy="'+y+'" r="5"/></clipPath><g clip-path="url(#'+id+')">'+actor+'</g>';
+  const blocking=action==='block'&&index!==8;
+  const layers=blocking?actor+blade+(blade?hand:'')+guard:guard+actor+blade+(blade?hand:'');
+  const label=action+' '+(facing<0?'left':'right')+', '+groups[1][weapon+1]+', '+groups[2][shield+1];
+  return '<svg viewBox="-38 -76 326 320" role="img" aria-label="'+label+'"><g transform="'+(facing<0?'translate(250 0) scale(-1 1)':'translate(0 0)')+' translate(0 '+(232-foot)+')">'+layers+'</g></svg>';
+}
+let action='';
+const clips={
+  strike:[0,1,2,3,4,5,6,7],
+  block:[8,9,10,11,10,9],
+  hit:[12,13,14,15]
+};
+const timing={
+  strike:[440,125,180,75,55,70,135,215],
+  block:[450,115,230,110,235,190],
+  hit:[420,120,220,270]
+};
 function draw(){
-  for(const id of ['stage','mini']) byId(id).innerHTML=facing?stride(selection,id+'Grip'):sprite(selection);
+  for(const id of ['stage','mini']){
+    byId(id).innerHTML=action?combat(id+'Grip'):facing?stride(selection,id+'Grip'):sprite(selection);
+  }
+  byId('count').textContent=(frame+1)+' / '+(action?clips[action].length:8);
 }
 function pause(){
-  clearInterval(timer);
+  clearTimeout(timer);
   timer=null;
   byId('pause').textContent='Play';
 }
 function step(){
-  frame=(frame+1)%grips[0].length;
+  frame=(frame+1)%(action?clips[action].length:8);
   draw();
 }
 function play(){
   pause();
-  timer=setInterval(step,125);
+  let delay=action?timing[action][frame]:125;
+  if(action==='strike' && selection[1]===2)delay*=1.28;
+  timer=setTimeout(()=>{step();play()},delay);
   byId('pause').textContent='Pause';
 }
-function direction(value){
+function direction(value,move=''){
   pause();
+  if(move!==action || !value)frame=0;
   facing=value;
-  if(facing){
-
-    if(!matchMedia('(prefers-reduced-motion: reduce)').matches)play();
-  }else frame=0;
+  action=move;
+  if(action)selection[0]=0;
+  if(facing&&!matchMedia('(prefers-reduced-motion: reduce)').matches)play();
   render();
 }
 byId('still').onclick=()=>direction(0);
 byId('west').onclick=()=>direction(-1);
 byId('east').onclick=()=>direction(1);
+for(const key of Object.keys(clips))byId(key).onclick=()=>direction(facing||1,key);
+byId('mirror').onclick=()=>{facing=-facing;render()};
 byId('pause').onclick=()=>timer?pause():play();
 byId('step').onclick=()=>{pause();step();};
 for(const prefix of prefixes)for(let i=0;i<8;i++) (new Image()).src=prefix+i+'.webp';
+for(let i=0;i<16;i++) (new Image()).src='combat'+i+'.webp';
 function render(){
   byId('title').textContent=groups[0][selection[0]+1];
+  byId('stage').className=action?'combat':'';
+  byId('mini').parentElement.className=action?'combat':'';
   draw();
+  for(const key of Object.keys(clips))byId(key).setAttribute('aria-pressed',action===key);
   byId('motion').hidden=!facing;
-  ['still','west','east'].forEach((id,i)=>byId(id).setAttribute('aria-pressed',facing===[0,-1,1][i]));
+  ['still','west','east'].forEach((id,i)=>byId(id).setAttribute('aria-pressed',!action&&facing===[0,-1,1][i]));
   document.querySelectorAll('#options .row').forEach((r,i)=>Array.from(r.children).forEach((b,j)=>b.setAttribute('aria-pressed',selection[i]===j)));
 }
 groups.forEach(([label,...choices],i)=>{
@@ -108,7 +158,7 @@ groups.forEach(([label,...choices],i)=>{
   byId('options').append(heading,row);
   choices.forEach((name,j)=>{
     const b=document.createElement('button');b.textContent=name;b.setAttribute('aria-label',label+' '+name);
-    b.onclick=()=>{selection[i]=j;render()};row.append(b);
+    b.onclick=()=>{selection[i]=j;if(action&&i===0&&j!==0)direction(0);else render()};row.append(b);
   });
 });
 byId('match').onclick=()=>{selection.fill(selection[0]);render()};
