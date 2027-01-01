@@ -199,3 +199,7 @@ Dan requested removal of the Credits tab and page. Cache entries use native deta
 
 ## Loading artwork
 Five original vistas in public/images/vistas replace the portal pattern, planks and cartoon loading dialog. Boot uses 0–80% for common assets, then 80–99% for scene assets. Portal loads use 0–99%. Scene creation sets 100% and releases the visual overlay. Percentages describe loader stages, not bytes. Existing quotes remain during travel. No new delay on cached maps. Review transitions, reduced motion, landscape phones and saved respawns.
+
+
+### Public landing page
+The root route uses the realm vista and a transparent gold EmberQuest title. Both Play links lead to /play. Keep the TeamMonroes byline, Castle Storeroom puzzle link and shared Instructions component. Check the guide jump and Play links in portrait and short landscape during device testing.

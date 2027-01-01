@@ -1,0 +1,56 @@
+.quest-gate {
+  background:#080f19; color:#fff2ce; font:18px/1.5 Georgia,serif;
+  a { color:#ffde98; text-underline-offset:4px; }
+  a:hover,a:focus-visible { text-decoration:underline; color:white; }
+  a:focus-visible { outline:2px solid #ffe196; outline-offset:4px; }
+  .gate-view {
+    display:grid; grid-template-rows:1fr auto;
+    min-height:100vh; min-height:100svh; box-sizing:border-box;
+    background:linear-gradient(90deg,#07111bd9,transparent 72%),linear-gradient(transparent 65%,#080f19),url('/images/vistas/realm.webp') 65% center/cover no-repeat;
+  }
+  .gate-copy {
+    align-self:center; width:min(52%,780px); margin-left:4%; padding:5vh 0;
+    text-align:center; text-shadow:0 2px 5px #000;
+    h1 { margin:0; }
+    img { display:block; width:100%; height:auto; }
+    p { margin:2vh 0 4vh; font-size:clamp(18px,1.8vw,28px); }
+  }
+  .gate-play {
+    display:block; width:fit-content; margin:0 auto; padding:11px 40px;
+    font:bold clamp(18px,1.6vw,24px)/1.35 Georgia,serif;
+    color:#fff0bb; text-shadow:0 2px 2px #350613;
+    background:linear-gradient(#a63338,#721328 55%,#470817);
+    border:4px double #ffda88; border-radius:10px;
+    box-shadow:inset 0 0 12px #42000b,0 5px 16px #0009;
+    &:hover { filter:brightness(1.15); text-decoration:none; }
+  }
+  .gate-guide { display:inline-block; padding:12px 18px; }
+  footer {
+    display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap;
+    padding:16px 5%; gap:8px; font-size:16px; border-top:1px solid #a47d42;
+    background:#081423dd;
+  }
+  #field-guide {
+    margin:32px auto; padding:clamp(18px,5vw,58px); width:min(92%,830px);
+    box-sizing:border-box; overflow-wrap:anywhere; color:#38220f;
+    background:radial-gradient(ellipse,#fff1ce,#e6c492);
+    border:5px ridge #ae7f40; border-radius:14px;
+    h2 { text-align:center; font:italic bold 36px Georgia; margin:0 0 24px; }
+    .instructions { margin:0; }
+    .instructions a { color:#78370c; }
+    img { max-width:100%; }
+  }
+  @media(max-width:680px) and (orientation:portrait) {
+    .gate-view { background-image:linear-gradient(transparent 20%,#06111cf5 77%),url('/images/vistas/realm.webp'); background-position:68% top; background-size:cover; }
+    .gate-copy { align-self:end; width:92%; padding:28vh 0 3vh; }
+    footer { justify-content:center; text-align:center; font-size:14px; }
+  }
+  @media(max-height:510px) and (orientation:landscape) {
+    .gate-copy { padding:8px 0; }
+    .gate-copy img { max-height:28vh; object-fit:contain; }
+    .gate-copy p { font-size:16px; line-height:1.25; margin:6px 0 12px; }
+    .gate-play { padding:8px 24px; }
+    .gate-guide { padding:6px; font-size:15px; }
+    footer { padding:7px 4%; font-size:13px; }
+  }
+}

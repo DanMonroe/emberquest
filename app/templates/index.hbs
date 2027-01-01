@@ -1,30 +1,19 @@
-<div class="landing">
-
-    <img src="/images/emberquestlogo.png" class="logo" />
-
-
-  <p class="intro">
-      This is a <a href="https://geocaching.com" target="_geocaching">GeoCaching</a> puzzle game written with the EmberJS JavaScript framework.
-    </p>
-    <p class="intro">
-      <LinkTo @route="play">Click here to play</LinkTo>
-    </p>
-    <p class="intro nowrap">
-      Read the first puzzle in the series at <a href="https://www.geocaching.com/geocache/GC8QAYM_emberquest-1-castle-storeroom">geocaching.com/geocache/GC8QAYM</a>
-    </p>
-    <p class="intro nowrap">
-      Written by GeoCacher TeamMonroes
-    </p>
-    <div class="instructions-wrapper-top">
+<main class="quest-gate">
+  <section class="gate-view" aria-label="EmberQuest">
+    <div class="gate-copy">
+      <h1><img src="/images/interface/emberquest-title.webp" alt="EmberQuest"></h1>
+      <p>Explore the realm. Solve its puzzles.<br>Find the hidden geocaches.</p>
+      <LinkTo @route="play" class="gate-play">Play EmberQuest</LinkTo>
+      <a class="gate-guide" href="#field-guide">How to play <span aria-hidden="true">↓</span></a>
     </div>
-    <div class="instructions-wrapper-middle">
-      <Instructions />
-    </div>
-    <div class="instructions-wrapper-bottom">
-    </div>
-    <p class="intro">
-      <LinkTo @route="play">Click here to play</LinkTo>
-    </p>
-
-</div>
-
+    <footer>
+      <span>A <a href="https://geocaching.com" target="_blank" rel="noopener noreferrer">geocaching</a> adventure by TeamMonroes</span>
+      <a href="https://www.geocaching.com/geocache/GC8QAYM_emberquest-1-castle-storeroom" target="_blank" rel="noopener noreferrer">First puzzle · Castle Storeroom ↗</a>
+    </footer>
+  </section>
+  <section id="field-guide" aria-labelledby="guide-title" tabindex="-1">
+    <h2 id="guide-title">How to play</h2>
+    <Instructions />
+    <LinkTo @route="play" class="gate-play">Play EmberQuest</LinkTo>
+  </section>
+</main>
