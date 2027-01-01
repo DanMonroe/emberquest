@@ -18,14 +18,15 @@ Keep the checkpoint short. Record goal, completed work, evidence, pending verifi
 - **Active goal** — Replace cartoonish HD player art with realistic equipment-aware characters. Preserve Classic, stats, collision and saves. Dan wants desktop gameplay testing later. Continue automated and visual checks independently.
 - **Done** — Enemy entrances in cad327b. Original sprite material overlays in 4b54134 are an interim fallback. [Armory](https://deploy-preview-42--eager-shaw-5f97a8.netlify.app/hd-armory/) in 7b743df is deployed. All 48 selections were exercised locally. Dragonscale and Match set were verified in the browser.
 - **Assets** — `public/hd-armory/index.html`, body0–2 and item0–5 WebPs. Armor sets currently include the body and head. Weapons and shields are independent. See [equipment notes](hd-avatar-equipment.md) and `app/phaser/agents/player/playerContainer.js`.
-- **Next** — Prototype a directional walk cycle for the leather heroine in the isolated armory. Check foot placement and hand anchors at map scale with sword, shield and empty hands, including mirrored views. Then tackle attack poses, remaining armor and inventory integration. Keep the existing game avatar until ready.
+- **Leather walk study** — The isolated armory now has walk0–7.webp, mirrored east/west movement, independent gear, pause, frame stepping and reduced-motion handling. Run `node scripts/test-hd-armory.cjs` from the repo root. 304 combinations passed in a stub DOM. Verify the current preview deployment and check grip alignment, stride timing and the smaller view in a browser.
+- **Next** — Refine the leather gait if needed, then add attack poses. Steel and dragonscale still use standing poses. Keep the new art isolated until movement, attacks and inventory bindings are ready.
 - **Deferred** — Desktop checks for docks, boarding, bridges and dialogs. Return to enemy motion, environment, combat effects, art audit and performance after avatar work. No current blocker. Check Netlify status for the latest push.
 
 ## Standing authorization for pushes and previews
 
 Dan explicitly authorized pushing EmberQuest HD work to the feature branch and deploying previews on January 1, 2027. Continue using feature/emberquest-hd and PR #42 while active. No further confirmation is needed for routine pushes or preview deployments. Check the remote branch head before updating, verify Netlify preview status and share the preview link. This does not authorize merging the PR or deploying to production.
 
-The [HD armory preview](https://deploy-preview-42--eager-shaw-5f97a8.netlify.app/hd-armory/) is a standalone standing-pose prototype. Three armor sets, four weapon choices and four shield choices include empty hands. Movement, attacks and live inventory integration for these new designs are pending. Preserve Classic mode.
+The [HD armory preview](https://deploy-preview-42--eager-shaw-5f97a8.netlify.app/hd-armory/) is a standalone equipment and motion prototype. Three armor sets, four weapon choices and four shield choices include empty hands. Movement, attacks and live inventory integration for these new designs are pending. Preserve Classic mode.
 
 ## Map source in this repository
 
