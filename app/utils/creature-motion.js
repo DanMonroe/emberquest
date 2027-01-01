@@ -1,5 +1,6 @@
 // Additional HD artwork is optional. Keep the original atlas as the fallback.
 export function motionSheet(enemy){
+  if(enemy.config?.forestSheet)return enemy.config.forestSheet;
   const id=enemy.config?.animeframes?.rest?.key;
   if(!enemy.hdEnemyArt || (id!=='bear' && id!=='crab'))return null;
   const key='hd-'+id+'-motion';
@@ -45,7 +46,8 @@ export function entrance(enemy){
   const scene=enemy.scene;
   const g=scene.add.graphics();
   enemy.addAt(g,0);
-  const tint=sea?0xb9f3ff:ice?0xc6edff:sand?0xf0c67e:0xb69b66;
+  const forest=enemy.config.forestSheet;
+  const tint=forest==='awakening-wisp'?0x91ffeb:forest==='awakening-morel'?0xffdf72:sea?0xb9f3ff:ice?0xc6edff:sand?0xf0c67e:0xb69b66;
   const draw=t=>{
     if(!g.scene)return;
     g.clear();

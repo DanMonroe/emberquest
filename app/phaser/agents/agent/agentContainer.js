@@ -1,3 +1,4 @@
+import { forestPose } from 'emberquest/utils/silverwood';
 import { entrance, playCreaturePose } from 'emberquest/utils/creature-motion';
 import BasePhaserAgentContainer from "../base-phaser-agent-container";
 import {task} from "ember-concurrency-decorators";
@@ -87,7 +88,7 @@ export default class AgentContainer extends BasePhaserAgentContainer {
   // }
 
   setupSprite() {
-    this.hdEnemyArt = getHDArt(this.scene.textures, this.config, this.ember.debug?.art);
+    this.hdEnemyArt = this.config.forestSheet ? {key:this.config.forestSheet,frames:[0,1,2,3,4,5],scale:4} : getHDArt(this.scene.textures, this.config, this.ember.debug?.art);
     const texture = this.hdEnemyArt ? this.hdEnemyArt.key : this.config.texture || this.ember.constants.SPRITES_TEXTURE;
     const agentSprite = this.scene.add.sprite(0, 0, texture, this.hdEnemyArt?.frames[0]);
     if (this.config.offsets.img) {
@@ -121,7 +122,7 @@ export default class AgentContainer extends BasePhaserAgentContainer {
       }
     }
 
-    if (!this.hdEnemyArt?.rotationPeriodMs && this.config.animeframes) {
+    if (!this.config.forestSheet && !this.hdEnemyArt?.rotationPeriodMs && this.config.animeframes) {
       if (this.config.animeframes.rest) {
         this.scene.createAnimation(enemyAnimation(this.config.animeframes.rest, this.hdEnemyArt), this.hdEnemyArt ? this.hdEnemyArt.key : undefined);
       }
@@ -172,7 +173,7 @@ export default class AgentContainer extends BasePhaserAgentContainer {
     // A continuous rotation uses a fixed HD texture, independent of combat animations.
     if (this.hdEnemyArt?.rotationPeriodMs) return;
     try {
-      if(playCreaturePose(this,key))return;
+      if(forestPose(this,key) || playCreaturePose(this,key))return;
       switch (key) {
         case this.ember.constants.ANIMATION.KEY.REST:
           // start playing the rest animation

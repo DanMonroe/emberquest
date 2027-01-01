@@ -1,3 +1,4 @@
+import { silverwoodSpawn } from 'emberquest/utils/silverwood';
 import { sentinelLayout } from 'emberquest/utils/awakening-preview';
 import Service from '@ember/service';
 import { inject as service } from '@ember/service';
@@ -401,7 +402,8 @@ export default class SpawnerService extends Service {
       return undefined;
     }
 
-    return new AgentConfig(agentConfig);
+    const config=this.scene.mapname==='m5' ? silverwoodSpawn(this.scene,agentKey,agentConfig) : agentConfig;
+    return new AgentConfig(config);
     // return agentConfig;
   }
 

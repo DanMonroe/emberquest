@@ -1,3 +1,4 @@
+import { loadSilverwood } from './silverwood';
 import { chestArtScale } from './regional-chests';
 import { getHDArt } from './agent-art';
 import { advanceDuel, crystalDuel, strike } from './crystal-duel';
@@ -9,15 +10,13 @@ const mix = (a,b,t) => a+(b-a)*t;
 const key = theme => 'awakening-'+theme;
 
 export function loadAwakenings(scene) {
+  loadSilverwood(scene);
   if((giantReview(scene) || guardianReview(scene)?.stages) && !scene.textures.exists('sentinel-pass')) {
     scene.load.image('sentinel-pass','/images/maps/hd/sentinel-pass.webp');
   }
   const theme = guardianReview(scene)?.theme || (giantReview(scene) && 'river-giant');
   if(theme && !scene.textures.exists(key(theme))) {
-    if(guardianReview(scene)?.forest){
-      scene.load.spritesheet(key(theme),'/images/agents/hd/'+theme+'.webp',{frameWidth:288,frameHeight:256});
-      return;
-    }
+    if(guardianReview(scene)?.forest)return;
     if(theme==='mimic'){
       scene.load.spritesheet(key(theme),'/images/agents/hd/mimic.webp',{frameWidth:288,frameHeight:224});
       return;

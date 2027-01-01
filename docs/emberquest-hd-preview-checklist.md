@@ -75,3 +75,8 @@ Review each on desktop, tablet and phone, including landscape and portrait layou
 - [ ] [Coppercap](https://deploy-preview-42--eager-shaw-5f97a8.netlify.app/play?map=m5&x=23&y=26&spawnpreview=morel) — Walk east from (23,26) to (26,26). Check Spore puff and Fairy ring, sight, defeat and retry.
 
 - [ ] [Lantern Wisp](https://deploy-preview-42--eager-shaw-5f97a8.netlify.app/play?map=m5&x=48&y=32&spawnpreview=wisp) — Walk east from (48,32) to (51,32). Check Guiding spark and Lantern flare, sight, defeat and retry.
+
+### Silverwood normal encounter checks
+
+- [ ] Enter Silverwood in HD without a special duel parameter. Look for Coppercap among the western saplings, Thorn Wolf among the roaming animals and Lantern Wisp among the southern elementals. These are chance encounters.
+- [ ] Verify patrols, fog visibility, targeting, melee or ranged attacks, death, XP and loot against the original counterparts. Check classic mode and reduced motion. Confirm no duel hearts or trophy labels in ordinary encounters.
