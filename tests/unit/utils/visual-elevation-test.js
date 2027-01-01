@@ -3,6 +3,18 @@ import { itemFacing, installElevation, relief, surface } from 'emberquest/utils/
 
 const board={tileXYToWorldXY:(x,y)=>({x:10+x*54,y:y*72+(x%2?0:36)})};
 module('Unit | visual elevation',function(){
+  test('Icewilde snow path leads onto the flat northern dock',function(assert){
+    const sample=surface(board,relief.m7.heights);
+    const path=board.tileXYToWorldXY(54,8);
+    const dock=board.tileXYToWorldXY(55,9);
+    for(const t of [0,.25,.5,.75,1]){
+      const x=path.x+(dock.x-path.x)*t;
+      const y=path.y+(dock.y-path.y)*t;
+      assert.strictEqual(sample(x,y),26+3*t);
+    }
+    const ice=board.tileXYToWorldXY(56,9);
+    assert.strictEqual(sample(ice.x,ice.y),0);
+  });
   test('feet follow the four docks and six bridges from road to deck',function(assert){
     const sample=surface(board,relief.m11.heights);
     const routes=[
