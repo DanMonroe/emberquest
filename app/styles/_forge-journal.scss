@@ -222,12 +222,14 @@ $forge-art:url('/images/interface/forge.webp');
   .book-balance { top:7%; left:57%; font-weight:bold; font-size:clamp(13px,2cqw,22px); }
   .close-btn-x { display:block; left:auto; top:5%; right:4%; width:clamp(32px,4cqw,44px); height:clamp(32px,4cqw,44px); padding:0; line-height:1; font:22px Georgia; z-index:4; }
   .book-tabs {
+    // The transparent top of the scroll grid overlaps this row on both book layouts.
+    z-index:3;
     left:7%; top:22%; width:40%; display:flex; gap:3px; overflow-x:auto;
-    button { flex:1; background:#efd098; color:#432613; padding:4px 2px; border:1px solid #996838; border-radius:6px; min-height:clamp(30px,5.5cqh,42px); }
+    button { touch-action:manipulation; flex:1; background:#efd098; color:#432613; padding:4px 2px; border:1px solid #996838; border-radius:6px; min-height:clamp(30px,5.5cqh,42px); }
     span { text-transform:none; font:600 clamp(11px,1.65cqw,17px) Georgia,serif; }
     .active { background:#164534; color:#fff3c7; }
   }
-  .inventory-scroll-content { inset:15% 6% 14% 7%; display:grid; grid-template-columns:46% 46%; gap:8%; height:auto; overflow:hidden; }
+  .inventory-scroll-content { z-index:0; inset:15% 6% 14% 7%; display:grid; grid-template-columns:46% 46%; gap:8%; height:auto; overflow:hidden; }
   .inventory-scroll-content > .inventory-list,.inventory-scroll-content > .item-details-view {
     position:static; width:auto; height:auto; min-height:0; min-width:0;
     overflow:auto; margin:0; overscroll-behavior:contain; scrollbar-color:#835125 transparent;
