@@ -8,6 +8,16 @@ Paint permanent scenery into one continuous environment at every scale, down to 
 
 Design each place around its surroundings. Connect doors and tents to worn paths, carry paving under awnings, bank sand against walls, and use shared cast shadows and contact shadows. Vary silhouettes and spacing. Keep interactive or moving elements such as chests, enemies and ships independent where needed and ground them in the same scene.
 
+### Docks, bridges and shorelines — every new map and revision
+
+Dan wants permanent crossings painted into the landscape at both terrain resolutions. Design each crossing for its location. Choose materials, scale, wear and details from the nearby settlement, climate and terrain. A sheltered woodland landing might collect oak leaves, while exposed pilings show water stains and rope wear. Avoid repeating a stock deck with minor color changes.
+
+Paint the entire approach, span and bank together. Carry path wear onto the deck, overlap abutments with grass or rock, and match the surrounding brushwork, light and perspective. Let the water darken under the span and break around posts. Check for hard outlines, rectangular patches, halos, duplicate edges and abrupt changes in sharpness. Inspect the assembled image across tile seams and when switching detail levels.
+
+Use the actual board coordinates and travel flags. Keep bridge ends connected to both roads and the dock aligned with its boarding tile. Check the player's feet and shadow at rest and throughout the step from dry ground onto the boards, across the span and back. Feet must stay on the walking surface, clear of rails and open water. Check diagonal and vertical crossings, normal fog, and embarkation where available. Use visual elevation for foot alignment when needed. Preserve collision, movement, boarding, saves and classic artwork. Record any checks still pending.
+
+### Review before sharing
+
 Before sharing a preview, inspect the exported map at overview and normal play zoom, including nested spaces, entrances and seams. Compare with approved references. If something looks pasted on, repaint that area before presenting it. Check that paths, puzzles, caches and entrances remain readable and reachable and that players can discover the artwork under normal fog. Record what was actually checked.
 
 **Approved example (Dan, Dec 30)** — [Desolate Mountains courtyard at (16,20)](https://deploy-preview-42--eager-shaw-5f97a8.netlify.app/play?map=m2&x=16&y=20), [archived artwork](../public/images/maps/hd/m2-northwest.webp) in commit 8ad37543. The red awnings and stepped adobe buildings share the fortress walls, the pavers wear into sand at the gate, and wheel tracks lead into an open plaza. Use this level of integration for future settlements while adapting materials and architecture to the region. The earlier isolated little village clusters on bare sand were rejected.
