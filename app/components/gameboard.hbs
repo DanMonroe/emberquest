@@ -5,10 +5,10 @@
       <EpmModalContainer />
     </div>
     {{#if this.cookieConfirmed}}
-    <div class="header">
-      <img src="/images/emberquestlogo.png" class="logo" />
+    <div class="header forge-bar">
+      <img src="/images/emberquestlogo.png" class="logo" alt="EmberQuest" />
 
-      <div class="game-controls">
+      <div class="game-controls" role="group" aria-label="Game controls">
         {{#if (or this.emberGameService.showAgentSelector this.emberGameService.thisIsDan)}}
           <div class="testSpawnerControls">
             <button class="btn btn-blue" {{on "click" (fn this.teleport)}}>Teleport</button>
@@ -54,18 +54,22 @@
 
           <div class="gem-wrapper">
               <span class="gem gem-30{{if this.emberGameService.gameManager.countGems.isRunning " pulse"}}"></span>
-              <span class="gems-count">{{if this.emberGameService.gameManager.player.gold this.emberGameService.gameManager.player.gold " "}}</span>
+              <span class="gems-count">{{if this.emberGameService.gameManager.player.gold this.emberGameService.gameManager.player.gold "0"}}</span>
           </div>
           <button type="button" class="btn inventory" aria-label="Inventory" {{on "click" (fn this.showInventory)}} >
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M8 6V4Q12 1 16 4V6M5 11Q5 5 12 5T19 11V21H5ZM8 20V14H16V20M5 10H19M12 10V12"/></svg>
             <EmberTooltip tooltipClass="tooltip-controls" >Inventory</EmberTooltip>
           </button>
           <button type="button" class="btn trophy" aria-label="Geocaches" {{on "click" (fn this.showCaches)}}>
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M5 10V3H19V10Q19 15 12 17Q5 15 5 10ZM5 5H2Q2 12 6 12M19 5H22Q22 12 18 12M12 17V21M7 21H17"/></svg>
             <EmberTooltip tooltipClass="tooltip-controls" >Geocaches</EmberTooltip>
           </button>
           <button type="button" class="btn messages" aria-label="Messages" {{on "click" (fn this.showGameMessagesDialog)}} >
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M2 5H22V19H2ZM2 6L12 14L22 6M2 19L9 12M22 19L15 12"/></svg>
             <EmberTooltip tooltipClass="tooltip-controls" >Game Messages</EmberTooltip>
           </button>
           <button type="button" class="btn settings" aria-label="Settings and Help" {{on "click" (fn this.showConfigDialog)}} >
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M4 3V10M4 15V21M12 3V6M12 11V21M20 3V13M20 18V21M2 10H6V15H2ZM10 6H14V11H10ZM18 13H22V18H18Z"/></svg>
             <EmberTooltip tooltipClass="tooltip-controls" >Settings & Help</EmberTooltip>
           </button>
         <PressAndHoldButton

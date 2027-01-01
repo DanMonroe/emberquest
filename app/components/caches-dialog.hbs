@@ -1,9 +1,9 @@
 <div class="cachesDialog">
   <span class="titlewrap"><h2 class="title title-text">Geocaches</h2></span>
-  <button type="button" class="btn close-btn-x" {{on "click" (fn @close true)}}>X</button>
-  <div class="caches-body">
+  <button type="button" aria-label="Close" class="btn close-btn-x" {{on "click" (fn @close true)}}>X</button>
+  <div class="caches-body eq-reading" role="region" aria-label="Geocaches" tabindex="0">
     <div class="pane">
-      <div class="scroll">
+      <div class="scroll eq-page" role="region" aria-label="Geocaches text" tabindex="0">
         {{#each this.cacheList as |geocache|}}
           <div class="wrapper">
             <div class="cache">

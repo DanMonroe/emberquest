@@ -1,0 +1,138 @@
+// Royal Forge
+$enamel: linear-gradient(#263d59,#0c192d 65%,#101e33);
+$parchment: radial-gradient(ellipse at center,#fff4d5,#f2dbad 74%,#d6ac73);
+.game .header.forge-bar {
+  display:flex; align-items:center; gap:12px; box-sizing:border-box;
+  margin:0; height:auto; min-height:56px; padding:5px 12px;
+  padding-inline:max(8px,env(safe-area-inset-left)) max(8px,env(safe-area-inset-right));
+  background:$enamel; border-block:2px solid #ba924e;
+  box-shadow:inset 0 -3px #080f1f,0 2px 8px #0008;
+  > img.logo { width:clamp(140px,18vw,250px); margin:0; }
+  .game-controls {
+    position:static; display:grid; flex:1; min-width:0; min-height:0;
+    grid-template-columns:minmax(0,1fr) 132px 98px repeat(8,44px);
+    gap:5px; align-items:center; justify-items:center;
+    > .btn {
+      box-sizing:border-box; display:grid; place-items:center;
+      width:100%; height:44px; margin:0; padding:0; color:#ffdf94;
+      background:$enamel; border:1px solid #d2a653;
+      border-radius:9px; box-shadow:inset 0 1px #fff3bb66,0 2px 3px #0006;
+      font-size:20px;
+      &.empty.zoom .glyphicon { top:0; left:0; }
+      &:hover { background:#364c69; }
+      &:active { background:#751832; }
+    }
+    > button:focus-visible { outline:2px solid #ffdd84; outline-offset:1px; }
+    .report-location {
+      display:flex; width:100%; min-height:44px; margin:0; gap:3px;
+      font:600 17px/1.05 Georgia,serif; color:#fff0c5;
+      > span:first-child { overflow-wrap:anywhere; }
+      .report-location-label::before { content:'◆ '; color:#ff6073; }
+    }
+    .xp-wrapper,.gem-wrapper { display:flex; align-items:center; min-width:0; margin:0; }
+    .gem-wrapper .gems-count { margin:0 0 0 3px; top:0; font-size:17px; }
+    .xp-wrapper .xp-bar {
+      font:600 14px/1.2 sans-serif;
+      .xp-bar-outer { width:82px; height:15px; border:1px solid #baa16b; background:#07181d; overflow:hidden; }
+      .xp-bar-total { background:linear-gradient(#21829a,#154582); border:0; height:100%; }
+      .xp-bar-percent { font:600 11px/15px sans-serif; top:0; }
+    }
+    .testSpawnerControls { grid-column:1 / -1; margin:0; max-width:100%; overflow-x:auto; }
+  }
+  @media(max-width:980px) {
+    > img.logo { display:none; }
+    .game-controls {
+      grid-template-columns:minmax(0,1fr) 90px 74px repeat(8,40px); gap:3px;
+      .report-location { font-size:14px; }
+      .xp-wrapper .xp { display:none; }
+      .gem-wrapper .gem { width:18px; height:18px; }
+      .gem-wrapper .gems-count { font-size:14px; }
+      > .btn { height:40px; }
+    }
+  }
+  @media(max-width:659px) {
+    .game-controls {
+      grid-template-columns:repeat(8,minmax(0,1fr));
+      .report-location,.xp-wrapper { grid-column:span 3; }
+      .gem-wrapper { grid-column:span 2; }
+    }
+  }
+}
+
+// Ranger's Journal. Keep long text inside the page and the footer outside.
+.game .epm-modal-container .epm-modal, .elsewhere-modal-dialog {
+  box-shadow:0 0 0 2px #e2b75f,0 0 0 5px #482619,0 12px 35px #0009;
+  border-radius:12px;
+}
+.game .inventoryDialog,.game .cachesDialog,.game .gameMessagesDialog,
+.game .configDialog,.game .issue-report-dialog,.confirmation-dialog .content.eq-reading {
+  background:$parchment;
+  color:#352216;
+  border-radius:10px;
+  box-shadow:inset 0 0 0 3px #724021,inset 0 0 0 5px #d1a45d,inset 0 0 24px #76360955;
+  .footer { background:transparent; }
+  h2.title,.mobile-inventory-title { color:#482911; font-family:Georgia,serif; text-shadow:0 1px #fff4d0; }
+  .left-nav .btn.active { background:linear-gradient(#315f43,#163e32); color:#fff1bc; border-radius:6px; }
+}
+.game .inventoryDialog:not(.forge-stats) {
+  background:linear-gradient(90deg,transparent 46%,#68300424 49%,#532d0c70 50%,#fff5d9aa 50.6%,transparent 54%),$parchment;
+}
+.game .inventoryDialog .inventory-list .pane .item {
+  &.selected { border-radius:10px; box-shadow:inset 0 0 0 3px #ffcf51,0 0 7px #91500b; }
+  .inspect-item { background:none; border:0; color:inherit; cursor:pointer; font-size:inherit; padding:0; }
+  .item-buttons .btn:disabled { color:#fff; background:#663e35; cursor:default; opacity:1; }
+}
+.game .inventoryDialog .item-details-view .stats-container,
+.game .configDialog.forge-options .body .options,
+.game .chestDialog .chest-footer,.game .modal-footer,.confirmation-dialog .confirmfooter {
+  background:$enamel; color:#ffe5ae; border-radius:8px;
+  box-shadow:inset 0 0 0 2px #bb8c46;
+  h3,h4,.label,.val,label { color:#ffe5ae; }
+}
+.game .configDialog.forge-options .body .options { padding:12px; }
+.game .epm-modal .close-btn-x,.game .issue-close {
+  color:#ffedbe; background:linear-gradient(#ad3141,#6e122b);
+  border:1px solid #e2af58; border-radius:50%; cursor:pointer;
+}
+.game .epm-modal button:focus-visible,.confirmation-dialog button:focus-visible,
+.eq-reading:focus-visible,.eq-page:focus-visible {
+  outline:3px solid #137c89; outline-offset:-3px;
+}
+.eq-page,.eq-reading {
+  overflow-wrap:anywhere; scrollbar-color:#875128 #f6e3ba;
+  -webkit-overflow-scrolling:touch;
+}
+.game .eq-page.scroll, .game .eq-reading, .confirmation-dialog .eq-reading {
+  min-height:0;
+}
+.game .chestDialog .chest-body.eq-reading,
+.game .deathDialog .paper .message.eq-reading,
+.game .victoryDialog .victory-text-wrapper.eq-reading,
+.confirmation-dialog .content.eq-reading {
+  overflow-y:auto; max-height:52vh; max-height:52dvh; box-sizing:border-box;
+}
+.confirmation-dialog .content.eq-reading { padding:14px; }
+.game .victoryDialog #victory-text-bg { max-width:100%; height:auto; }
+.game .victoryDialog .victory-text-wrapper.eq-reading { max-height:min(570px,52vh); }
+@media (pointer:fine) and (min-width:701px) {
+  .game .epm-modal-container .epm-modal {
+    top:50%; max-height:calc(100vh - 24px); max-width:calc(100vw - 24px);
+    overflow:auto; overscroll-behavior:contain;
+  }
+  .game .epm-modal .pane .scroll.eq-page { overflow-y:auto; }
+}
+@media (pointer:coarse), (max-width:700px) {
+  .game .inventoryDialog .inventory-scroll-content {
+    height:48vh; height:48dvh; overflow:hidden; grid-template-rows:minmax(0,1fr);
+  }
+  .game .inventoryDialog .inventory-scroll-content > .inventory-list,
+  .game .inventoryDialog .inventory-scroll-content > .item-details-view {
+    min-height:0; overflow:auto; overscroll-behavior:contain;
+    scrollbar-color:#875128 #f6e3ba;
+  }
+  .game .epm-modal .eq-reading { touch-action:pan-x pan-y pinch-zoom; }
+  .game .victoryDialog #victory-text-bg { width:auto; }
+  .game .victoryDialog .victory-text-wrapper.eq-reading { padding:10px; }
+  .game .chestDialog .chest-body.eq-reading,.game .deathDialog .paper .message.eq-reading,
+  .game .victoryDialog .victory-text-wrapper.eq-reading { max-height:none; }
+}

@@ -167,7 +167,29 @@ export default class InventoryDialogComponent extends Component {
   }
 
   @action
+  turnPage(element) {
+    element.scrollTop = 0;
+    for (const page of element.querySelectorAll('.eq-page, .inventory-list, .item-details-view')) page.scrollTop = 0;
+    const pane = element.querySelector('.item-details-view');
+    if (pane?.animate && !window.matchMedia('(prefers-reduced-motion: reduce)').matches &&
+        !this.game.gameManager.effectPreferences?.reducedMotion) {
+      pane.animate([
+        { transformOrigin: 'left center', transform: 'perspective(900px) rotateY(-35deg)', opacity: .45 },
+        { transformOrigin: 'left center', transform: 'perspective(900px) rotateY(0deg)', opacity: 1 }
+      ], { duration: 260, easing: 'ease-out' });
+    }
+  }
+
+  @action
+  resetDetails(element) {
+    element.scrollTop = 0;
+    const column = element.closest('.item-details-view');
+    if (column) column.scrollTop = 0;
+  }
+
+  @action
   selectItem(item) {
+    if (this.itemSelected !== item) this.resetAllToUnlock();
     this.itemSelected = item;
   }
 
@@ -179,10 +201,11 @@ export default class InventoryDialogComponent extends Component {
       await this.game.gameManager.saveSceneData();
     } else {
 
+      this.confirmClass = undefined;
       this.confirmHeader = "Equipment swap";
       this.confirmMessage = `You already have ${equippedSlotItem.name} equipped for your ${this.inventory.getBodyPartDescription(equippedSlotItem.bodypart)}.`;
       this.confirmMessage2 = `Do you want to exchange it with ${item.name}?`;
-      this.confirmText="OK"
+      this.confirmText="Swap"
       this.cancelText="Cancel"
 
       new Confirmer(swapEquipmentConfirmer => this.swapEquipmentConfirmer = swapEquipmentConfirmer)
@@ -206,16 +229,15 @@ export default class InventoryDialogComponent extends Component {
 
   @action
   unlockItem(item) {
-    if (item.price <= this.game.gameManager.player.gold) {
-      if (item.confirmUnlock === true) {
-          this.inventory.buyInventory(item);
-          item.owned = true;
-      } else {
-        item.confirmUnlock = true;
-      }
-    } else {
-      console.log('cant buy')
+    if (item.owned || !(item.price <= this.game.gameManager.player.gold)) return;
+    this.selectItem(item);
+    if (!item.confirmUnlock) {
+      item.confirmUnlock = true;
+      return;
     }
+    item.confirmUnlock = false;
+    this.inventory.buyInventory(item);
+    item.owned = true;
   }
 
   @action

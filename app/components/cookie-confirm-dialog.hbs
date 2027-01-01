@@ -1,9 +1,9 @@
 <div class="gameMessagesDialog cookies">
   <h2 class="title title-text cookies">Cookies</h2>
-  <div class="btn close-btn-x" {{on "click" (fn @close true)}}>X</div>
-  <div class="messages-body">
+  <button type="button" aria-label="Continue" class="btn close-btn-x" {{on "click" (fn @close true)}}>×</button>
+  <div class="messages-body eq-reading" role="region" aria-label="Cookie information" tabindex="0">
     <div class="pane">
-      <div class="scroll">
+      <div class="scroll eq-page" role="region" aria-label="Cookie information text" tabindex="0">
           <div class="empty">
             <p>This website uses cookies to save your game progress.</p>
             <p>At no time does this website send any data from your computer.</p>

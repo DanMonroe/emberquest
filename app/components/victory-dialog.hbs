@@ -1,6 +1,6 @@
 <div class="victoryDialog">
   <div class="background_wrapper">
-    <div class="btn close-btn-x" {{on "click" (fn @close true)}}>X</div>
+    <button type="button" aria-label="Close" class="btn close-btn-x" {{on "click" (fn @close true)}}>×</button>
 
     <div class="modal-content">
     <div class="modal-header">
@@ -11,7 +11,7 @@
     <div class="modal-body">
 
       <div id="victory-text-bg">
-        <div class="victory-text-wrapper">
+        <div class="victory-text-wrapper eq-reading" role="region" aria-label="Victory" tabindex="0">
           <div class="title">Congratulations!</div>
           <p>You have found all the geocache chests in EmberQuest!</p>
           <p>I hope you enjoyed playing the online portion. Good luck finding the physical caches.</p>

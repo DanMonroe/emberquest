@@ -1,6 +1,6 @@
 <div class="deathDialog">
   <div class="background_wrapper death">
-    <div class="btn close-btn-x" {{on "click" (fn @close true)}}>X</div>
+    <button type="button" aria-label="Close" class="btn close-btn-x" {{on "click" (fn @close true)}}>×</button>
 
     <div class="modal-content">
       <div class="modal-header">
@@ -13,7 +13,7 @@
 
         <div class="message-wrapper">
           <div class="paper">
-            <div class="message">
+            <div class="message eq-reading" role="region" aria-label="Defeat" tabindex="0">
               You have been killed by {{this.deathDetails.killedBy}}
 
             </div>

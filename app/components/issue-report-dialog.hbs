@@ -3,7 +3,7 @@
     <h2>Report an issue</h2>
     <button type="button" class="issue-close" aria-label="Close issue report" {{on "click" (fn @close true)}}>×</button>
   </header>
-  <div class="issue-report-body">
+  <div class="issue-report-body eq-reading" role="region" aria-label="Issue report" tabindex="0">
     <p class="issue-position"><strong>{{@data.mapLabel}}</strong> · Hex X: {{@data.x}}, Y: {{@data.y}}</p>
     <label for="issue-description">What did you notice?</label>
     <textarea id="issue-description" rows="2" maxlength="1500" value={{this.description}} placeholder="e.g. The hallway to my left needs decoration." {{on "input" this.updateDescription}}></textarea>

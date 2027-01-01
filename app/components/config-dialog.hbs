@@ -1,13 +1,13 @@
-<div class="configDialog">
-  <div class="btn close-btn-x" {{on "click" (fn @close true)}}>X</div>
+<div class="configDialog {{if (eq this.currentNavCategory.text "Settings") "forge-options"}}">
+  <button type="button" aria-label="Close" class="btn close-btn-x" {{on "click" (fn @close true)}}>×</button>
   <div class="left-nav absolute">
     {{#each this.leftNavItems as |navItem|}}
-      <button class="btn{{if (eq this.currentNavCategory.text navItem.text) " active"}}" type="button" {{on "click" (fn this.pickCategory navItem)}}><span class="big-font {{navItem.clazz}}">{{navItem.text}}</span></button>
+      <button class="btn{{if (eq this.currentNavCategory.text navItem.text) " active"}}" type="button" aria-pressed={{if (eq this.currentNavCategory.text navItem.text) "true" "false"}} {{on "click" (fn this.pickCategory navItem)}}><span class="big-font {{navItem.clazz}}">{{navItem.text}}</span></button>
     {{/each}}
   </div>
-  <div class="body">
+  <div class="body eq-reading" role="region" aria-label="Settings and help" tabindex="0">
     <div class="pane {{this.currentNavCategory.clazz}}">
-      <div class="scroll">
+      <div class="scroll eq-page" role="region" aria-label="Settings and help text" tabindex="0">
         {{#if (eq this.currentNavCategory.text "Settings")}}
           <h3>Options</h3>
           <div class="options">
