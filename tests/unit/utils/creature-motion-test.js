@@ -1,5 +1,5 @@
 import { module, test } from 'qunit';
-import { motionSheet, playCreaturePose } from 'emberquest/utils/creature-motion';
+import { entrance, motionSheet, playCreaturePose } from 'emberquest/utils/creature-motion';
 import { deathStyle } from 'emberquest/utils/enemy-death-effects';
 
 module('Unit | Utility | creature motion',function(){
@@ -25,6 +25,38 @@ module('Unit | Utility | creature motion',function(){
       assert.strictEqual(motionSheet(agent),null);
       agent.hdEnemyArt=null;
       assert.strictEqual(motionSheet(agent),null);
+    }
+  });
+  test('elemental entrances follow their owner and respect motion preferences',function(assert){
+    for(const id of ['elemental-firewisp','hellhound','elemental-golem']){
+      let tween,draws=0,created=0;
+      const graphics={
+        scene:{},clear(){},fillStyle(){return this;},lineStyle(){return this;},
+        fillCircle(){draws++;},strokeEllipse(){draws++;},fillTriangle(){draws++;},
+        destroy(){this.scene=null;}
+      };
+      const prefs={reducedMotion:true};
+      const enemy={
+        config:{hdArt:'hd-catchup-'+id},hdEnemyArt:{},
+        ember:{gameManager:{effectPreferences:prefs}},
+        scene:{add:{graphics(){created++;return graphics;}},tweens:{addCounter(c){tween=c;}}},
+        addAt(g,index){assert.strictEqual(g,graphics);assert.strictEqual(index,0);}
+      };
+      entrance(enemy);
+      prefs.reducedMotion=false;
+      enemy.hdEnemyArt=null;
+      entrance(enemy);
+      assert.strictEqual(created,0);
+      enemy.hdEnemyArt={};
+      entrance(enemy);
+      const tick=()=>tween.onUpdate({getValue:()=>.5});
+      tick();
+      assert.strictEqual(draws,id==='elemental-golem'?13:16);
+      tween.onComplete();
+      assert.strictEqual(graphics.scene,null);
+      tick();
+      tween.onComplete();
+      assert.strictEqual(draws,id==='elemental-golem'?13:16);
     }
   });
   test('ship, sand and masonry defeats have separate effects',function(assert){

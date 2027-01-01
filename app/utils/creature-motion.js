@@ -42,7 +42,10 @@ export function entrance(enemy){
   const sea=id==='hd-expedition-pirate' || id==='hd-expedition-ghost-ship';
   const ice=id==='hd-icewilde-icecrab';
   const sand=id==='hd-expedition-dustdevil';
-  if(!sea && !ice && !sand && !motionSheet(enemy))return;
+  const wisp=id==='hd-catchup-elemental-firewisp';
+  const hound=id==='hd-catchup-hellhound';
+  const golem=id==='hd-catchup-elemental-golem';
+  if(!wisp && !hound && !golem && !sea && !ice && !sand && !motionSheet(enemy))return;
   const scene=enemy.scene;
   const g=scene.add.graphics();
   enemy.addAt(g,0);
@@ -51,7 +54,28 @@ export function entrance(enemy){
   const draw=t=>{
     if(!g.scene)return;
     g.clear();
-    if(sea){
+    if(wisp || hound){
+      // Sparks spiral up the wisp. The hound kicks two short fans off the ground.
+      for(let i=0;i<16;i++){
+        const u=(t-i%4*.055)/.83;
+        if(u<0 || u>1)continue;
+        const side=i%2?1:-1;
+        const x=wisp?Math.cos(i*2.4+u*5)*(12+15*u):side*(7+u*(16+i));
+        const y=wisp?16-u*(45+i):18-(10+i)*4*u*(1-u);
+        g.fillStyle(i%3?0xe95a21:0xffda78,Math.sin(u*Math.PI));
+        g.fillCircle(x,y,2.2-1.4*u);
+      }
+    }else if(golem){
+      // A low dust ring and rock chips with staggered landing times.
+      g.lineStyle(2,0xc5ae89,.6*(1-t)).strokeEllipse(0,17,20+58*t,5+14*t);
+      for(let i=0;i<12;i++){
+        const u=Math.min(1,t*(1+i%4*.18));
+        const x=(i%2?1:-1)*(9+(18+i)*u);
+        const y=17-(9+i)*4*u*(1-u);
+        g.fillStyle(i%2?0x947b61:0xcab99c,1-u);
+        g.fillTriangle(x-3,y,x+2,y+1,x+1,y-3-i%3);
+      }
+    }else if(sea){
       g.lineStyle(2,tint,1-t).strokeEllipse(0,15,38+54*t,9+19*t);
       g.lineStyle(1,tint,1-t).strokeEllipse(0,16,22+44*t,5+12*t);
     }else{
@@ -65,6 +89,6 @@ export function entrance(enemy){
       }
     }
   };
-  scene.tweens.addCounter({from:0,to:1,duration:sand?900:550,
+  scene.tweens.addCounter({from:0,to:1,duration:sand?900:wisp?780:hound?420:550,
     onUpdate:tween=>draw(tween.getValue()),onComplete:()=>{if(g.scene)g.destroy();}});
 }
