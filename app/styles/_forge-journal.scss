@@ -136,3 +136,64 @@ $parchment: radial-gradient(ellipse at center,#fff4d5,#f2dbad 74%,#d6ac73);
   .game .chestDialog .chest-body.eq-reading,.game .deathDialog .paper .message.eq-reading,
   .game .victoryDialog .victory-text-wrapper.eq-reading { max-height:none; }
 }
+
+.game .inventoryDialog .journal-actions {
+  position:sticky; top:0; z-index:3; display:flex; flex-wrap:wrap;
+  justify-content:center; gap:5px; align-items:center; padding:5px;
+  color:#452814; background:$parchment; border-bottom:1px solid #a97837;
+  button {
+    min-height:42px; padding:6px 14px; border:2px solid #d9ab54; border-radius:8px;
+    background:linear-gradient(#245745,#102f24); color:#fff2c7;
+    font:600 16px Georgia,serif; cursor:pointer;
+    &:hover { background:#255b49; }
+    &.cancel-buy { background:#702133; }
+    &:disabled { cursor:default; background:#554b43; }
+  }
+}
+
+// One action hierarchy for the journal, equipment, rewards and confirmations.
+@mixin forge-action {
+  box-sizing:border-box; border:1px solid #c79748; border-radius:7px;
+  background:$enamel; color:#ffedbd; text-shadow:0 1px 2px #080d16;
+  box-shadow:inset 0 0 0 2px #101829,inset 0 0 0 3px #9f743d;
+  font-family:Georgia,serif; font-weight:600; cursor:pointer;
+  &:hover:not(:disabled) { color:#fff6dc; box-shadow:inset 0 0 0 2px #efc46e,0 0 5px #d7a54b; }
+  &:disabled, &.disabled { background:#514842; color:#f3e6cd; cursor:default; }
+}
+.game .epm-modal .footer button,.game .epm-modal .modal-footer button,
+.game .epm-modal .chest-footer button,.game .epm-modal .issue-report-footer button,
+.game .epm-modal .left-nav button,.game .inventoryDialog .close-btn-big,
+.game .inventoryDialog .worldmapBtn button,.game .configDialog .effect-presets button,
+.game .touch-controls .touch-pad button,.game .touch-controls .touch-pad-toggle,
+.game .forge-bar .testSpawnerControls button,.confirmation-dialog .confirmfooter button {
+  @include forge-action;
+  &.btn-warning { background:linear-gradient(#952432,#530f24); }
+  &.active, &[aria-pressed="true"], &.pressed { background:linear-gradient(#325e47,#10352c); }
+}
+.game .inventoryDialog .inventory-list .pane .item {
+  background:$parchment; border-radius:10px; color:#432915;
+  box-shadow:inset 0 0 0 2px #86592b,inset 0 0 0 4px #edc780;
+  &.selected { background:radial-gradient(#fff9dc,#edc37e); box-shadow:inset 0 0 0 3px #ffcf51,0 0 7px #91500b; }
+  &.silhouetted { background:linear-gradient(#e2c89f,#c1a377); }
+  .required-level,.locked { color:#47301b; }
+  .item-buttons {
+    width:calc(100% + 20px); display:flex; align-items:center; justify-content:center;
+    .btn { @include forge-action; font-size:14px; padding:4px; }
+    .equip-button,.unlock-button:not(:disabled) { background:linear-gradient(#27573e,#0c3225); }
+    .unequip-button,.unlock-button.confirm { background:linear-gradient(#942c36,#521423); }
+    .btn:disabled { opacity:1; }
+    .owned,.cost,.cost .big-font { color:#402810; }
+  }
+}
+.game .epm-modal .item-title h2,.game .epm-modal .title-text,
+.game .epm-modal h3,.confirmation-dialog h3 { font-family:Georgia,serif; }
+.game .chestDialog,.game .victoryDialog,.game .deathDialog {
+  border-radius:12px; box-shadow:inset 0 0 0 3px #ba924e,inset 0 0 0 6px #142238;
+}
+.game .epm-modal .issue-report-body textarea,.game .epm-modal select,
+.game .forge-bar .testSpawnerControls input,.game .forge-bar .testSpawnerControls select {
+  background:#ffedca; color:#392715; border:1px solid #976637; border-radius:5px;
+}
+.game .epm-modal input { accent-color:#863045; }
+.game .configDialog.forge-options .options .visual-effects { color:#ffedbd; }
+.game .epm-modal .eq-reading img.worldmap,.confirmation-dialog .content img.worldmap { max-width:100%; height:auto; }

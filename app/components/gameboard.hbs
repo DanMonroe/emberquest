@@ -124,8 +124,8 @@
       {{#if this.specialPreviewScenario}}
         <div role="group" aria-label="Special spawn preview" style="position:fixed;top:76px;left:12px;z-index:30;max-width:calc(100vw - 24px);background:#142026ee;border:1px solid #b59355;border-radius:6px;padding:7px 10px;color:#f8e9c7;font:13px sans-serif;">
           <div style="margin-bottom:5px;">{{this.specialPreviewScenario.agent}} · Preview combat</div>
-          <button type="button" {{on "click" this.replaySpecialSpawn}} disabled={{this.emberGameService.gameManager.loadingNewScene}} style="padding:7px 10px;background:#314a42;color:white;border:1px solid #a6b79c;border-radius:4px;">Spawn / replay</button>
-          <button type="button" {{on "click" this.defeatSpecialSpawn}} disabled={{this.emberGameService.gameManager.loadingNewScene}} style="padding:7px 10px;background:#6c3f35;color:white;border:1px solid #c19a79;border-radius:4px;">Defeat</button>
+          <button type="button" {{on "click" this.replaySpecialSpawn}} disabled={{this.emberGameService.gameManager.loadingNewScene}} style="padding:7px 10px;background:#142238;color:#ffedbd;border:1px solid #c79748;border-radius:4px;">Spawn / replay</button>
+          <button type="button" {{on "click" this.defeatSpecialSpawn}} disabled={{this.emberGameService.gameManager.loadingNewScene}} style="padding:7px 10px;background:#751832;color:#ffedbd;border:1px solid #c79748;border-radius:4px;">Defeat</button>
           <div aria-live="polite" style="margin-top:5px;">{{this.emberGameService.gameManager.spawnerService.specialPreviewStatus}}</div>
         </div>
       {{/if}}

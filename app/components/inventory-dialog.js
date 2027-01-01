@@ -195,6 +195,8 @@ export default class InventoryDialogComponent extends Component {
 
   @action
   async equip(item) {
+    if (item.locked || !item.owned || !item.showEquipButton || item.equipped) return;
+    this.selectItem(item);
     const equippedSlotItem = this.inventory.getEquippedSlot(this.game.gameManager.player.container.agent, item.bodypart);
     if ( ! equippedSlotItem) {
       this.game.gameManager.player.container.agent.equipItem(item);
@@ -223,13 +225,20 @@ export default class InventoryDialogComponent extends Component {
 
   @action
   async unequip(item) {
+    if (!item.owned || !item.equipped) return;
+    this.selectItem(item);
     this.game.gameManager.player.container.agent.unequipItem(item);
     await this.game.gameManager.saveSceneData();
   }
 
   @action
+  cancelBuy() {
+    this.resetAllToUnlock();
+  }
+
+  @action
   unlockItem(item) {
-    if (item.owned || !(item.price <= this.game.gameManager.player.gold)) return;
+    if (item.locked || item.owned || !item.price || !(item.price <= this.game.gameManager.player.gold)) return;
     this.selectItem(item);
     if (!item.confirmUnlock) {
       item.confirmUnlock = true;

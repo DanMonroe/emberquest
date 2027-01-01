@@ -74,7 +74,7 @@
                   {{#if item.price}}
                     <span class="cost"><img src="/images/gem.png"><span class="big-font">{{item.price}}</span></span>
                     <button type="button" disabled={{gt item.price this.game.gameManager.player.gold}} class="btn unlock-button big-font{{if item.confirmUnlock " confirm"}}{{if (gt item.price this.game.gameManager.player.gold) " too-expensive"}}" {{on "click" (fn this.unlockItem item)}}>
-                      {{if (gt item.price this.game.gameManager.player.gold) "Need gems" item.unlockText}}
+                      {{if (gt item.price this.game.gameManager.player.gold) "Need gems" (if item.confirmUnlock "Confirm" "Buy")}}
                     </button>
                   {{/if}}
                 {{/if}}
@@ -181,6 +181,35 @@
       <div class="item-details-body">
         <div class="pane">
           <div class="scroll eq-page" role="region" aria-label="Item details" tabindex="0" {{did-update this.resetDetails this.itemSelected}}>
+            {{#let this.itemSelected as |item|}}
+              <div class="journal-actions" role="group" aria-label="Actions for {{item.name}}">
+                {{#if item.locked}}
+                  <span>Requires level {{item.requiredLevel}}</span>
+                {{else if item.owned}}
+                  {{#if item.showEquipButton}}
+                    {{#if item.equipped}}
+                      <button type="button" {{on "click" (fn this.unequip item)}}>Unequip</button>
+                    {{else}}
+                      <button type="button" {{on "click" (fn this.equip item)}}>Equip</button>
+                    {{/if}}
+                  {{else}}
+                    <span>Owned</span>
+                  {{/if}}
+                {{else if item.price}}
+                  <button type="button" disabled={{gt item.price this.game.gameManager.player.gold}}
+                    {{on "click" (fn this.unlockItem item)}}>
+                    {{if item.confirmUnlock "Confirm purchase" "Buy"}} · {{item.price}} gems
+                  </button>
+                  {{#if (gt item.price this.game.gameManager.player.gold)}}
+                    <span>Not enough gems</span>
+                  {{else if item.confirmUnlock}}
+                    <button type="button" class="cancel-buy" {{on "click" this.cancelBuy}}>Cancel</button>
+                  {{/if}}
+                {{else}}
+                  <span>Unavailable for purchase</span>
+                {{/if}}
+              </div>
+            {{/let}}
             <div class="item-content-wrapper">
               <div class="item-container">
                 <img src={{item-art this.itemSelected.img}} class="item-img {{this.itemSelected.cssClazz}}">
