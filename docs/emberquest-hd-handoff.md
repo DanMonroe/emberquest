@@ -32,6 +32,12 @@ Static review on January 1, 2027 used the 31 MapService entries at c52ecead and 
 
 The elevation table covers all ten m11 crossing cells and all four m2_pyramid bridge cells. Other maps need visual inspection before assigning any lift. The initial review started at [Icewilde from the bank](https://deploy-preview-42--eager-shaw-5f97a8.netlify.app/play?map=m7&x=54&y=9), then the multi-cell spans and dock approaches on the remaining maps. The static checks do not establish foot alignment, artwork quality or successful boarding in play.
 
+### Mountain crossings, January 1
+
+Inspected native terrain crops for all nine marked cells on m1, m2 and m3. The four Highland spans are straight timber. The two Highland piers and Scarstone landing have level decks. HD foot lift now follows the deck centers with a transition on all 25 adjoining land approaches. The desert landings use separate offsets because the painted centers sit below and above the corresponding hex centers.
+
+Both m2 docks at (15,8) and (21,46) still have hard pixel outlines and need repainting into the surf and dunes. Recheck their offsets after repainting. Inspect the m1 (23,24) seam and all side entries in play under fog. Ten isolated elevation tests passed with stair review disabled. Live movement and boarding remain unverified for this group.
+
 ### Icewilde follow-up
 
 HD elevation now covers all three m7 docks and the two bridge cells. Verified the player's boots on (55,9), (52,44) and during southeast movement from (55,45) toward (56,45). Verified the vertical dock (39,33) after deployment. The boots sit on the boards, with a pale hexagon still visible underneath. Six elevation tests passed in an isolated Node harness with stair review disabled.

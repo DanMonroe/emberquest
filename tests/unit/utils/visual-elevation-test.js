@@ -3,6 +3,30 @@ import { itemFacing, installElevation, relief, surface } from 'emberquest/utils/
 
 const board={tileXYToWorldXY:(x,y)=>({x:10+x*54,y:y*72+(x%2?0:36)})};
 module('Unit | visual elevation',function(){
+  test('mountain crossings blend from every adjoining land hex',function(assert){
+    const routes=[
+      ['m1',24,6,29,[[23,6],[24,7],[25,7]]],
+      ['m1',21,13,29,[[20,12],[22,12],[20,13],[21,14]]],
+      ['m1',56,13,29,[[55,14],[56,14]]],
+      ['m1',52,20,29,[[52,19],[51,20],[51,21],[53,21]]],
+      ['m1',23,24,29,[[24,23],[22,24],[23,25]]],
+      ['m1',19,36,29,[[20,36]]],
+      ['m2',15,8,19,[[16,8],[15,9]]],
+      ['m2',21,46,35,[[21,45],[22,45],[22,46]]],
+      ['m3',27,42,29,[[27,41],[28,41],[28,42]]]
+    ];
+    for(const [map,x,y,height,banks] of routes){
+      const lift=surface(board,relief[map].heights);
+      const deck=board.tileXYToWorldXY(x,y);
+      for(const [u,v] of banks){
+        const bank=board.tileXYToWorldXY(u,v);
+        for(const t of [0,.25,.5,.75,1]){
+          assert.strictEqual(lift(bank.x+(deck.x-bank.x)*t,bank.y+(deck.y-bank.y)*t),
+            26+(height-26)*t,map+' crossing '+x+','+y+' from '+u+','+v);
+        }
+      }
+    }
+  });
   test('galley wharf aligns both roads and leaves the ship at sea level',function(assert){
     const lift=surface(board,relief.m9.heights);
     const dock=board.tileXYToWorldXY(20,5);

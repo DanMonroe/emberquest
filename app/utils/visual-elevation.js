@@ -2,6 +2,29 @@ import { stairReview } from './spawn-preview';
 // Heights are logical pixels above the painted floor, keyed by board hex.
 // Add another map here without changing the tile data or the physics grid.
 export const relief = {
+  // Highlands, Desolate Mountains and Scarstone. Blend every land entry.
+  // The two desert decks sit at different offsets from their hex centers.
+  m1: {
+    heights: {
+      '24_6':29, '23_6':26, '24_7':26, '25_7':26,
+      '21_13':29, '20_12':26, '22_12':26, '20_13':26, '21_14':26,
+      '56_13':29, '55_14':26, '56_14':26,
+      '52_20':29, '52_19':26, '51_20':26, '51_21':26, '53_21':26,
+      '23_24':29, '24_23':26, '22_24':26, '23_25':26,
+      '19_36':29, '20_36':26
+    }
+  },
+  m2: {
+    heights: {
+      '15_8':19, '16_8':26, '15_9':26,
+      '21_46':35, '21_45':26, '22_45':26, '22_46':26
+    }
+  },
+  m3: {
+    heights: {
+      '27_42':29, '27_41':26, '28_41':26, '28_42':26
+    }
+  },
   // Red timber wharf and the two land approaches to its boarding hex.
   m9: {
     berth: {id:901,x:20,y:6,dy:-34},
