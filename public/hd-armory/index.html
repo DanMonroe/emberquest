@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EmberQuest HD · Armory</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 28% 42%,#293a41,#10191f 54%,#0a1015);color:#f7e8cb;font:16px system-ui;display:grid;place-items:center}
+main{width:min(96%,970px);display:grid;grid-template-columns:1fr 1fr;align-items:center;padding:24px 0}
+section{padding:16px 5%}small,h2{font:bold 12px system-ui;letter-spacing:.16em;color:#ddb77c;text-transform:uppercase}
+h1{font:normal clamp(32px,5vw,53px) Georgia;margin:8px 0 22px}
+h2{margin:20px 0 9px}
+figure{margin:0;position:relative;background:radial-gradient(ellipse at 50% 96%,#030606ab,transparent 33%) center bottom/90% 10% no-repeat}
+svg{display:block;width:100%;max-height:82vh}
+.row{display:flex;gap:5px}button{font:500 14px system-ui;color:#ede3d1;background:#ffffff06;border:1px solid #ffffff30;border-radius:5px;min-height:44px;flex:1;cursor:pointer;padding:7px 4px}
+button:hover{background:#ffffff18}button[aria-pressed=true]{border-color:#e5b56f;background:#584231;color:#fff6de}
+footer{display:flex;align-items:center;margin-top:20px;border-top:1px solid #ffffff22;padding-top:12px;gap:10px;color:#bac5c4;font-size:13px}
+footer svg{width:52px;height:78px}footer button{flex:none;padding:8px 12px;margin-left:auto}
+@media(max-width:700px){main{grid-template-columns:1fr;padding:4px 0}figure svg{height:40vh}section{padding:4px 3%}h1{font-size:28px;margin:4px 0}h2{margin:11px 0 5px}footer{margin-top:10px}button{font-size:13px}}
+</style>
+<main><figure id="stage"></figure><section><small>EmberQuest HD &nbsp; / &nbsp; Armory</small>
+<h1 id="title">Leather</h1>
+<div id="options"></div>
+<footer><div id="mini"></div><span>Map scale<br>approx. 74 px</span><button id="match">Match set</button></footer>
+</section></main>
+<script>
+const groups=[['Armor','Leather','Steel','Dragonscale'],['Weapon','Short sword','Longsword','Axe','None'],['Shield','Oak','Gilt','Dragon','None']];
+const selection=[0,0,0];
+const byId=id=>document.getElementById(id);
+function sprite([body,weapon,shield]){
+  const h=[240,283,212][weapon],s=[215,278,273][shield];
+  const x=[116,118,117][body]+(weapon===2?9:0);
+  const blade=weapon===3?'':'<image href="item'+(weapon+3)+'.webp" x="'+(x-75)+'" y="'+(297-h/8)+'" width="150" height="'+h+'" transform="rotate(17 '+x+' 297)"/>';
+  const guard=shield===3?'':'<image href="item'+shield+'.webp" x="178" y="'+(298-s/2)+'" width="220" height="'+s+'"/>';
+  return '<svg viewBox="0 0 400 600" role="img" aria-label="'+selection.map((v,i)=>groups[i][v+1]).join(', ')+'">'+blade+'<image href="body'+body+'.webp" x="'+[29,48,67][body]+'" width="300" height="600"/>'+guard+'</svg>';
+}
+function render(){
+  byId('title').textContent=groups[0][selection[0]+1];
+  byId('stage').innerHTML=byId('mini').innerHTML=sprite(selection);
+  document.querySelectorAll('.row').forEach((r,i)=>Array.from(r.children).forEach((b,j)=>b.setAttribute('aria-pressed',selection[i]===j)));
+}
+groups.forEach(([label,...choices],i)=>{
+  const heading=document.createElement('h2'),row=document.createElement('div');
+  heading.textContent=label;row.className='row';
+  byId('options').append(heading,row);
+  choices.forEach((name,j)=>{
+    const b=document.createElement('button');b.textContent=name;b.setAttribute('aria-label',label+' '+name);
+    b.onclick=()=>{selection[i]=j;render()};row.append(b);
+  });
+});
+byId('match').onclick=()=>{selection.fill(selection[0]);render()};
+render();
+</script></html>

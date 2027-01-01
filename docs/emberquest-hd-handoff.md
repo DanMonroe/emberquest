@@ -2,6 +2,12 @@
 
 This is the living context for a new chat or coding session. Read it and the current branch before making changes. Update it with new approvals and implementation decisions. Dan owns the original game and art direction.
 
+## Standing authorization for pushes and previews
+
+Dan explicitly authorized pushing EmberQuest HD work to the feature branch and deploying previews on January 1, 2027. Continue using feature/emberquest-hd and PR #42 while active. No further confirmation is needed for routine pushes or preview deployments. Check the remote branch head before updating, verify Netlify preview status and share the preview link. This does not authorize merging the PR or deploying to production.
+
+The [HD armory preview](https://deploy-preview-42--eager-shaw-5f97a8.netlify.app/hd-armory/) is a standalone standing-pose prototype. Three armor sets, four weapon choices and four shield choices include empty hands. Movement, attacks and live inventory integration for these new designs are pending. Preserve Classic mode.
+
 ## Map source in this repository
 
 Edit `map-data/tiledata/` in this checkout for terrain, map flags, portals and spawns. The original 31 map modules and shared constants were copied byte for byte from DanMonroe/emberquest-map-data at 2ae7f945878d1411c226eeaec87059aed78927d5 (ISC). The pnpm link is relative to the repo root. The existing MapService imports still load modules on demand. No external checkout or manual linking is needed. Keep the terrain, artwork and tests together on the same branch. The independent repository is historical for this branch.
