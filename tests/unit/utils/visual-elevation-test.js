@@ -5,6 +5,7 @@ const board={tileXYToWorldXY:(x,y)=>({x:10+x*54,y:y*72+(x%2?0:36)})};
 module('Unit | visual elevation',function(){
   test('continuous spans hold the same foot height between hexes',function(assert){
     const routes=[
+      ['m12',19,19,20,19], ['m12',20,19,20,20], ['m12',20,20,20,21],
       ['m5',19,30,19,31], ['m5',19,31,19,32],
       ['castle',32,1,32,2], ['castle',52,17,53,18], ['castle',53,18,54,18],
       ['cave1',22,6,23,7], ['cave1',23,7,24,7]
@@ -17,11 +18,18 @@ module('Unit | visual elevation',function(){
       }
     }
   });
-  test('unpainted markers stay flat and classic castle skips installation',function(assert){
-    for(const [x,y] of [[19,19],[20,20],[20,21]]){
+  test('Pirate Bay deck ends blend onto shore and leave the chasm flat',function(assert){
+    for(const [x,y] of [[19,20],[21,20],[21,21]]){
       const p=board.tileXYToWorldXY(x,y);
       assert.strictEqual(surface(board,relief.m12.heights)(p.x,p.y),0);
     }
+    const lift=surface(board,relief.m12.heights);
+    for(const [x,y] of [[18,18],[20,22]]){
+      const p=board.tileXYToWorldXY(x,y);
+      assert.strictEqual(lift(p.x,p.y),26);
+    }
+  });
+  test('cabin floor markers and classic castle stay flat',function(assert){
     assert.strictEqual(relief.smallcabin,undefined);
     assert.strictEqual(relief['m4-cabin'],undefined);
     const scene={mapname:'castle',useCastleHDArt:()=>false};
@@ -36,7 +44,7 @@ module('Unit | visual elevation',function(){
       ['m1',52,20,29,[[52,19],[51,20],[51,21],[53,21]]],
       ['m1',23,24,29,[[24,23],[22,24],[23,25]]],
       ['m1',19,36,29,[[20,36]]],
-      ['m2',15,8,19,[[16,8],[15,9]]],
+      ['m2',15,8,29,[[16,8],[15,9]]],
       ['m2',21,46,35,[[21,45],[22,45],[22,46]]],
       ['m3',27,42,29,[[27,41],[28,41],[28,42]]]
     ];

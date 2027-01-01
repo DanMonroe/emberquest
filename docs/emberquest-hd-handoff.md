@@ -40,19 +40,21 @@ The elevation table covers all ten m11 crossing cells and all four m2_pyramid br
 
 Reviewed terrain crops for the remaining marked cells, including both castle entrances. Added visual relief for 155 deck cells across 12 maps. Twelve isolated tests passed with stair preview disabled. Sampled each new deck toward all six neighbors at 17 points per direction against the pinned map data, including the transitions to unraised water. No travel flags changed.
 
-Of 192 marked cells, 186 now have relief. Three cabin markers (m4-cabin and smallcabin) are floor details. In Pirate Bay the painted mouth lacks a visible walking surface at (19,19), (20,20) and (20,21). Leave those flat pending artwork repair. Check the high-contrast dock edges on m12 and m13, the broken planks on m5 and m6, and the castle entrances during play. Static crop inspection does not verify live foot placement, regional zoom transitions, fog or embarkation.
+Of 192 marked cells, 189 now have relief. Three cabin markers (m4-cabin and smallcabin) are floor details. Pirate Bay has a continuous timber boardwalk through (19,19), the unmarked corner at (20,19), (20,20) and (20,21). Check both directions and the ends. The nine pirate landings and all 67 marked island cells were repainted. Keep palm trunks and crowns away from walkable decks. Where they conflict, repaint the vegetation into sand, water or low ground cover. Review the broken planks on m5 and m6 and the castle entrances in play.
+
+Thirteen isolated elevation tests passed. On the PR preview before the art update, a fresh browser session started m9 at (20,4) by map tour. After walking to the wharf, clearing the tour query restored normal boarding. Keyboard input boarded 901 at (20,6), sailed to (20,7), returned and disembarked onto (20,5). The ship stayed at (20,6) as the player walked back to (20,4). Dan will do further gameplay testing.
 
 ### Mountain crossings, January 1
 
 Inspected native terrain crops for all nine marked cells on m1, m2 and m3. The four Highland spans are straight timber. The two Highland piers and Scarstone landing have level decks. HD foot lift now follows the deck centers with a transition on all 25 adjoining land approaches. The desert landings use separate offsets because the painted centers sit below and above the corresponding hex centers.
 
-Both m2 docks at (15,8) and (21,46) still have hard pixel outlines and need repainting into the surf and dunes. Recheck their offsets after repainting. Inspect the m1 (23,24) seam and all side entries in play under fog. Ten isolated elevation tests passed with stair review disabled. Live movement and boarding remain unverified for this group.
+Both m2 docks at (15,8) and (21,46) were repainted into the surf and dunes. The new offsets are 29 and 35 pixels. Inspect the m1 (23,24) seam and all side entries in play under fog. Ten isolated elevation tests passed with stair review disabled. Live movement and boarding remain unverified for this group.
 
 ### Icewilde follow-up
 
 HD elevation now covers all three m7 docks and the two bridge cells. Verified the player's boots on (55,9), (52,44) and during southeast movement from (55,45) toward (56,45). Verified the vertical dock (39,33) after deployment. The boots sit on the boards, with a pale hexagon still visible underneath. Six elevation tests passed in an isolated Node harness with stair review disabled.
 
-**Art repair pending.** Pale hexagons beneath the southeast landing and bridge are baked into public/images/maps/hd/regions/m7/r3c3.webp. Inspect the matching southeast overview and the other regions. Restore continuous water, shore and piling shadows at both resolutions while preserving the deck centers.
+The three docks and southeast bridge were repainted at both terrain resolutions. The ruined port is one connected town with a market square, quays and a lantern-lit opening in the cemetery fence. Follow the cobbles north through the gates to (53,40), which retains its original destination cemetery (17,23). Inspect the assembled town across r3c2 and r3c3, including the switch to the southeast overview. Keep this entrance readable when revising the area. No collision or portal changes.
 
 The rhinoreme starts at (39,34) with sea and ice travel (17). Map tour explicitly disables boarding in boardTransportProcessCallback, so moving onto the ship in tour mode cannot verify embarkation. Test boarding from (39,33) in ordinary gameplay and ice access at (55,9). Do not change terrain flags on the basis of tour behavior.
 
