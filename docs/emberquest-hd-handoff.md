@@ -32,6 +32,12 @@ Static review on January 1, 2027 used the 31 MapService entries at c52ecead and 
 
 The elevation table covers all ten m11 crossing cells and all four m2_pyramid bridge cells. Other maps need visual inspection before assigning any lift. The initial review started at [Icewilde from the bank](https://deploy-preview-42--eager-shaw-5f97a8.netlify.app/play?map=m7&x=54&y=9), then the multi-cell spans and dock approaches on the remaining maps. The static checks do not establish foot alignment, artwork quality or successful boarding in play.
 
+### Remaining crossings, January 1
+
+Reviewed terrain crops for the remaining marked cells, including both castle entrances. Added visual relief for 155 deck cells across 12 maps. Twelve isolated tests passed with stair preview disabled. Sampled each new deck toward all six neighbors at 17 points per direction against the pinned map data, including the transitions to unraised water. No travel flags changed.
+
+Of 192 marked cells, 186 now have relief. Three cabin markers (m4-cabin and smallcabin) are floor details. In Pirate Bay the painted mouth lacks a visible walking surface at (19,19), (20,20) and (20,21). Leave those flat pending artwork repair. Check the high-contrast dock edges on m12 and m13, the broken planks on m5 and m6, and the castle entrances during play. Static crop inspection does not verify live foot placement, regional zoom transitions, fog or embarkation.
+
 ### Mountain crossings, January 1
 
 Inspected native terrain crops for all nine marked cells on m1, m2 and m3. The four Highland spans are straight timber. The two Highland piers and Scarstone landing have level decks. HD foot lift now follows the deck centers with a transition on all 25 adjoining land approaches. The desert landings use separate offsets because the painted centers sit below and above the corresponding hex centers.

@@ -3,6 +3,31 @@ import { itemFacing, installElevation, relief, surface } from 'emberquest/utils/
 
 const board={tileXYToWorldXY:(x,y)=>({x:10+x*54,y:y*72+(x%2?0:36)})};
 module('Unit | visual elevation',function(){
+  test('continuous spans hold the same foot height between hexes',function(assert){
+    const routes=[
+      ['m5',19,30,19,31], ['m5',19,31,19,32],
+      ['castle',32,1,32,2], ['castle',52,17,53,18], ['castle',53,18,54,18],
+      ['cave1',22,6,23,7], ['cave1',23,7,24,7]
+    ];
+    for(const [map,x,y,u,v] of routes){
+      const lift=surface(board,relief[map].heights);
+      const a=board.tileXYToWorldXY(x,y), b=board.tileXYToWorldXY(u,v);
+      for(const t of [0,.25,.5,.75,1]){
+        assert.strictEqual(lift(a.x+(b.x-a.x)*t,a.y+(b.y-a.y)*t),29,map);
+      }
+    }
+  });
+  test('unpainted markers stay flat and classic castle skips installation',function(assert){
+    for(const [x,y] of [[19,19],[20,20],[20,21]]){
+      const p=board.tileXYToWorldXY(x,y);
+      assert.strictEqual(surface(board,relief.m12.heights)(p.x,p.y),0);
+    }
+    assert.strictEqual(relief.smallcabin,undefined);
+    assert.strictEqual(relief['m4-cabin'],undefined);
+    const scene={mapname:'castle',useCastleHDArt:()=>false};
+    installElevation(scene);
+    assert.strictEqual(scene.floorLift,undefined);
+  });
   test('mountain crossings blend from every adjoining land hex',function(assert){
     const routes=[
       ['m1',24,6,29,[[23,6],[24,7],[25,7]]],
