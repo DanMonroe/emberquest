@@ -2,6 +2,10 @@
 
 This is the living context for a new chat or coding session. Read it and the current branch before making changes. Update it with new approvals and implementation decisions. Dan owns the original game and art direction.
 
+## Map source in this repository
+
+Edit `map-data/tiledata/` in this checkout for terrain, map flags, portals and spawns. The original 31 map modules and shared constants were copied byte for byte from DanMonroe/emberquest-map-data at 2ae7f945878d1411c226eeaec87059aed78927d5 (ISC). The pnpm link is relative to the repo root. The existing MapService imports still load modules on demand. No external checkout or manual linking is needed. Keep the terrain, artwork and tests together on the same branch. The independent repository is historical for this branch.
+
 ## Continuing the crossing review
 
 Dan uses “CHAD” to mean continue the current work. Resume from the latest branch and handoff.
