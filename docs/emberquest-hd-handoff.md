@@ -30,7 +30,15 @@ Static review on January 1, 2027 used the 31 MapService entries at c52ecead and 
 - intro2 has 2 marked cells including 0 docks.
 - intro3 has 3 marked cells including 3 docks.
 
-The elevation table covers all ten m11 crossing cells and all four m2_pyramid bridge cells. Other maps need visual inspection before assigning any lift. Next inspect [Icewilde from the bank](https://deploy-preview-42--eager-shaw-5f97a8.netlify.app/play?map=m7&x=54&y=9), then the multi-cell spans and dock approaches on the remaining maps. The static checks do not establish foot alignment, artwork quality or successful boarding in play.
+The elevation table covers all ten m11 crossing cells and all four m2_pyramid bridge cells. Other maps need visual inspection before assigning any lift. The initial review started at [Icewilde from the bank](https://deploy-preview-42--eager-shaw-5f97a8.netlify.app/play?map=m7&x=54&y=9), then the multi-cell spans and dock approaches on the remaining maps. The static checks do not establish foot alignment, artwork quality or successful boarding in play.
+
+### Icewilde follow-up
+
+HD elevation now covers all three m7 docks and the two bridge cells. Verified the player's boots on (55,9), (52,44) and during southeast movement from (55,45) toward (56,45). Recheck the vertical dock (39,33) in the updated build. Six elevation tests passed in an isolated Node harness with stair review disabled.
+
+**Art repair pending.** Pale hexagons beneath the southeast landing and bridge are baked into public/images/maps/hd/regions/m7/r3c3.webp. Inspect the matching southeast overview and the other regions. Restore continuous water, shore and piling shadows at both resolutions while preserving the deck centers.
+
+The rhinoreme starts at (39,34) with sea and ice travel (17). Map tour explicitly disables boarding in boardTransportProcessCallback, so moving onto the ship in tour mode cannot verify embarkation. Test boarding from (39,33) in ordinary gameplay and ice access at (55,9). Do not change terrain flags on the basis of tour behavior.
 
 ## Standing art rule for every CEHD session — no sticker effect
 
