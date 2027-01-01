@@ -14,6 +14,15 @@ module('Unit | visual elevation',function(){
     const berth=board.tileXYToWorldXY(20,6);
     assert.strictEqual(lift(berth.x,berth.y),0);
   });
+  test('east and island pier approaches keep the player on the boards',function(assert){
+    const lift=surface(board,relief.m9.heights);
+    for(const [x,y,u,v] of [[62,9,61,9],[36,30,36,31]]){
+      const a=board.tileXYToWorldXY(x,y), b=board.tileXYToWorldXY(u,v);
+      assert.strictEqual(lift(a.x,a.y),26);
+      assert.strictEqual(lift((a.x+b.x)/2,(a.y+b.y)/2),27.5);
+      assert.strictEqual(lift(b.x,b.y),29);
+    }
+  });
   test('north wharf offsets gunboat and passenger only while rendering',function(assert){
     const events={};
     const ship={active:true,config:{id:1101},...board.tileXYToWorldXY(45,4),list:[{y:0},{y:4}]};

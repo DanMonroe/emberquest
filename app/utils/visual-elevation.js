@@ -4,7 +4,12 @@ import { stairReview } from './spawn-preview';
 export const relief = {
   // Red timber wharf and the two land approaches to its boarding hex.
   m9: {
-    heights: { '20_4':26, '21_5':26, '20_5':29 }
+    heights: {
+      '20_4':26, '21_5':26, '20_5':29,
+      // Blue pennant pier and the narrow central island walkway.
+      '62_9':26, '61_9':29,
+      '36_30':26, '36_31':29
+    }
   },
   // Ember Forest: align the actor's foot anchor with the painted deck.
   // Blend up on the road before reaching the water.
