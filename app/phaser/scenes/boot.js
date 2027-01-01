@@ -12,13 +12,23 @@ export class BootScene extends Phaser.Scene {
   ember = undefined;
 
   constructor() {
-    super({key:'Boot'});
+    // Keep Phaser's asynchronous boot pack boundary before reading game.ember.
+    super({
+      key:'Boot',
+      pack:{files:[{type:'image',key:'boot-vista',url:'/images/vistas/realm.webp'}]}
+    });
   }
 
   preload() {
     this.ember = this.game.ember;
     const manager = this.ember.gameManager;
     manager.beginLoading();
+    if (this.textures.exists('boot-vista')) {
+      const {width,height} = this.cameras.main;
+      const vista = this.add.image(width / 2, height / 2, 'boot-vista');
+      vista.setScale(Math.max(width / vista.width, height / vista.height));
+      this.events.once('shutdown', () => this.textures.remove('boot-vista'));
+    }
     followLoader(this, manager, 0, 80);
     this.loadImages();
     this.loadSpriteSheets();
