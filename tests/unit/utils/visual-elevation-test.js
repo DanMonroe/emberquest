@@ -8,7 +8,7 @@ module('Unit | visual elevation',function(){
     const dock=board.tileXYToWorldXY(20,5);
     for(const road of [board.tileXYToWorldXY(20,4),board.tileXYToWorldXY(21,5)]){
       for(const t of [0,.25,.5,.75,1]){
-        assert.strictEqual(lift(road.x+(dock.x-road.x)*t,road.y+(dock.y-road.y)*t),26+3*t);
+        assert.strictEqual(lift(road.x+(dock.x-road.x)*t,road.y+(dock.y-road.y)*t),26+10*t);
       }
     }
     const berth=board.tileXYToWorldXY(20,6);
@@ -23,7 +23,7 @@ module('Unit | visual elevation',function(){
       assert.strictEqual(lift(b.x,b.y),29);
     }
   });
-  test('north wharf offsets gunboat and passenger only while rendering',function(assert){
+  test('wharves offset each ship and passenger only while rendering',function(assert){
     const events={};
     const ship={active:true,config:{id:1101},...board.tileXYToWorldXY(45,4),list:[{y:0},{y:4}]};
     const empty={getChildren:()=>[]};
@@ -38,6 +38,20 @@ module('Unit | visual elevation',function(){
       const drop=Math.max(0,24-distance*.4);
       assert.deepEqual(ship.list.map(c=>c.y),[drop,4+drop]);
       assert.strictEqual(ship.y,288-distance);
+      events.render();
+      assert.deepEqual(ship.list.map(c=>c.y),[0,4]);
+    }
+    events.shutdown();
+    scene.mapname='m9';
+    ship.config.id=901;
+    Object.assign(ship,board.tileXYToWorldXY(20,6));
+    installElevation(scene);
+    for(const distance of [0,30,60,72]){
+      ship.y=468+distance;
+      events.postupdate();
+      const offset=-34*Math.max(0,1-distance/60);
+      assert.deepEqual(ship.list.map(c=>c.y),[0+offset,4+offset]);
+      assert.strictEqual(ship.y,468+distance);
       events.render();
       assert.deepEqual(ship.list.map(c=>c.y),[0,4]);
     }

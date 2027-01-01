@@ -54,7 +54,7 @@ Choose the landing shape from the shoreline and ship approach. Along a straight 
 
 Ember Forest north (45,5) is the first parallel wharf. Gunboat 1101 moors on its north side at (45,4). Icewilde (39,33) retains a projecting pier in the narrow channel. Review each site individually.
 
-The m9 west wharf at (20,5) follows the sandy bank. Keep the lantern and crates outside the path from (20,4) and (21,5). Galley 901 starts at (20,6). Verify actual embarkation outside map tour. The blue pennant pier at (61,9) and island walkway at (36,31) retain their projecting shapes. HD foot placement follows each pier from the bank.
+The m9 west wharf at (20,5) follows the sandy bank. Keep the lantern and crates outside the path from (20,4) and (21,5). Galley 901 starts at (20,6). Its visual offset of 34 pixels toward shore fades over the first 60 pixels of travel. The boarding hex has 36 pixels of foot lift. Verify actual embarkation outside map tour. The blue pennant pier at (61,9) and island walkway at (36,31) retain their projecting shapes. HD foot placement follows each pier from the bank.
 
 Paint the entire approach, span and bank together. Carry path wear onto the deck, overlap abutments with grass or rock, and match the surrounding brushwork, light and perspective. Let the water darken under the span and break around posts. Check for hard outlines, rectangular patches, halos, duplicate edges and abrupt changes in sharpness. Inspect the assembled image across tile seams and when switching detail levels.
 

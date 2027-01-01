@@ -4,8 +4,9 @@ import { stairReview } from './spawn-preview';
 export const relief = {
   // Red timber wharf and the two land approaches to its boarding hex.
   m9: {
+    berth: {id:901,x:20,y:6,dy:-34},
     heights: {
-      '20_4':26, '21_5':26, '20_5':29,
+      '20_4':26, '21_5':26, '20_5':36,
       // Blue pennant pier and the narrow central island walkway.
       '62_9':26, '61_9':29,
       '36_30':26, '36_31':29
@@ -14,6 +15,7 @@ export const relief = {
   // Ember Forest: align the actor's foot anchor with the painted deck.
   // Blend up on the road before reaching the water.
   m11: {
+    berth: {id:1101,x:45,y:4,dy:24},
     heights: {
       '45_6':26, '45_5':29,
       '44_13':26, '45_13':29,
@@ -113,15 +115,16 @@ export function installElevation(scene) {
   function before(){
     restore();
     shadows.clear();
-    // Close the gap between the hull and the north wharf during rendering.
+    // Close the gap between the hull and the wharf during rendering.
     // Keep the ship's physics position and the boarding hex unchanged.
-    if(scene.mapname==='m11'){
-      const ship=scene.transports?.getChildren().find(s=>s.active && s.config?.id===1101);
+    if(config.berth){
+      const {id,x,y,dy}=config.berth;
+      const ship=scene.transports?.getChildren().find(s=>s.active && s.config?.id===id);
       if(ship){
-        const berth=scene.board.tileXYToWorldXY(45,4);
+        const berth=scene.board.tileXYToWorldXY(x,y);
         const distance=Math.hypot(ship.x-berth.x,ship.y-berth.y);
-        const drop=24*Math.max(0,1-distance/60);
-        if(drop>0) for(const child of ship.list) shift(child,-drop);
+        const drop=dy*Math.max(0,1-distance/60);
+        if(drop!==0) for(const child of ship.list) shift(child,-drop);
       }
     }
     draw(scene.player?.container);
