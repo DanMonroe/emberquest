@@ -203,3 +203,6 @@ Five original vistas in public/images/vistas replace the portal pattern, planks 
 
 ### Public landing page
 The root route uses the realm vista and a transparent gold EmberQuest title. Both Play links lead to /play. Keep the TeamMonroes byline, Castle Storeroom puzzle link and shared Instructions component. Check the guide jump and Play links in portrait and short landscape during device testing.
+
+### Ember Forest canopy
+HD m11 draws copper and gold leaves below fog and actors on currently visible forest tiles. Review near (32,16), with Foliage on and off, and with reduced motion. No tile or encounter changes.

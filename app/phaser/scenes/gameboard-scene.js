@@ -1,3 +1,4 @@
+import { installLeaves } from 'emberquest/utils/forest-leaves';
 import { followLoader } from 'emberquest/utils/loading-landscape';
 import { loadAwakenings, installGuardian, dressKeep, installPass, sailToPass } from 'emberquest/utils/awakening-preview';
 import { installElevation } from 'emberquest/utils/visual-elevation';
@@ -699,6 +700,7 @@ export class GameboardScene extends Phaser.Scene {
       }
     }
 
+    if (groundsReady && this.mapname === 'm11') installLeaves(this);
     installPass(this);
     // Insert the effects after the registered artwork but before board/fog,
     // so even the original fog polygons remain above it.
