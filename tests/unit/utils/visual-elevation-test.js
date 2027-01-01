@@ -19,12 +19,14 @@ module('Unit | visual elevation',function(){
     ];
     for(const route of routes){
       const [start,deck,end]=route.map(([x,y])=>board.tileXYToWorldXY(x,y));
-      assert.strictEqual(sample(deck.x,deck.y),29);
+      const peak=route[1][0]===36 && route[1][1]===7 ? 35 : 29;
+      assert.strictEqual(sample(deck.x,deck.y),peak);
       for(const bank of [start,end].filter(Boolean)){
         for(let step=0;step<=10;step++){
           const x=deck.x+(bank.x-deck.x)*step/10;
           const y=deck.y+(bank.y-deck.y)*step/10;
-          assert.ok(Math.abs(29-sample(x,y))<3.01);
+          const expected=peak+(26-peak)*step/10;
+          assert.ok(Math.abs(expected-sample(x,y))<0.001);
         }
       }
     }
