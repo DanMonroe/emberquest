@@ -2,6 +2,36 @@
 
 This is the living context for a new chat or coding session. Read it and the current branch before making changes. Update it with new approvals and implementation decisions. Dan owns the original game and art direction.
 
+## Continuing the crossing review
+
+Dan uses “CHAD” to mean continue the current work. Resume from the latest branch and handoff.
+
+Static review on January 1, 2027 used the 31 MapService entries at c52ecead and the emberquest-map-data default branch. Across 58,213 terrain records, 192 cells carry a `^B` marker, including 58 flagged docks. These counts describe cells, not individual structures. All 192 allow land travel. All docks have a land neighbor. Only Icewilde (m7) at (55,9) lacks an adjacent SEA flag. It has four ICE neighbors. Check icebreaker boarding there before considering any change to terrain or travel flags.
+
+- final has 24 marked cells including 3 docks.
+- cave1 has 8 marked cells including 0 docks.
+- castle has 5 marked cells including 0 docks.
+- m1 has 6 marked cells including 2 docks.
+- m2 has 2 marked cells including 2 docks.
+- m2_pyramid has 4 marked cells including 0 docks.
+- m3 has 1 marked cells including 1 docks.
+- m4 has 1 marked cells including 0 docks.
+- m4-cabin has 2 marked cells including 0 docks.
+- m5 has 9 marked cells including 4 docks.
+- m6 has 15 marked cells including 3 docks.
+- m7 has 5 marked cells including 3 docks.
+- m8 has 4 marked cells including 0 docks.
+- m9 has 3 marked cells including 3 docks.
+- m10 has 8 marked cells including 6 docks.
+- m11 has 10 marked cells including 4 docks.
+- m12 has 12 marked cells including 9 docks.
+- m13 has 67 marked cells including 15 docks.
+- smallcabin has 1 marked cells including 0 docks.
+- intro2 has 2 marked cells including 0 docks.
+- intro3 has 3 marked cells including 3 docks.
+
+The elevation table covers all ten m11 crossing cells and all four m2_pyramid bridge cells. Other maps need visual inspection before assigning any lift. Next inspect [Icewilde from the bank](https://deploy-preview-42--eager-shaw-5f97a8.netlify.app/play?map=m7&x=54&y=9), then the multi-cell spans and dock approaches on the remaining maps. The static checks do not establish foot alignment, artwork quality or successful boarding in play.
+
 ## Standing art rule for every CEHD session — no sticker effect
 
 Paint permanent scenery into one continuous environment at every scale, down to the camps inside a stronghold. Apply this to mountains, forests, buildings, tents, docks, ruins and small details on every map. A flattened image can still look pasted together. Reject repeated miniature settlements, isolated cutouts, halos, abrupt edges and mismatched scale, lighting or perspective.
