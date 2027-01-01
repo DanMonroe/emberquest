@@ -2,6 +2,10 @@ import { stairReview } from './spawn-preview';
 // Heights are logical pixels above the painted floor, keyed by board hex.
 // Add another map here without changing the tile data or the physics grid.
 export const relief = {
+  // Red timber wharf and the two land approaches to its boarding hex.
+  m9: {
+    heights: { '20_4':26, '21_5':26, '20_5':29 }
+  },
   // Ember Forest: align the actor's foot anchor with the painted deck.
   // Blend up on the road before reaching the water.
   m11: {

@@ -3,6 +3,17 @@ import { itemFacing, installElevation, relief, surface } from 'emberquest/utils/
 
 const board={tileXYToWorldXY:(x,y)=>({x:10+x*54,y:y*72+(x%2?0:36)})};
 module('Unit | visual elevation',function(){
+  test('galley wharf aligns both roads and leaves the ship at sea level',function(assert){
+    const lift=surface(board,relief.m9.heights);
+    const dock=board.tileXYToWorldXY(20,5);
+    for(const road of [board.tileXYToWorldXY(20,4),board.tileXYToWorldXY(21,5)]){
+      for(const t of [0,.25,.5,.75,1]){
+        assert.strictEqual(lift(road.x+(dock.x-road.x)*t,road.y+(dock.y-road.y)*t),26+3*t);
+      }
+    }
+    const berth=board.tileXYToWorldXY(20,6);
+    assert.strictEqual(lift(berth.x,berth.y),0);
+  });
   test('north wharf offsets gunboat and passenger only while rendering',function(assert){
     const events={};
     const ship={active:true,config:{id:1101},...board.tileXYToWorldXY(45,4),list:[{y:0},{y:4}]};

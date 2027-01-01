@@ -54,6 +54,8 @@ Choose the landing shape from the shoreline and ship approach. Along a straight 
 
 Ember Forest north (45,5) is the first parallel wharf. Gunboat 1101 moors on its north side at (45,4). Icewilde (39,33) retains a projecting pier in the narrow channel. Review each site individually.
 
+The m9 west wharf at (20,5) follows the sandy bank. Keep the lantern and crates outside the path from (20,4) and (21,5). Galley 901 starts at (20,6). Verify actual embarkation outside map tour.
+
 Paint the entire approach, span and bank together. Carry path wear onto the deck, overlap abutments with grass or rock, and match the surrounding brushwork, light and perspective. Let the water darken under the span and break around posts. Check for hard outlines, rectangular patches, halos, duplicate edges and abrupt changes in sharpness. Inspect the assembled image across tile seams and when switching detail levels.
 
 Use the actual board coordinates and travel flags. Keep bridge ends connected to both roads and the dock aligned with its boarding tile. Check the player's feet and shadow at rest and throughout the step from dry ground onto the boards, across the span and back. Feet must stay on the walking surface, clear of rails and open water. Check diagonal and vertical crossings, normal fog, and embarkation where available. Use visual elevation for foot alignment when needed. For a visibly arched bridge, match the rise and descent to the painted crown. Keep flat decks level. Ember Forest’s stone arch at (36,7) adds six pixels above the usual foot offset between (35,8) and (37,7). Preserve collision, movement, boarding, saves and classic artwork. Record any checks still pending.
