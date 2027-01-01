@@ -1,3 +1,4 @@
+import { CROWN, king, loadNorth, northernEffects } from './frozen-crown';
 import { loadSilverwood } from './silverwood';
 import { chestArtScale } from './regional-chests';
 import { getHDArt } from './agent-art';
@@ -10,6 +11,7 @@ const mix = (a,b,t) => a+(b-a)*t;
 const key = theme => 'awakening-'+theme;
 
 export function loadAwakenings(scene) {
+  loadNorth(scene);
   loadSilverwood(scene);
   if((giantReview(scene) || guardianReview(scene)?.stages) && !scene.textures.exists('sentinel-pass')) {
     scene.load.image('sentinel-pass','/images/maps/hd/sentinel-pass.webp');
@@ -221,7 +223,8 @@ function debris(g,p,t,c,count,radius,reverse=false) {
 
 // A local sparring actor. All damage, barriers and frost are cosmetic.
 export function installGuardian(scene) {
-  const c=guardianReview(scene);
+  northernEffects(scene);
+  const c=scene.mapname===CROWN ? king : guardianReview(scene);
   if(!c)return;
   if(c.hdArt){
     const art=getHDArt(scene.textures,c,'hd');
@@ -429,8 +432,10 @@ function installGuardianDuel(scene,c,art){
   const guard=text('#ffffff',15);
   const zoom=camera.zoom;
   const fit=()=>camera.setZoom(Math.min(zoom,camera.height/480,camera.width/660));
-  fit();
-  scene.scale.on('resize',fit);
+  if(c!==king){
+    fit();
+    scene.scale.on('resize',fit);
+  }
   let d=crystalDuel(c),last=null,origin=null,foot=home,interval=960;
   const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
   const done=()=>d.phase==='won'||d.phase==='lost';
@@ -438,6 +443,7 @@ function installGuardianDuel(scene,c,art){
     const player=scene.player?.container;
     if(!player?.active || scene.game.paused)return true;
     const p=camera.getWorldPoint(pointer.x,pointer.y);
+    if(c===king && (d.phase==='ready' || done() || !scene.lastSeenTiles?.has(c.gx+'_'+c.gy)))return false;
     if(done()){
       if(d.phase==='won' && nextStage())return true;
       if(d.age>1500){
@@ -460,6 +466,7 @@ function installGuardianDuel(scene,c,art){
       }
       return true;
     }
+    if(c===king)return false;
     if(!d.rooted)step(player,p,false);
     return true;
   };
@@ -501,6 +508,13 @@ function installGuardianDuel(scene,c,art){
     const inSight=scene.lastSeenTiles?.has(`${gx}_${gy}`);
     if(c.forest){
       body.setVisible(!!inSight);
+      if(c===king && done() && d.age>1600){
+        body.setVisible(false);
+        floor.clear();
+        fx.clear();
+        for(const label of [title,guard,hint])label.setVisible(false);
+        return;
+      }
       if(!inSight && !done()){
         if(d.phase!=='ready'){
           const {hp,hearts}=d;
@@ -571,7 +585,7 @@ function installGuardianDuel(scene,c,art){
             fx.fillStyle(c.light,warning ? .7:1-blast).fillCircle(x+radius*Math.cos(a),
               y+radius*Math.sin(a)-(impact&&!reduced?blast*28:0),2+i%3);
           }
-        }else if(c.kind==='thornwolf'){
+        }else if(c.kind==='thornwolf' || (c===king && volley)){
           const u=warning?clamp((charge-.62)/.38):1-clamp(blast/.65);
           const stride=reduced?0:u*clamp(1-36/Math.max(1,distance(home,target)));
           foot={x:mix(home.x,target.x,stride),y:mix(home.y,target.y,stride)};
@@ -620,7 +634,7 @@ function installGuardianDuel(scene,c,art){
       const frame=won?(age<380?4:5):phase==='ready'||(phase==='rise' && wake<.33)?0:
         warning||impact?pose:1;
       const hover=c.kind==='wisp' && wake && !won ? 17+(reduced?0:5*Math.sin(time/280)):0;
-      body.clearTint().setFrame(frame).setPosition(x,y+16-hover).setScale(.36)
+      body.clearTint().setFrame(frame).setPosition(x,y+16-hover).setScale(c===king ? .49 : .36)
         .setFlipX(p.x<x).setAlpha(won?clamp((1550-age)/620):1);
     }else if(mimic){
       const asleep=phase==='ready';
@@ -692,7 +706,7 @@ function installGuardianDuel(scene,c,art){
       fx.fillStyle(0x120e19,1).fillRect(p.x-43,p.y+61,86,6);
       fx.fillStyle(0x86e6db,1).fillRect(p.x-42,p.y+62,84*(1-d.cooldown/interval),4);
     }
-    const message=won && nextStage()?'Sentinel down  •  Sail east':done()?(won?'Victory  •  '+(c.trophy || trophies[c.kind]):'Defeated')+(age>1500?'\nTap to retry':''):
+    const message=won && nextStage()?'Sentinel down  •  Sail east':done()?(won?'Victory  •  '+(c.trophy || trophies[c.kind]):'Defeated')+(c!==king && age>1500?'\nTap to retry':''):
       waiting?(stage===1?'Sail northeast':stage===2?'Sail southeast':''):d.rooted?'Entangled  •  You can still attack':d.frozen?'Weapon frozen  •  Keep moving':phase==='rise'?(c.attacks?'Awakening…':'Wait for the crown to rise'):
       warning && c.kind==='wisp' && charge<.45?'Tracking  •  Wait for orange':
       warning && d.innerRadius?'Fairy ring  •  Stay in the green center':

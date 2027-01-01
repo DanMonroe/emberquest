@@ -1,3 +1,4 @@
+import { CROWN, northernSpawn } from 'emberquest/utils/frozen-crown';
 import { silverwoodSpawn } from 'emberquest/utils/silverwood';
 import { sentinelLayout } from 'emberquest/utils/awakening-preview';
 import Service from '@ember/service';
@@ -402,6 +403,11 @@ export default class SpawnerService extends Service {
       return undefined;
     }
 
+    if(this.scene.mapname===CROWN && ['bear','dog'].includes(agentKey)){
+      const north=northernSpawn(agentKey,agentConfig);
+      if(!this.scene.textures.exists(north.forestSheet))delete north.forestSheet;
+      return new AgentConfig(north);
+    }
     const config=this.scene.mapname==='m5' ? silverwoodSpawn(this.scene,agentKey,agentConfig) : agentConfig;
     return new AgentConfig(config);
     // return agentConfig;

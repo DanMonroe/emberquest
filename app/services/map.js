@@ -1,3 +1,4 @@
+import { CROWN, frozenCrown, northernRoute } from 'emberquest/utils/frozen-crown';
 import { mountainView } from 'emberquest/utils/grounds-art';
 import { withGalleon } from 'emberquest/utils/pirate-bay';
 import { tracked } from '@glimmer/tracking';
@@ -27,6 +28,8 @@ export default class MapService extends Service {
 
     let result;
     switch (mapToLoad) {
+      case CROWN:
+        return frozenCrown(this.constants.FLAGS.SPECIAL.PORTAL.value);
       case 'final':
         result = await import(/* webpackChunkName: "chunkName" */ 'emberquest-map-data/tiledata/final');
         break;
@@ -123,6 +126,7 @@ export default class MapService extends Service {
       default:
         return null;
     }
+    if(mapToLoad==='m7' || mapToLoad==='igloo')return northernRoute(result.default,mapToLoad);
     return mapToLoad === 'm12' ? withGalleon(result.default) : result.default;
   }
 
@@ -133,6 +137,7 @@ export default class MapService extends Service {
     { map: 'castle', name: 'Castle' },
     { map: 'cemetery', name: 'Cemetery' },
     { map: 'icecave', name: 'Ice cave' },
+    { map: CROWN, name: 'The Frozen Crown' },
     { map: 'igloo', name: 'Igloo' },
     { map: 'm1', name: 'The Highlands (m1)' },
     { map: 'm2', name: 'Desolate Mountains (m2)' },

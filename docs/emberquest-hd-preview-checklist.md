@@ -80,3 +80,8 @@ Review each on desktop, tablet and phone, including landscape and portrait layou
 
 - [ ] Enter Silverwood in HD without a special duel parameter. Look for Coppercap among the western saplings, Thorn Wolf among the roaming animals and Lantern Wisp among the southern elementals. These are chance encounters.
 - [ ] Verify patrols, fog visibility, targeting, melee or ranged attacks, death, XP and loot against the original counterparts. Check classic mode and reduced motion. Confirm no duel hearts or trophy labels in ordinary encounters.
+
+### The Frozen Crown
+- Enter from Icewilde (45,5). Check the pass label, snowfall, aurora, reduced motion, bears and wolves.
+- Follow the east trail to (52,8). Verify GC8V6XT with both fresh and completed saves. Reload inside, return to (52,9), leave at (32,48), arrive at Icewilde (45,6).
+- Approach the northwest cave (14,10) without tapping. Confirm fog hides the King, dodge the charge and slam, walk away mid-fight, and verify normal movement after victory or defeat.

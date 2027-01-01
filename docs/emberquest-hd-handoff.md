@@ -184,3 +184,7 @@ The Node harness passed all 18 spawn-preview test bodies and simulated each fore
 
 ### Silverwood regular HD encounters
 Dan approved adding wildlife to ordinary Silverwood encounters. Once the existing spawner picks a dog, Wose Sapling or Fire Wisp, one in three eligible HD rolls uses Thorn Wolf, Coppercap or Lantern Wisp respectively. These are named visual variants with their own idle, attack and defeat frames. The original host sets normal combat, patrol, level and loot. Special duel mechanics and trophy labels stay in the three named review scenes. No extra spawn slots or timers. Missing sheets and classic art retain the original actors. Scripted checks covered all 15 locations. Live fog, balance, visuals and touch remain on the review list.
+
+## Frozen Crown • Dec 31
+Dan approved a full northern map and moving access to GC8V6XT. The Icewilde shelter (45,5) now marks the pass. Frozen Crown is 66 × 50. The northeast igloo (52,8) reuses the pinned interior, chest, code and 42 gold. Return through (17,3) to (52,9), then (32,48) to Icewilde (45,6). App-side overrides leave the map dependency unchanged.
+Polar bears and Arctic wolves reuse bear and dog combat with separate six-frame sheets. King of the North (14,10) is optional in normal play, has independent duel hearts and a cosmetic Frost Fang victory label, and resets on map re-entry. Ordinary movement and camera zoom stay available. No saved boss reward. Check mobile fog, balance, route and saves in consolidated testing.
