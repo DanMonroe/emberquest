@@ -1,3 +1,5 @@
+// Leave room for the vertical scrollbar on the long instructions page.
+body:has(.quest-gate) { width:auto; height:auto; background:#080f19; }
 .quest-gate {
   background:#080f19; color:#fff2ce; font:18px/1.5 Georgia,serif;
   a { color:#ffde98; text-underline-offset:4px; }
