@@ -56,7 +56,7 @@
               <span class="gem gem-30{{if this.emberGameService.gameManager.countGems.isRunning " pulse"}}"></span>
               <span class="gems-count">{{if this.emberGameService.gameManager.player.gold this.emberGameService.gameManager.player.gold "0"}}</span>
           </div>
-          <button type="button" class="btn inventory" aria-label="Inventory" {{on "click" (fn this.showInventory)}} >
+          <button type="button" class="btn inventory" aria-label="Inventory" disabled={{unless this.emberGameService.gameManager.player.container.agent true false}} {{on "click" (fn this.showInventory)}} >
             <svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M8 6V4Q12 1 16 4V6M5 11Q5 5 12 5T19 11V21H5ZM8 20V14H16V20M5 10H19M12 10V12"/></svg>
             <EmberTooltip tooltipClass="tooltip-controls" >Inventory</EmberTooltip>
           </button>

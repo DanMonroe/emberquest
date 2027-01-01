@@ -326,3 +326,15 @@ $forge-art:url('/images/interface/forge.webp');
   background:$forge-art center/100% 100% no-repeat; box-shadow:none;
   padding:24px 6% 15px;
 }
+
+.game .epm-modal .journal-book .item-details-view {
+  .item-title,.item-details-body {
+    position:static; inset:auto; width:auto; height:auto; padding:0; margin:0; transform:none;
+  }
+  .item-title h2 { color:inherit; text-shadow:none; }
+  .journal-actions { position:sticky; top:0; z-index:2; background:#fbe8c2; padding:4px; border-radius:8px; }
+}
+.game .epm-modal .journal-book:not(.forge-stats) .item-details-view {
+  padding:0 7%; box-sizing:border-box;
+}
+.game .epm-modal .journal-book:not(.forge-stats) .book-heading { left:12%; }
