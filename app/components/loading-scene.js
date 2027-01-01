@@ -1,3 +1,4 @@
+import { staticArtwork } from 'emberquest/utils/effect-preferences';
 import { landscape } from 'emberquest/utils/loading-landscape';
 import Component from '@glimmer/component';
 import {inject as service} from '@ember/service';
@@ -11,6 +12,10 @@ export default class LoadingSceneComponent extends Component {
   @service messages;
 
   @tracked quote;
+
+  get still() {
+    return staticArtwork(this.gameManager.effectPreferences);
+  }
 
   get landscape() {
     return landscape(this.gameManager.loadingMap);

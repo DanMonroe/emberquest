@@ -1,5 +1,6 @@
+import { staticArtwork, setAllEffects } from 'emberquest/utils/effect-preferences';
 import { module, test } from 'qunit';
-import { CROWN, frozenCrown, northernRoute, king } from 'emberquest/utils/frozen-crown';
+import { CROWN, crownLights, frozenCrown, northernRoute, king } from 'emberquest/utils/frozen-crown';
 import { crystalDuel, advanceDuel } from 'emberquest/utils/crystal-duel';
 
 function reachable(grid,x,y,avoidKing=false){
@@ -47,5 +48,26 @@ module('Unit | Utility | Frozen Crown',function(){
     assert.strictEqual(d.phase,'ready');
     advanceDuel(d,16,{x:140,y:0},home,true);
     assert.strictEqual(d.phase,'rise');
+  });
+  test('Crown lights require current sight and respect effects settings',function(assert){
+    const seen=new Set(), marks=[];
+    const scene={lastSeenTiles:seen,mapData:frozenCrown(1),board:{tileXYToWorldXY:(x,y)=>({x,y})}};
+    const layer={fillStyle(){return this;},fillEllipse(x){marks.push(x);return this;}};
+    assert.ok(staticArtwork(setAllEffects(false)));
+    assert.notOk(staticArtwork(setAllEffects(true)));
+    crownLights(scene,layer,0,{});
+    assert.strictEqual(marks.length,0);
+    seen.add('52_8');
+    crownLights(scene,layer,0,{lighting:false});
+    assert.strictEqual(marks.length,0);
+    crownLights(scene,layer,0,{});
+    assert.strictEqual(marks.length,8);
+    seen.clear();
+    seen.add('32_26');
+    const t=(Math.PI/2+40*Math.PI*2-32*3.7-26*4.3)/1.35;
+    crownLights(scene,layer,t,{water:false});
+    assert.strictEqual(marks.length,8);
+    crownLights(scene,layer,t,{});
+    assert.strictEqual(marks.length,10);
   });
 });

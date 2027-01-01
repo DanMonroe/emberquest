@@ -1,3 +1,4 @@
+import { staticArtwork } from 'emberquest/utils/effect-preferences';
 import Component from '@glimmer/component';
 import {action} from '@ember/object';
 import { tracked } from '@glimmer/tracking';
@@ -172,7 +173,7 @@ export default class InventoryDialogComponent extends Component {
     for (const page of element.querySelectorAll('.eq-page, .inventory-list, .item-details-view')) page.scrollTop = 0;
     const pane = element.querySelector('.item-details-view');
     if (pane?.animate && !window.matchMedia('(prefers-reduced-motion: reduce)').matches &&
-        !this.game.gameManager.effectPreferences?.reducedMotion) {
+        !staticArtwork(this.game.gameManager.effectPreferences)) {
       pane.animate([
         { transformOrigin: 'left center', transform: 'perspective(900px) rotateY(-35deg)', opacity: .45 },
         { transformOrigin: 'left center', transform: 'perspective(900px) rotateY(0deg)', opacity: 1 }

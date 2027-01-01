@@ -11,3 +11,7 @@ export function normalizeEffects(saved, reducedMotion = false) {
 export function setAllEffects(enabled) {
   return normalizeEffects(null, !enabled);
 }
+
+export function staticArtwork(prefs) {
+  return !!prefs?.reducedMotion || EFFECT_KEYS.every(key => prefs?.[key] === false);
+}

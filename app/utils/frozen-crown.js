@@ -1,3 +1,4 @@
+import { staticArtwork } from 'emberquest/utils/effect-preferences';
 // Tile coordinates are registered to the 3527 x 3564 painted landscape.
 export const CROWN='frozen-crown';
 
@@ -67,6 +68,32 @@ export function loadNorth(scene){
   }
 }
 
+// Anchor glints to lake tiles, so they stay on the ice during camera pans.
+export function crownLights(scene, layer, t, prefs){
+  if (prefs.lighting === false) return;
+  const seen = scene.lastSeenTiles;
+  if (seen?.has('52_8')) {
+    const door = scene.board.tileXYToWorldXY(52,8);
+    const pulse = .95 + .05*Math.sin(t*2.1);
+    for(let radius=32;radius>=4;radius-=4){
+      layer.fillStyle(0xffaf42,.085*pulse).fillEllipse(door.x,door.y+5,radius*2,radius*.9);
+    }
+  }
+  if (prefs.water === false || !seen) return;
+  for(const key of seen){
+    const [x,y]=key.split('_').map(Number);
+    if(scene.mapData.sceneTiles[y]?.[x]?.w!=='Ai')continue;
+    const phase = t*1.35+x*3.7+y*4.3;
+    const glow = Math.sin(phase);
+    if(glow<.89)continue;
+    const p=scene.board.tileXYToWorldXY(x,y);
+    const dx=13*Math.cos(x*7+y),dy=15*Math.sin(y*3+x);
+    layer.fillStyle(0xdfffff,(glow-.89)*4)
+      .fillEllipse(p.x+dx,p.y+dy,6+14*(glow-.89),1.6)
+      .fillEllipse(p.x+dx-3,p.y+dy+3,4,1);
+  }
+}
+
 export function northernEffects(scene){
   const crown=scene.mapname===CROWN;
   if(!crown && scene.mapname!=='m7')return;
@@ -76,17 +103,22 @@ export function northernEffects(scene){
     fontFamily:'serif',fontSize:'15px',color:'#fff4c9',stroke:'#102843',strokeThickness:4
   }).setOrigin(.5,1).setDepth(3).setVisible(false);
   const sky=crown && scene.add.graphics().setDepth(6);
+  const light=crown && scene.add.graphics().setDepth(1);
+  const motion=typeof window==='undefined' ? null : window.matchMedia('(prefers-reduced-motion: reduce)');
   function draw(time){
     sign.setVisible(!!scene.lastSeenTiles?.has(x+'_'+y));
     if(!sky)return;
     sky.clear();
-    if(scene.ember.gameManager.effectPreferences?.reducedMotion)return;
+    light.clear();
+    const prefs=scene.ember.gameManager.effectPreferences || {};
+    if(staticArtwork(prefs) || motion?.matches)return;
+    crownLights(scene,light,time/1000,prefs);
     const {x:left,y:top,width,height}=scene.cameras.main.worldView;
     const t=time/1000;
     for(let i=0;i<80;i++){
       const u=i/80;
       const h=height*(.085+.03*Math.sin(11*u+t*.4)+.025*Math.sin(19*u-t*.34));
-      sky.fillStyle(i<42?0x59ffcf:0x9988ff,.06+.045*Math.sin(7*u+t*.6))
+      if(prefs.lighting!==false)sky.fillStyle(i<42?0x59ffcf:0x9988ff,.06+.045*Math.sin(7*u+t*.6))
         .fillTriangle(left+width*u,top,left+width*(u+.035),top,left+width*u-12,top+h);
       sky.fillStyle(0xffffff,.68).fillCircle(left+(i*173+t*13)%width,
         top+(i*97+t*(19+i%23))%height,1+i%3*.42);
