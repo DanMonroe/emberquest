@@ -24,6 +24,15 @@ for(let dir of ['west','east']){
     const file=['walk','steel','dragon'][selection[0]]+frame+'.webp';
     assert(svg.includes(file)&&fs.existsSync('public/hd-armory/'+file));
     assert.equal(svg.includes('scale(1 -1)'),selection[1]!==3);
+    if(selection[1]!==3){
+      const pitch=Number(svg.split('rotate(')[1].split(')')[0]);
+      const [wrist]=grips[selection[0]][frame];
+      const shift=selection[0]===2?[0,0,12,13,0,0,13,13][frame]:0;
+      // The unmirrored blade must lead both the fist and the torso.
+      const reach=[81,97,62][selection[1]];
+      const forward=wrist+shift+reach*Math.sin(pitch*Math.PI/180);
+      assert(pitch>0 && pitch<90 && forward>114 && forward<199);
+    }
     assert.equal(svg.includes('item'+(selection[1]+3)+'.webp'),selection[1]!==3);
     if(selection[2]!==3)assert(svg.includes('item'+selection[2]+'.webp'));
    }

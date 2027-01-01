@@ -52,10 +52,14 @@ function stride([body,weapon,shield],id){
   const [x,y,sx,sy]=grips[body][frame];
   const dx=body===2?[0,0,12,13,0,0,13,13][frame]:0;
   const dy=[0,-1,-2][body];
-  const h=[94,112,87][weapon],s=[88,113,119][shield];
+  // Keep the original swinging wrist. Pitch forward in right-facing coordinates
+  // before mirroring the complete pose. Account for the offset axe shaft.
+  const progress=Math.max(0,Math.min(1,(x+dx-60)/88));
+  const pitch=64-51*progress;
+  const h=[94,112,106][weapon],s=[88,113,119][shield];
   const actor='<image href="'+prefixes[body]+frame+'.webp" width="192" height="256"/>';
   const guard=shield===3?'':'<image href="item'+shield+'.webp" x="'+(sx-30)+'" y="'+(sy-s/2)+'" width="60" height="'+s+'" preserveAspectRatio="none"/>';
-  const blade=weapon===3?'':'<g transform="translate('+x+' '+y+') rotate('+(x<110?-14-(x-45)*.34:19)+') scale(1 -1)"><image href="item'+(weapon+3)+'.webp" x="'+(-30+(weapon===2?3:0))+'" y="'+(-h*.13)+'" width="60" height="'+h+'"/></g>';
+  const blade=weapon===3?'':'<g transform="translate('+x+' '+y+') rotate('+pitch+') scale(1 -1)"><image href="item'+(weapon+3)+'.webp" x="'+(-30+(weapon===2?23*h/360:0))+'" y="'+(-h*(weapon===2 ? .085 : .13))+'" width="60" height="'+h+'"/></g>';
   const fist='<clipPath id="'+id+'"><circle cx="'+x+'" cy="'+y+'" r="5.7"/></clipPath><g clip-path="url(#'+id+')">'+actor+'</g>';
   return '<svg role="img" aria-label="'+groups[0][body+1]+' walking '+(facing<0?'left':'right')+', '+groups[1][weapon+1]+', '+groups[2][shield+1]+'" viewBox="-7 0 206 256"><g transform="'+(facing<0?'translate(192 0) scale(-1 1)':'translate(0 0)')+' translate('+dx+' '+dy+')">'+guard+actor+blade+(blade?fist:'')+'</g></svg>';
 }
