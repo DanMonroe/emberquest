@@ -1,3 +1,4 @@
+import { attachEquipment } from 'emberquest/utils/avatar-equipment';
 import { isMapTour } from 'emberquest/utils/spawn-preview';
 import BasePhaserAgentContainer from "../base-phaser-agent-container";
 import {tracked} from '@glimmer/tracking';
@@ -39,6 +40,7 @@ export default class PlayerContainer extends BasePhaserAgentContainer {
     this.cachedHealthPercentage = 0;
 
     this.setupSprite();
+    attachEquipment(this);
 
     // set a size on the container
     this.setSize(config.textureSize.width, config.textureSize.height);
