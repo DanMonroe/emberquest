@@ -2,6 +2,25 @@
 
 This is the living context for a new chat or coding session. Read it and the current branch before making changes. Update it with new approvals and implementation decisions. Dan owns the original game and art direction.
 
+## CHAD — Continue, Handoff, Act, Document
+
+“CHAD”, “Chad” or “EQ CHAD” resumes EmberQuest HD. A topic such as “CHAD docks” changes the focus. A status request alone calls for a status report. Dan’s newest directions take precedence.
+
+1. **Continue** in [DanMonroe/emberquest](https://github.com/DanMonroe/emberquest), branch `feature/emberquest-hd`, [PR #42](https://github.com/DanMonroe/emberquest/pull/42). Check the live head, PR state, current checkpoint and any local changes. If this branch or PR has moved, reconcile newer commits and pending work before editing. Never discard unrelated changes.
+2. **Handoff** by reading this top section first, then only the relevant detailed sections. Treat older “next” notes as historical where superseded. Check the last deployment and unresolved tests. Avoid rerunning completed work. If a previous push was interrupted, check the remote diff before retrying.
+3. **Act** on the next unfinished step. Keep working through implementation, tests, push and preview verification without pausing for routine approval. Give concise progress updates and useful visual samples. Continue independent work if blocked. Ask only for a real missing decision, access or permission. Respect pauses and scope changes.
+4. **Document** by replacing the checkpoint below at each meaningful milestone. Include it in the same commit as the work. Save changed decisions and priorities early, especially before expensive generation or long tests. Push coherent partial work with clear WIP labels and keep incomplete features isolated. Never rely on a final warning before a usage cutoff.
+
+Keep the checkpoint short. Record goal, completed work, evidence, pending verification, blockers, durable asset locations and the next concrete action. Link longer notes below. Use the actual branch head for the current revision. Mark deployment pending until verified and record outcomes in the next checkpoint. Avoid recursive documentation commits just to update a SHA or deployment status. Before a planned pause, push any outstanding notes and report what remains local or unavailable.
+
+## Current checkpoint • January 1, 2027
+
+- **Active goal** — Replace cartoonish HD player art with realistic equipment-aware characters. Preserve Classic, stats, collision and saves. Dan wants desktop gameplay testing later. Continue automated and visual checks independently.
+- **Done** — Enemy entrances in cad327b. Original sprite material overlays in 4b54134 are an interim fallback. [Armory](https://deploy-preview-42--eager-shaw-5f97a8.netlify.app/hd-armory/) in 7b743df is deployed. All 48 selections were exercised locally. Dragonscale and Match set were verified in the browser.
+- **Assets** — `public/hd-armory/index.html`, body0–2 and item0–5 WebPs. Armor sets currently include the body and head. Weapons and shields are independent. See [equipment notes](hd-avatar-equipment.md) and `app/phaser/agents/player/playerContainer.js`.
+- **Next** — Prototype a directional walk cycle for the leather heroine in the isolated armory. Check foot placement and hand anchors at map scale with sword, shield and empty hands, including mirrored views. Then tackle attack poses, remaining armor and inventory integration. Keep the existing game avatar until ready.
+- **Deferred** — Desktop checks for docks, boarding, bridges and dialogs. Return to enemy motion, environment, combat effects, art audit and performance after avatar work. No current blocker. Check Netlify status for the latest push.
+
 ## Standing authorization for pushes and previews
 
 Dan explicitly authorized pushing EmberQuest HD work to the feature branch and deploying previews on January 1, 2027. Continue using feature/emberquest-hd and PR #42 while active. No further confirmation is needed for routine pushes or preview deployments. Check the remote branch head before updating, verify Netlify preview status and share the preview link. This does not authorize merging the PR or deploying to production.
@@ -13,8 +32,6 @@ The [HD armory preview](https://deploy-preview-42--eager-shaw-5f97a8.netlify.app
 Edit `map-data/tiledata/` in this checkout for terrain, map flags, portals and spawns. The original 31 map modules and shared constants were copied byte for byte from DanMonroe/emberquest-map-data at 2ae7f945878d1411c226eeaec87059aed78927d5 (ISC). The pnpm link is relative to the repo root. The existing MapService imports still load modules on demand. No external checkout or manual linking is needed. Keep the terrain, artwork and tests together on the same branch. The independent repository is historical for this branch.
 
 ## Continuing the crossing review
-
-Dan uses “CHAD” to mean continue the current work. Resume from the latest branch and handoff.
 
 Static review on January 1, 2027 used the 31 MapService entries at c52ecead and the emberquest-map-data default branch. Across 58,213 terrain records, 192 cells carry a `^B` marker, including 58 flagged docks. These counts describe cells, not individual structures. All 192 allow land travel. All docks have a land neighbor. Only Icewilde (m7) at (55,9) lacks an adjacent SEA flag. It has four ICE neighbors. Check icebreaker boarding there before considering any change to terrain or travel flags.
 
