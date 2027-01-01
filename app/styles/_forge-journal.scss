@@ -338,3 +338,14 @@ $forge-art:url('/images/interface/forge.webp');
   padding:0 7%; box-sizing:border-box;
 }
 .game .epm-modal .journal-book:not(.forge-stats) .book-heading { left:12%; }
+
+.game .header.forge-bar .game-controls > button.btn {
+  &, &:hover, &:active {
+    background-color:transparent;
+    background-image:url("/images/interface/icons.webp");
+    background-repeat:no-repeat;
+    background-size:800% 100%;
+    background-position-x:var(--glyph, 0%);
+    background-position-y:center;
+  }
+}
