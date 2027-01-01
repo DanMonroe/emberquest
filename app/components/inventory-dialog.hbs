@@ -1,11 +1,10 @@
-<div class="inventoryDialog {{if (eq this.currentNavCategory.category this.constants.INVENTORY.TYPE.STATS) "forge-stats"}}">
-  <div class="mobile-inventory-title"><strong>Inventory</strong><span>{{this.game.gameManager.player.gold}} gems</span></div>
-  <h2 class="title title-text">Inventory</h2>
-  <div class="player-gems"><span  class="gems-count big-font">{{this.game.gameManager.player.gold}}</span></div>
+<div class="journal-book {{if (eq this.currentNavCategory.category this.constants.INVENTORY.TYPE.STATS) "inventoryDialog forge-stats"}}">
+  <div class="book-heading"><small>Ranger’s Journal</small><strong>Inventory</strong></div>
+  <span class="book-balance">{{this.game.gameManager.player.gold}} gems</span>
   <button type="button" aria-label="Close inventory" class="btn close-btn-x" {{on "click" @close}}>×</button>
-  <div class="left-nav absolute">
+  <div class="book-tabs">
     {{#each this.leftNavItems as |navItem|}}
-      <button class="btn{{if (eq this.currentNavCategory.text navItem.text) " active"}}" type="button" aria-pressed={{if (eq this.currentNavCategory.text navItem.text) "true" "false"}} {{on "click" (fn this.pickCategory navItem)}}>{{#if navItem.img}}<img src={{navItem.img}}/>{{/if}}<span class="big-font {{navItem.clazz}}">{{navItem.text}}</span></button>
+      <button class="btn{{if (eq this.currentNavCategory.text navItem.text) " active"}}" type="button" aria-pressed={{if (eq this.currentNavCategory.text navItem.text) "true" "false"}} {{on "click" (fn this.pickCategory navItem)}}><span class="big-font {{navItem.clazz}}">{{navItem.text}}</span></button>
     {{/each}}
   </div>
   <div class="inventory-scroll-content eq-reading" role="region" aria-label="Inventory" tabindex="0" {{did-update this.turnPage this.currentNavCategory}}>
@@ -176,7 +175,8 @@
     {{/if}}
     {{#if this.itemSelected}}
       <div class="item-title">
-        <h2 class="one-line big-font">{{this.itemSelected.name}}</h2>
+        <img class="book-art" src={{item-art this.itemSelected.img}} alt="">
+        <h2>{{this.itemSelected.name}}</h2>
       </div>
       <div class="item-details-body">
         <div class="pane">
@@ -211,10 +211,7 @@
               </div>
             {{/let}}
             <div class="item-content-wrapper">
-              <div class="item-container">
-                <img src={{item-art this.itemSelected.img}} class="item-img {{this.itemSelected.cssClazz}}">
-                <img src={{item-art this.itemSelected.img}} class="item-shadow {{this.itemSelected.cssClazz}}">
-              </div>
+
               <img src="/images/hr.png" class="hr">
               {{#if this.itemSelected.stats}}
                 <div class="stat-wrap">
@@ -262,9 +259,7 @@
     {{/if}}
   </div>
   </div>
-    <button type="button" class="btn btn-blue big-font close-btn-big" {{on "click" @close}}>
-      Close Inventory
-    </button>
+
 
 </div>
 {{#if this.swapEquipmentConfirmer}}

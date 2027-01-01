@@ -13,7 +13,7 @@ export default class InventoryDialogComponent extends Component {
   @service inventory;
   @service modals;
 
-  @tracked currentNavCategory = this.leftNavItems[0];
+  @tracked currentNavCategory = this.leftNavItems.find(tab => tab.category === constants.INVENTORY.TYPE.WEAPON);
   @tracked itemSelected = null;
 
   @tracked itemSlots = [];
@@ -54,7 +54,7 @@ export default class InventoryDialogComponent extends Component {
   get leftNavItems() {
     return [
       {
-        text: 'Current Stats',
+        text: 'Stats',
         // img: '/images/icons/item-icon-primary.png',
         clazz: 'stats',
         category: constants.INVENTORY.TYPE.STATS
