@@ -15,7 +15,7 @@ Keep the checkpoint short. Record goal, completed work, evidence, pending verifi
 
 ## Current checkpoint • January 2, 2027
 
-- **In progress — cloak and hat fit**. Starting at 2886bb90. Dan reports cloaks hidden under avatar and oversized hats. Inspect standing layers, fit shoulders and crowns, test and check PR preview. Keep weapon follow-up open.
+- **In progress — cloak and hat fit**. Starting at 2886bb90. Dan expanded scope to preview copies for all items including weapons. Fit each equippable item to the standing avatar, preserve original icons and map poses. Dan reports cloaks hidden under avatar and oversized hats. Inspect standing layers, fit shoulders and crowns, test and check PR preview. Keep weapon follow-up open.
 
 - **Open — inventory weapon preview**. Dan reports equipped weapons look wrong on phone and will check desktop later. Source review at 93305b02: journal-appearance.js maps 11 melee entries to five held images, skips ranged slots and returns null for already equipped candidates. The card icon is separate. Next investigate item-specific held artwork and grip alignment across body poses, and show equipped appearance when reselecting worn weapons. Verify Stats, compare, pin, equip and unequip. Exact symptom still needs visual reproduction. No gameplay changes in this note.
 
