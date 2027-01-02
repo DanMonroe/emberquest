@@ -15,7 +15,7 @@ Keep the checkpoint short. Record goal, completed work, evidence, pending verifi
 
 ## Current checkpoint • January 2, 2027
 
-- **In progress — cloak and hat fit**. 5d2c2e66 deployed with 80 inventory fittings. Live buying, equipping, pinning and enlarging revealed the fist SVG repainting the torso over weapon and cloak. Removed percentage clip path, limited finger viewport to 26 × 23. All 12 scripts passed before fix, affected Journal test passed again. Next verify combined sword, mantle and hat in deployed preview.
+- **In progress — cloak and hat fit**. 02df6b79 confirmed blade, cloak clasp, pendant and hat visible together at 832 × 376. Enlarged view sometimes failed to reopen, now mounting fresh dialog per inspection. Targeted fitting test passed. Next verify repeat inspections after deployment. All 12 scripts passed earlier, Journal retested after finger clipping fix.
 
 - **Verified — compact inventory and normal combat**. Playable 0948496e deployed on PR #42. [Landscape check](https://deploy-preview-42--eager-shaw-5f97a8.netlify.app/hd-armory/phone-check.html) verified Stats at 667 × 320, 832 × 376 and 932 × 430, boots visible, portraits clear of seal. Press Continue after resizing. Browser viewport checks only. [Normal battle](https://deploy-preview-42--eager-shaw-5f97a8.netlify.app/play?map=m2&x=17&y=21&avatar=hd&review=normal) on 3327da90 showed Walking Bastion, SW movement, damage and misses. Final change CSS only. Pursuit respects aggression and enemy range beyond melee, hit rolls 1–100, combined elemental resistance. All 12 local scripts (scripts/test-*.cjs, test-armory.cjs, check.cjs) passed before CSS polish. 10,000-roll sweeps checked drop frequencies. No rare drop witnessed live. +4 cap unchanged.
 

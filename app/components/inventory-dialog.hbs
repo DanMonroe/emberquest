@@ -1,14 +1,13 @@
 <div data-motion={{if this.stillArt "still" "animate"}} class="journal-book {{if (eq this.currentNavCategory.category this.constants.INVENTORY.TYPE.STATS) "inventoryDialog forge-stats"}}">
-  <dialog class="gear-inspection" aria-label="Enlarged equipment view">
-    <form method="dialog">
-      <button type="submit" aria-label="Close enlarged view">
-        {{#if this.enlargedLook}}
-          <JournalAvatar @look={{this.enlargedLook}} @label="Equipment detail" />
-        {{/if}}
+  {{#if this.enlargedLook}}
+    <dialog class="gear-inspection" aria-label="Enlarged equipment view"
+      {{did-insert this.openInspection}} {{on "close" this.clearInspection}}>
+      <button type="button" aria-label="Close enlarged view" {{on "click" this.closeInspection}}>
+        <JournalAvatar @look={{this.enlargedLook}} @label="Equipment detail" />
         <span>× Close</span>
       </button>
-    </form>
-  </dialog>
+    </dialog>
+  {{/if}}
   <div class="book-heading"><small>Ranger’s Journal</small><strong>Inventory</strong></div>
   <span class="book-balance">{{this.game.gameManager.player.gold}} gems</span>
   <button type="button" aria-label="Close inventory" class="btn close-btn-x" {{on "click" @close}}>×</button>

@@ -168,9 +168,23 @@ export default class InventoryDialogComponent extends Component {
   @tracked enlargedLook = null;
 
   @action
-  inspectLook(appearance,event) {
+  inspectLook(appearance) {
     this.enlargedLook=appearance;
-    event.currentTarget.closest('.journal-book').querySelector('.gear-inspection').showModal();
+  }
+
+  @action
+  openInspection(dialog) {
+    dialog.showModal();
+  }
+
+  @action
+  closeInspection(event) {
+    event.currentTarget.closest('dialog').close();
+  }
+
+  @action
+  clearInspection() {
+    this.enlargedLook=null;
   }
 
   get currentLook() {

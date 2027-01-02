@@ -30,3 +30,15 @@ ui.pinPreview();
 assert.equal(ui.fitting.length,0);
 ui.game.debug.art='classic';assert.equal(ui.previewLook,null);
 console.log('Fitting combination, replacement, locked, reset and Classic checks passed');
+const inspect=Function('return class {'+source.slice(source.indexOf('  @tracked enlargedLook'),source.indexOf('  get currentLook()')).replace(/@tracked|@action/g,'')+'}')();
+const inspector=new inspect();
+for(const look of [original,{...original,weapon:null},original]){
+  const dialog={showModal(){this.open=true},close(){this.open=false;inspector.clearInspection()}};
+  inspector.inspectLook(look);
+  inspector.openInspection(dialog);
+  assert.equal(inspector.enlargedLook,look);
+  assert(dialog.open);
+  inspector.closeInspection({currentTarget:{closest:()=>dialog}});
+  assert(!dialog.open);
+  assert.equal(inspector.enlargedLook,null);
+}
