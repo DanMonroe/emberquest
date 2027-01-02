@@ -19,6 +19,11 @@ export class Player extends BaseAgent {
     this.phoenixReadyAt=Number(config.storedPlayerAttrs?.phoenixReadyAt)||0;
     this.loadInventory();
     this.loadStats();
+    // Fund the entire shop only in isolated PR map tours. Keep combat XP intact.
+    if(isMapTour()){
+      const total=this.ember.inventory.getInventoryItems().reduce((sum,item)=>sum+(Number(item.price)||0),0);
+      this.gold=Math.max(this.gold,99999,total);
+    }
     // Gear fitting tour is temporary. Only PR map tours can borrow the catalog.
     if(isMapTour() && new URLSearchParams(window.location.search).get('cloaks')==='try'){
       for(const item of this.ember.inventory.getInventoryItems().filter(i=>i.cloakKey && !i.owned)){

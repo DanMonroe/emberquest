@@ -1,3 +1,4 @@
+import { isMapTour } from 'emberquest/utils/spawn-preview';
 import { cloakSlot } from 'emberquest/utils/cloaks';
 import { journalAppearance } from 'emberquest/utils/journal-appearance';
 import { staticArtwork } from 'emberquest/utils/effect-preferences';
@@ -196,8 +197,9 @@ export default class InventoryDialogComponent extends Component {
     const category=this.currentNavCategory.category;
     const filteredByCategory = this.inventoryItems.filter(item=>
       category==='cloaks' ? !!item.cloakKey : !item.cloakKey && item.type===category);
+    const tour=isMapTour();
     const itemsWithLocked = filteredByCategory.map(item => {
-      item.locked = item.requiredLevel > this.game.gameManager.player.level;
+      item.locked = !tour && item.requiredLevel > this.game.gameManager.player.level;
       // requiredLevel: item ? item.requiredLevel : null,
       return item;
     });
