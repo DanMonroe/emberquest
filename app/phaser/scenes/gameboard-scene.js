@@ -1,3 +1,4 @@
+import { guardianConfig } from 'emberquest/utils/guardian-combat';
 import { installLeaves } from 'emberquest/utils/forest-leaves';
 import { followLoader } from 'emberquest/utils/loading-landscape';
 import { loadAwakenings, installGuardian, dressKeep, installPass, sailToPass } from 'emberquest/utils/awakening-preview';
@@ -413,6 +414,8 @@ export class GameboardScene extends Phaser.Scene {
 
   spawnAgent(agentObject) {
     // console.log('spawn', agentObject)
+    const config=guardianConfig(this,agentObject);
+    if(config!==agentObject.objectConfig)agentObject.objectConfig=config;
     const agentContainer = this.ember.createAgent(this, agentObject);
 
     agentContainer.setAlpha(0);

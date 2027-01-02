@@ -16,7 +16,7 @@ export function loadAwakenings(scene) {
   if((giantReview(scene) || guardianReview(scene)?.stages) && !scene.textures.exists('sentinel-pass')) {
     scene.load.image('sentinel-pass','/images/maps/hd/sentinel-pass.webp');
   }
-  const theme = guardianReview(scene)?.theme || (giantReview(scene) && 'river-giant');
+  const theme = guardianReview(scene)?.theme || (scene.mapname==='m10' && scene.ember.debug?.art!=='classic' && 'river-giant');
   if(theme && !scene.textures.exists(key(theme))) {
     if(guardianReview(scene)?.forest)return;
     if(theme==='mimic'){
@@ -112,8 +112,9 @@ export function sailToPass(scene) {
 // The ridge and island are part of the painting. Only expose the giants
 // as the galley approaches, then let the existing keep combat take over.
 export function dressKeep(scene,actor) {
-  if(!giantReview(scene) || actor.config?.hdArt!=='hd-expedition-keep' ||
+  if((!giantReview(scene) && actor.config?.guardian!=='sentinel-boss') || actor.config?.hdArt!=='hd-expedition-keep' ||
     !scene.textures.exists(key('river-giant'))) return;
+  const review=giantReview(scene);
   const column=actor.rexChess.tileXYZ.x;
   const river=column===37, south=column===33;
   const variant=river?2:south?1:0;
@@ -138,10 +139,10 @@ export function dressKeep(scene,actor) {
     delta=elapsed(time,delta);
     const p=scene.player?.container;
     reveal.setVisible(!!actor.active && !actor.deathInProgress);
-    reveal.setAlpha(scene.ember.map?.previewFog ? actor.alpha : 1);
+    reveal.setAlpha(!review || scene.ember.map?.previewFog ? actor.alpha : 1);
     if(!p || !actor.active || actor.deathInProgress || scene.game.paused)return;
     const d=Math.hypot(p.x-actor.x,p.y-actor.y);
-    const near=p.boardedTransport && d<radius+(triggered?85:0);
+    const near=(p.boardedTransport || !review) && d<radius+(triggered?85:0);
     if(!triggered && near)delay=river?1800:south?0:620;
     triggered=!!near;
     delay=Math.max(0,delay-delta);

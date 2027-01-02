@@ -195,6 +195,12 @@
           <div class="scroll eq-page" role="region" aria-label="Item details" tabindex="0" {{did-update this.resetDetails this.itemSelected}}>
             {{#let this.itemSelected as |item|}}
               <div class="journal-actions" role="group" aria-label="Actions for {{item.name}}">
+                {{#if this.previewLook}}
+                  <button type="button" {{on "click" this.pinPreview}}>Keep in preview</button>
+                {{/if}}
+                {{#if this.fitting.length}}
+                  <button type="button" {{on "click" this.resetPreview}}>Clear preview</button>
+                {{/if}}
                 {{#if item.locked}}
                   <span>Requires level {{item.requiredLevel}}</span>
                 {{else if item.owned}}
@@ -221,6 +227,9 @@
                   <span>Unavailable for purchase</span>
                 {{/if}}
               </div>
+              {{#if this.fitting.length}}
+                <p aria-live="polite">Preview only · {{this.fittingNames}}</p>
+              {{/if}}
             {{/let}}
             <div class="item-content-wrapper">
 

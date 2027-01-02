@@ -87,7 +87,7 @@ export default class PlayerContainer extends BasePhaserAgentContainer {
     this.moveToObject.moveableTestCallback = (curTile, targetTile, pathFinder) => {
 
 
-      if (this.moveToObject.isRunning) {
+      if (this.scene.time.now < this.snaredUntil || this.moveToObject.isRunning) {
         return false;
       }
       if (isMapTour()) return !!this.scene.mapData.sceneTiles[targetTile.y]?.[targetTile.x];

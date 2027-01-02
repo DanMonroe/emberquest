@@ -67,6 +67,7 @@ export default class Projectiles extends Phaser.Physics.Arcade.Group {
     const takeDamageOptions = {
       baseDamage: projectile.damage,
       agentTakingDamage: player.agent,
+      agentAttacking: projectile.getData('attacker')?.agent,
       killedBy: `a ${projectile.getData('attacker').config.name}`
     }
 

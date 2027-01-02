@@ -125,9 +125,33 @@ export default class InventoryDialogComponent extends Component {
     return journalAppearance(this.equippedItems, constants.INVENTORY.BODYPART);
   }
 
+  // A fitting survives page turns but never writes to the player's inventory.
+  @tracked fitting = [];
+
+  get fittingItems() {
+    return [...this.fitting,...this.equippedItems.filter(item=>
+      !this.fitting.some(pin=>pin.bodypart===item.bodypart))];
+  }
+
+  get fittingNames() {
+    return this.fitting.map(item=>item.name).join(' · ');
+  }
+
+  @action
+  pinPreview() {
+    if(!this.previewLook)return;
+    const {bodypart,img,name}=this.itemSelected;
+    this.fitting=[...this.fitting.filter(pin=>pin.bodypart!==bodypart),{bodypart,img,name}];
+  }
+
+  @action
+  resetPreview() {
+    this.fitting=[];
+  }
+
   get previewLook() {
     if (!this.currentLook || !this.itemSelected) return null;
-    return journalAppearance(this.equippedItems, constants.INVENTORY.BODYPART, this.itemSelected);
+    return journalAppearance(this.fittingItems, constants.INVENTORY.BODYPART, this.itemSelected);
   }
 
   setEquippedItems() {
@@ -135,6 +159,8 @@ export default class InventoryDialogComponent extends Component {
       return { img: item.img, imgDoll: item.imgDoll, cssClazz: item.cssClazz, bodypart: item.bodypart };
     });
     this.equippedItems = equippedItems;
+    this.fitting=this.fitting.filter(pin=>!equippedItems.some(item=>
+      item.bodypart===pin.bodypart && item.img===pin.img));
   }
 
   // @computed('inventoryItems')

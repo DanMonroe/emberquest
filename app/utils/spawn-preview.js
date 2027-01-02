@@ -59,7 +59,7 @@ export function stairReview(scene,location=typeof window==='undefined'?null:wind
   return q.get('stairs')==='1' && q.get('x')==='20' && q.get('y')==='10';
 }
 
-const guardians = [
+export const guardians = [
   {"map":"m5","forest":true,"boss":true,"kind":"wisp","gy":32,"theme":"wisp","name":"Lantern Wisp","x":48,"y":32,"gx":51,"hp":54,"light":9568235,"dark":1145208,"attacks":["Guiding spark","Lantern flare"],"radii":[44,62],"windups":[2150,2080],"sounds":["chink","fireball","flamestrike","pickup"],"trophy":"Glowseed"},
   {"map":"m5","forest":true,"boss":true,"kind":"morel","gy":26,"theme":"morel","name":"Coppercap","x":23,"y":26,"gx":26,"hp":63,"light":16768882,"dark":9254949,"attacks":["Spore puff","Fairy ring"],"radii":[49,96],"windups":[1580,1900],"sounds":["pop","throwknife","goliathtree","pop"],"trophy":"Amber Spore"},
   {"map":"m5","forest":true,"boss":true,"kind":"thornwolf","gy":10,"theme":"thornwolf","name":"Thorn Wolf","x":14,"y":10,"gx":17,"hp":72,"light":16760148,"dark":5255458,"attacks":["Briar pounce","Thorn rush"],"radii":[42,66],"windups":[1360,1720],"sounds":["howl","bite","goliathtree","punch"],"trophy":"Briar Fang"},

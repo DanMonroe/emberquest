@@ -1,3 +1,4 @@
+import { beginCast } from 'emberquest/utils/guardian-combat';
 import { forestPose } from 'emberquest/utils/silverwood';
 import { entrance, playCreaturePose } from 'emberquest/utils/creature-motion';
 import BasePhaserAgentContainer from "../base-phaser-agent-container";
@@ -473,6 +474,24 @@ if (true) {  // TODO remove
 
     const equippedMeleeWeapon = this.agent.equippedMeleeWeapon;
     const equippedRangedWeapon = this.agent.equippedRangedWeapon;
+    if(this.config.guardian){
+      const ranged=this.agentState!==this.ember.constants.AGENTSTATE.MELEE;
+      const weapon=ranged?equippedRangedWeapon:equippedMeleeWeapon;
+      if(weapon && this.ember.gameManager.hasEnoughPowerToUseItem(weapon,this.agent)){
+        const cast=beginCast(this);
+        if(cast){
+          try {
+            while(cast.pending())yield timeout(40);
+            cast.resolve(weapon,ranged);
+          } finally {
+            cast.close();
+          }
+          yield timeout(weapon.attackSpeed||this.ember.constants.BASE_ATTACK_TIMEOUT);
+          this.agent.power-=weapon.powerUse||0;
+          return;
+        }
+      }
+    }
     switch (this.agentState) {
       case this.ember.constants.AGENTSTATE.PURSUE:
       case this.ember.constants.AGENTSTATE.MISSILE:

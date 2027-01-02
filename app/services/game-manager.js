@@ -364,6 +364,7 @@ export default class GameManagerService extends Service {
       if (sceneReviewCombat(this.scene) && agentToAttack.showHealthBar !== false) {
         if (!this.gamePaused && reviewTarget(agentToAttack)
             && playerContainer.fov.isInLOS(agentToAttack.rexChess.tileXYZ, playerContainer.visiblePoints)) {
+          playerContainer.faceOpponent?.(agentToAttack);
           const direction=this.scene.board.getNeighborChessDirection(playerContainer.rexChess.tileXYZ,clickedTile);
           if (!playerContainer.boardedTransport) playerContainer.playAnimation(direction===2 || direction===3 ?
             this.ember.constants.ANIMATION.KEY.WESTATTACK : this.ember.constants.ANIMATION.KEY.ATTACK);
@@ -460,6 +461,7 @@ export default class GameManagerService extends Service {
         if (equippedMeleeWeapon && this.hasEnoughPowerToUseItem(equippedMeleeWeapon, attacker.agent)) {
 
           if (attacker.isPlayer) {
+            attacker.faceOpponent?.(agentToAttack);
             attacker.playAnimation(neighborDirection === 2 || neighborDirection === 3 ?
               this.ember.constants.ANIMATION.KEY.WESTATTACK : this.ember.constants.ANIMATION.KEY.ATTACK);
           }

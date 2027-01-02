@@ -107,6 +107,7 @@ export default class BasePhaserAgentContainer extends Phaser.GameObjects.Contain
     if (this.ember.gameManager.gamePaused || this.deathInProgress || this.config?.indestructible) { return }
     const review=sceneReviewCombat(this.scene);
     if (review && this.isPlayer) {
+      this.previewReaction?.(baseDamage,agentAttacking?.container);
       agentTakingDamage.health=agentTakingDamage.maxHealth;
       this.updateHealthBar();
       return;
@@ -118,7 +119,7 @@ export default class BasePhaserAgentContainer extends Phaser.GameObjects.Contain
       console.error('isNaN(agentTakingDamage.health)', agentTakingDamage);
       agentTakingDamage.health = 0;   // TODO // why sometimes NaN ?
     }
-    this.previewReaction?.(baseDamage);
+    this.previewReaction?.(baseDamage,agentAttacking?.container);
     agentTakingDamage.health -= baseDamage;
     if (weaponDoingDamage && weaponDoingDamage.reportDamage) {
       agentTakingDamage.container.playDamageText(baseDamage ? baseDamage : 'Miss');

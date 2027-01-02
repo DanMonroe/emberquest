@@ -2,7 +2,6 @@ import { isMapTour } from './spawn-preview';
 import { look } from './journal-appearance';
 
 // Coordinates match the 192 × 256 Armory cells. Keep the full wrist swing.
-const prefixes=['walk','steel','dragon'];
 // Four rows in each sheet: toward, toward-right, away-right, away.
 // Mirror only the diagonals. Normalize displacement so a tiny horizontal
 // rounding error on a vertical path cannot flip the character.
@@ -31,37 +30,78 @@ const grips=[
     [[101,92,45,88],[95,85,45,95],[101,91,46,88],[95,83,45,96]]
   ]
 ];
-const poses=[
-  [124,70,23,128,103,231],[85,36,-30,126,93,231],
-  [74,9,-66,128,93,231],[117,9,-49,116,93,231],
-  [153,29,-4,114,96,225],[174,58,76,109,103,225],
-  [159,116,122,105,112,225],[112,70,30,115,100,226],
-  [81,123,42,132,122,234],[76,123,41,153,56,234],
-  [64,136,51,161,66,228],[89,128,49,139,55,231],
-  [68,119,46,143,84,234],[48,116,57,148,99,234],
-  [69,133,62,111,79,232],[88,131,41,150,80,232]
+// Cell coordinates at half resolution. Columns are wind-up, extension,
+// raised guard and recoil. Rear views keep the shield on the far side.
+const fists=[
+  [[30,21,69,65],[49,45,68,56],[31,62,64,30],[22,61,74,61]],
+  [[31,18,71,65],[78,39,58,57],[35,61,62,33],[32,62,75,60]],
+  [[31,19,74,61],[87,33,27,55],[55,62,67,31],[56,61,67,57]],
+  [[63,17,20,63],[77,30,28,56],[64,29,28,61],[78,60,18,63]]
 ];
-// Per-costume fist centers and sole baselines. Angles are shared.
-const armorAnchors=[null,[
-  [122,73,127,104,244],[69,39,125,96,244],[65,9,126,96,244],[115,9,120,96,244],
-  [146,28,114,100,242],[165,58,105,105,242],[153,115,100,106,242],[118,68,121,100,242],
-  [79,123,132,122,235],[58,123,136,54,233],[48,137,145,65,227],[89,129,139,54,231],
-  [67,120,143,84,233],[48,115,149,98,232],[54,133,96,80,231],[87,130,150,80,231]
-],[
-  [122,71,127,102,231],[71,36,115,94,231],[59,9,115,93,231],[104,9,104,93,231],
-  [152,30,114,96,225],[163,59,105,102,224],[141,116,86,110,224],[102,70,107,101,226],
-  [80,122,133,122,235],[61,122,140,55,234],[52,136,150,66,229],[78,129,131,53,231],
-  [67,120,142,84,233],[48,115,148,97,233],[58,134,102,81,232],[77,130,142,80,232]
-]];
-// Each armored strip stores four poses, in the same order as leather.
-function combatFile(armor,index){
-  return armor===0?'combat'+index+'.webp':prefixes[armor]+'-combat'+Math.floor(index/4)+'.webp';
-}
+const passing=[
+  [[40,57,68,67],[43,56,69,68],[46,58,70,67],[44,56,68,68]],
+  [[25,68,71,58],[49,54,70,65],[59,58,71,66],[53,58,72,65]],
+  [[73,54,23,62],[73,54,28,60],[38,67,65,52],[73,56,26,61]],
+  [[67,57,24,65],[67,56,29,63],[66,57,29,63],[66,57,28,63]]
+];
 const clips={
-  strike:[0,1,2,3,4,5,6,7],
-  block:[8,9,10,11,10,9],
-  hit:[12,13,14,15]
+  strike:[0,0,0,1,1,1,2,2],
+  block:[2,2,2,2,2,2],
+  hit:[3,3,3,2]
 };
+const angles={strike:[20,5,-15,44,69,86,54,41],block:[40,34,28,24,30,38],hit:[55,68,62,39]};
+const hats=['','steel','scale','fur','felt','magic'];
+// Use the painted material's shading and silhouette for rigged cloth,
+// gauntlets and footwear. Cache only the current costume.
+const materials=[null,[1.02,.73,.49],[1.18,1.23,1.29],[1.4,.58,.49],[.42,.78,1.15],[.56,.98,.64]];
+let costumeKey='';
+const layers=new Map();
+function dress(body,source,gear,cell,x,y,sx,sy,top){
+  const [armor,,,hat=0,boots=0,gloves=0,cloak=0]=gear;
+  if(!hat&&!boots&&!gloves&&!cloak)return body;
+  const key=[armor,hat,boots,gloves,cloak].join('/');
+  if(costumeKey!==key){layers.clear();costumeKey=key;}
+  const id=[source,...cell,x,y,sx,sy].join('/');
+  if(layers.has(id))return layers.get(id);
+  const idle=source==='body';
+  const head=hat===1 ? 1 : armor===1 && hat ? 0 : armor;
+  const hair=image(source+head);
+  const cap=hat>1 && hat<6 ? image(hats[hat]):null;
+  if([hair,cap].some(img=>img&&(!img.complete||!img.naturalWidth)))return null;
+  const canvas=document.createElement('canvas');
+  canvas.width=192;canvas.height=256;
+  const c=canvas.getContext('2d',{willReadFrequently:true});
+  function pose(img,i){
+    if(idle)c.drawImage(img,([29,48,67][i]-200)*.4+96,10,120,240);
+    else c.drawImage(img,...cell,192,256,0,0,192,256);
+  }
+  pose(body,armor);
+  // Swap the corresponding head from the matching pose on the other sheet.
+  if(head!==armor){
+    c.clearRect(64,0,72,top+34);
+    c.save();c.beginPath();c.rect(64,0,72,top+35);c.clip();pose(hair,head);c.restore();
+  }
+  const pixels=c.getImageData(0,0,192,256),p=pixels.data;
+  let center=0,count=0;
+  for(let k=0;k<p.length;k+=4){
+    if(!p[k+3])continue;
+    const u=(k/4)%192,v=Math.floor(k/768);
+    if(v>=top+7&&v<top+24&&u>57&&u<140){center+=u;count++;}
+    const cloth=v>top+30 && v<192 && p[k+1]>p[k+2]*1.08 && p[k]<p[k+1]*1.15;
+    const hand=(u-x)**2+(v-y)**2<165 || (u-sx)**2+(v-sy)**2<165;
+    const dye=materials[hand?gloves:v>189?boots:cloth?cloak:0];
+    if(!dye)continue;
+    const light=(p[k]*.3+p[k+1]*.55+p[k+2]*.15);
+    for(let j=0;j<3;j++)p[k+j]=light*dye[j];
+  }
+  c.putImageData(pixels,0,0);
+  if(cap){
+    const w=hat>=4?55:33;
+    c.drawImage(cap,(count?center/count:96)-w/2,top+(hat>=4?-10:0),w,hat>=4?38:34);
+  }
+  layers.set(id,canvas);
+  return canvas;
+}
 const weapons=['item3','item4','item5','mallet','hammer'];
 const shields=['item0','item1','item2'];
 const images=new Map();
@@ -79,52 +119,61 @@ function paint(ctx,gear,action,frame,left,direction='SE'){
   const [armor,weapon,shield]=gear;
   const idle=action==='idle', walking=action==='walk';
   const row=rows[direction];
-  const index=clips[action]?.[frame];
-  const body=image(idle?'body'+armor:walking?'hex'+armor:
-    combatFile(armor,index).slice(0,-5));
+  const col=walking?frame>>1:clips[action]?.[frame]??0;
+  const between=walking && frame%2===1;
+  const source=idle?'body':walking?(between?'step':'hex'):'duel';
+  const cell=[col*192,row*256];
+  const body=image(source+armor);
   const blade=image(weapons[weapon]), guard=image(shields[shield]);
   if([body,blade,guard].some(img=>img && (!img.complete || !img.naturalWidth)))return false;
+  let x,y,sx,sy,angle;
+  if(idle){
+    x=96+([116,118,117][armor]-200)*.4; y=129; sx=131; sy=129;
+    angle=[38,34,41,38,40][weapon]??38;
+  }else if(walking){
+    const point=between?passing[row][col]:grips[armor][row][col];
+    [x,y,sx,sy]=point.map(v=>v*(between?2:4/3));
+    angle=row===0?38:row===3?20:Math.max(18,65-(x-46)*.5);
+  }else{
+    [x,y,sx,sy]=fists[row][col].map(v=>2*v);
+    if(row===3 && col===0 && armor){x=154;y=134;sx=62;sy=36;}
+    if(row===2 && col===0 && armor===1){x=154;y=130;sx=66;sy=32;}
+    if(row===2 && col===0 && armor===2){x=140;y=128;sx=62;sy=36;}
+    if(row===3&&col===2){x=128;y=58;sx=42;sy=126;}
+    if(row===2&&col===2&&armor===1){x=99;y=124;}
+    if(row===0&&col===0&&armor===2){x=64;y=50;}
+    angle=angles[action][frame];
+    if(action==='strike'&&col===1)angle=[150,angle,angle-36,10][row];
+    if(action==='block')sy-=[0,6,11,12,8,1][frame];
+  }
+  const top=idle||walking?12:[16,33,20,26][col];
+  const dressed=dress(body,source,gear,cell,x,y,sx,sy,top);
+  if(!dressed)return false;
   ctx.clearRect(0,0,384,384);
   ctx.save();
   ctx.translate(192,344);
-  if(walking?direction.endsWith('W'):left)ctx.scale(-1,1);
-  let x,y,sx,sy,angle;
-  if(idle){
-    // Match each standing silhouette to the 232-pixel walk height.
-    const scale=232/(armor?578:576);
-    ctx.scale(scale,scale);
-    ctx.translate(-200,-585);
-    x=[116,118,117][armor]; y=297; sx=288; sy=298; angle=[38,34,41,38,40][weapon]??38;
-  }else if(walking){
-    [x,y,sx,sy]=grips[armor][row][frame].map(v=>v*4/3);
-    angle=row===0?38:row===3?20:Math.max(18,65-(x-46)*.5);
-    ctx.translate(-96,-244);
-  }else{
-    const [wx,wy,a,gx,gy,base]=poses[index];
-    let foot;
-    [x,y,sx,sy,foot]=armor?armorAnchors[armor][index]:[wx,wy,gx,gy,base];
-    angle=a;
-    ctx.translate(-96,-foot);
-  }
+  if(idle?left:direction.endsWith('W'))ctx.scale(-1,1);
+  const reach=action==='block'?[0,3,6,6,4,1][frame]:action==='strike'?[0,2,3,7,10,7,3,0][frame]:
+    action==='hit'?[-5,-10,-5,0][frame]:0;
+  ctx.translate(-96+(row===1||row===2?reach:0),-244+(row<2?reach:-reach)*.5);
   function drawBody(){
-    if(idle)ctx.drawImage(body,[29,48,67][armor],0,300,600);
-    else if(walking)ctx.drawImage(body,frame*192,row*256,192,256,0,0,192,256);
-    else if(armor)ctx.drawImage(body,(index%4)*240+4,0,227,320,3,0,182,256);
-    else ctx.drawImage(body,0,0,192,256);
+    if(dressed!==body)ctx.drawImage(dressed,0,0);
+    else if(idle)ctx.drawImage(body,([29,48,67][armor]-200)*.4+96,10,120,240);
+    else ctx.drawImage(body,...cell,192,256,0,0,192,256);
   }
   function drawShield(){
     if(!guard)return;
-    const h=(idle?[215,278,273]:[88,113,119])[shield];
-    const w=walking?60:Math.min(idle?220:70,h*guard.naturalWidth/guard.naturalHeight);
+    const h=[88,111,114][shield];
+    const w=walking?60:Math.min(70,h*guard.naturalWidth/guard.naturalHeight);
     ctx.drawImage(guard,sx-w/2,sy-h/2,w,h);
   }
-  const front=idle||(walking && row===0);
-  const blocking=action==='block'&&index!==8;
+  const front=idle||row===0||(!walking && row===3 && col===0&&armor);
+  const blocking=action==='block'&&row<2;
   if(!front && !blocking)drawShield();
   drawBody();
-  if(front)drawShield();
+  if(front&&!blocking)drawShield();
   if(blade){
-    const h=(idle?[240,283,212,186,203]:[94,112,106,84,91])[weapon];
+    const h=[94,112,106,84,91][weapon]*(action==='strike'&&col===1&&(row===0||row===3) ? .65 : 1);
     const w=h*blade.naturalWidth/blade.naturalHeight;
     ctx.save();
     ctx.translate(x,y);
@@ -135,7 +184,7 @@ function paint(ctx,gear,action,frame,left,direction='SE'){
     ctx.restore();
     ctx.save();
     ctx.beginPath();
-    ctx.arc(x,y,idle?13:5.5,0,Math.PI*2);
+    ctx.arc(x,y,5.5,0,Math.PI*2);
     ctx.clip();
     drawBody();
     ctx.restore();
@@ -161,13 +210,21 @@ function controls(play,stop){
   }
   const style='background:#22394c;color:#fff1cf;border:1px solid #af905c;border-radius:5px;padding:6px;cursor:pointer;font:14px Georgia';
   const choices=row();
-  const selects=[['Leather','Steel','Dragonscale'],['Sword','Longsword','Axe','Mallet','Hammer','Unarmed'],['Oak','Gilt','Dragon','No shield']].map((names,i)=>{
+  const details=document.createElement('details');
+  const more=document.createElement('summary');
+  more.textContent='Head, boots, gloves & cloak';
+  more.style.cssText='cursor:pointer;margin-top:7px;font-size:14px';
+  details.append(more);
+  panel.append(details);
+  const accessories=row();
+  details.append(accessories);
+  const selects=[['Leather','Steel','Dragonscale'],['Sword','Longsword','Axe','Mallet','Hammer','Unarmed'],['Oak','Gilt','Dragon','No shield'],['Suit head','Steel helm','Scale helm','Fur','Felt','Magic','Bare head'],['Suit boots','Leather boots','Steel boots','Scale boots'],['Suit gloves','Leather gloves','Steel gloves','Scale gloves'],['Olive cloak','Umber cloak','Silver cloak','Red cloak','Blue cloak','Green cloak']].map((names,i)=>{
     const select=document.createElement('select');
-    select.setAttribute('aria-label',['Armor','Weapon','Shield'][i]);
+    select.setAttribute('aria-label',['Armor','Weapon','Shield','Head','Boots','Gloves','Cloak'][i]);
     select.style.cssText=style;
     select.onchange=()=>select.blur();
     for(const name of names)select.add(new Option(name));
-    choices.append(select);
+    (i<3?choices:accessories).append(select);
     return select;
   });
   const buttons=row();
@@ -182,6 +239,7 @@ function controls(play,stop){
   }
   let lastSample='strike',repeat=false;
   function sample(name){
+    if(directions.includes(name))summary.textContent='HD avatar · Facing '+name;
     lastSample=name;
     play(name,true);
   }
@@ -193,11 +251,12 @@ function controls(play,stop){
     mode.textContent=equipped?'Use costume':'Use equipped';
     selects.forEach(s=>s.disabled=equipped);
   });
+  // Each walk button also selects the heading for subsequent combat samples.
   const extra=row();
   extra.style.cssText='display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:7px';
   for(const dir of directions){
     const b=button('Walk '+dir,()=>sample(dir));
-    b.title='Walk '+dir;
+    b.title='Walk and face '+dir;
     extra.append(b);
   }
   const loop=button('Repeat off',()=>{
@@ -209,6 +268,7 @@ function controls(play,stop){
   loop.style.gridColumn='1 / -1';
   extra.append(loop);
   function cancel(){
+    summary.textContent='HD avatar';
     repeat=false;
     loop.textContent='Repeat off';
     stop();
@@ -232,7 +292,7 @@ export function attachMapAvatar(player){
   // The map uses nearest-neighbor sampling for tiles. Smooth only the HD figure.
   texture.setFilter?.(0);
   player.add(sprite);
-  const {BODY,RIGHT_HAND,LEFT_HAND}=ember.constants.INVENTORY.BODYPART;
+  const {BODY,RIGHT_HAND,LEFT_HAND,HEAD,FEET,GLOVES}=ember.constants.INVENTORY.BODYPART;
   let action='',start=0,last='',left=false,oldX,oldY,walkTime=0;
   let suit=-1,direction='SE';
   let active=false,alpha=base.alpha;
@@ -252,14 +312,20 @@ export function attachMapAvatar(player){
     if(sampleActive)action='';
     sampleActive=false;
   });
+  player.faceOpponent=target=>{
+    if(!target || !Number.isFinite(target.x+target.y))return;
+    const dx=target.x-player.x,dy=target.y-player.y;
+    if(dx||dy)direction=heading(dx,dy);
+    left=direction.endsWith('W');
+  };
   const attack=anim=>{
     if(anim.key==='avatar-attack'){
-      left=base.flipX;
+      left=direction.endsWith('W');
       play('strike');
     }
   };
   base.on('animationstart',attack);
-  player.previewReaction=damage=>play(damage>0?'hit':'block');
+  player.previewReaction=(damage,target)=>{player.faceOpponent(target);play(damage>0?'hit':'block');};
   function liftBars(raised){
     // Boarding owns its own offset.
     if(player.boardedTransport)return;
@@ -279,7 +345,7 @@ export function attachMapAvatar(player){
     const now=scene.time.now;
     const moving=oldX!==undefined && (oldX!==player.x || oldY!==player.y);
     if(moving && sampleActive)ui.cancel();
-    if(moving){
+    if(moving&&!action){
       direction=heading(player.x-oldX,player.y-oldY);
       left=direction.endsWith('W');
     }
@@ -291,8 +357,10 @@ export function attachMapAvatar(player){
       return;
     }
     const items=player.agent.equippedInventory||[];
-    const gear=ui.read()||[BODY,RIGHT_HAND,LEFT_HAND].map((part,i)=>
-      look(items.find(item=>item.bodypart===part))??[0,5,3][i]);
+    const equipped=part=>look(items.find(item=>item.bodypart===part));
+    const gear=ui.read()||[equipped(BODY)??0,equipped(RIGHT_HAND)??5,equipped(LEFT_HAND)??3,
+      hats.includes(equipped(HEAD))?hats.indexOf(equipped(HEAD)):6,
+      (equipped(FEET)??0)+1,(equipped(GLOVES)??0)+1,0];
     if(suit!==gear[0]){
       suit=gear[0];
       // Request the visible pose before queueing all the motion frames.
@@ -300,11 +368,12 @@ export function attachMapAvatar(player){
       image(weapons[gear[1]]);
       image(shields[gear[2]]);
       image('hex'+suit);
-      for(let i=0;i<16;i++)image(combatFile(suit,i).slice(0,-5));
+      image('step'+suit);
+      image('duel'+suit);
     }
-    let frame=Math.floor((now-start)/({strike:85,block:115,hit:135,walk:140}[action]||1));
+    let frame=Math.floor((now-start)/({strike:85,block:115,hit:135,walk:70}[action]||1));
     if(action){
-      const count=action==='walk'?4:clips[action].length;
+      const count=action==='walk'?8:clips[action].length;
       if(sampleActive && ui.repeating())frame%=count;
       else if(frame>=count){
         action='';
@@ -313,7 +382,7 @@ export function attachMapAvatar(player){
     }
     if(moving)walkTime+=scene.game.loop.delta;
     const pose=action||(moving?'walk':'idle');
-    if(!action)frame=moving?Math.floor(walkTime/140)%4:0;
+    if(!action)frame=moving?Math.floor(walkTime/70)%8:0;
     const stamp=[...gear,pose,frame,left,direction].join('/');
     if(stamp!==last){
       if(!paint(texture.getContext(),gear,pose,frame,left,direction))return;
@@ -334,6 +403,8 @@ export function attachMapAvatar(player){
     if(base.scene)base.off('animationstart',attack);
     ui.panel.remove();
     delete player.previewReaction;
+    delete player.faceOpponent;
+    layers.clear();
     if(scene.textures?.exists(key))scene.textures.remove(key);
   });
   return true;
