@@ -639,8 +639,7 @@ export default class GameService extends Service {
           if (board.areNeighbors(playerContainer, fovShapeAgent)) {
             // console.log('  is neighbor')
             fovShapeAgent.transitionToMelee(fovShapeAgent);
-          } else {
-            // console.log('not neighbor')
+          } else if (shouldPursue) {
             fovShapeAgent.transitionToPursuit(fovShapeAgent);
           }
         });

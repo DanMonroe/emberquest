@@ -321,9 +321,16 @@ export default class BasePhaserAgentContainer extends Phaser.GameObjects.Contain
     }
 
     const player=this.ember.playerContainer;
-    if(wornCloak(player.agent)?.cloakKey==='ranger' &&
-       !this.scene.board.areNeighbors(agentContainer.rexChess.tileXYZ,player.rexChess.tileXYZ) &&
-       Math.hypot(player.x-agentContainer.x,player.y-agentContainer.y)>Math.max(1,(agentContainer.config.sightRange||3)-1)*72)return false;
+    const from = agentContainer.rexChess.tileXYZ;
+    const to = player.rexChess.tileXYZ;
+    if (!from || !to) return false;
+    // Convert the map's even-row offset coordinates to axial hexes.
+    const column = tile => tile.x - Math.ceil(tile.y / 2);
+    const dq = column(to) - column(from);
+    const dr = to.y - from.y;
+    const distance = Math.max(Math.abs(dq), Math.abs(dr), Math.abs(dq + dr));
+    const concealment = wornCloak(player.agent)?.cloakKey === 'ranger' ? 1 : 0;
+    if (distance > Math.max(1, (agentContainer.config.sightRange ?? 3) - concealment)) return false;
     const levelDiff = Math.abs(this.ember.playerContainer.agent.level - agentContainer.agent.level);
 
 

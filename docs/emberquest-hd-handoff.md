@@ -15,7 +15,7 @@ Keep the checkpoint short. Record goal, completed work, evidence, pending verifi
 
 ## Current checkpoint • January 2, 2027
 
-- **In progress — compact inventory and normal combat**. Starting revision 51259643. Dan requests continuous work through testing, push and preview verification. First check 832 × 376 layout and normal damage, reward eligibility and drop rates. Run new checks during development and shared tests once after changes.
+- **In progress — compact inventory and normal combat**. Compact landscape Stats slots, tabs and comparison controls, [phone check](https://deploy-preview-42--eager-shaw-5f97a8.netlify.app/hd-armory/phone-check.html), independent enemy pursuit radius and aggression, 1–100 hit rolls and combined elemental resistance implemented. Existing drop odds and +4 cap unchanged. All scripts/test-*.cjs, test-armory.cjs and check.cjs passed including deterministic 10,000-roll sweeps. Next verify Netlify, phone sizes and normal combat route.
 
 - **Verified — vision preview checks**. Playable changes in fccf19a3 deployed on PR #42. In Inventory → Stats the equipped Captain’s Spyglass showed 7 hexes aboard the ship. Moonstone Pendant showed 6 at night, 3 by day, 3 on Local during daytime, then 6 at night. Both links had fog on and 99,999 gems. Standing checkpoint rule in AGENTS.md added in b37ba22b. Next check compact phone layout and normal combat drop balance. Start with a pushed In progress entry before changing code.
 

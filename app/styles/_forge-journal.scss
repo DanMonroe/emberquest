@@ -515,3 +515,55 @@ $forge-art:url('/images/interface/forge.webp');
     &[aria-pressed="true"] { background:#ffdf99; color:#102334; }
   }
 }
+
+// Keep the tabs outside both scrolling pages on short landscape displays.
+@media (orientation:landscape) and (max-height:500px) {
+  .game .epm-modal .journal-book {
+    width:min(98vw,196dvh);
+    .book-heading strong { font-size:21px; }
+    .book-tabs {
+      top:18%; left:6%; width:41%; gap:2px;
+      display:grid; grid-template-columns:repeat(5,auto);
+      button { min-height:34px; padding:2px; }
+      span { font-size:clamp(11px,1.7cqw,14px); }
+    }
+    .inventory-scroll-content {
+      grid-template-rows:minmax(0,1fr);
+      > .inventory-list { margin-top:calc(4cqh + 34px); }
+    }
+    .inventory-list .eq-page .item-buttons button { min-height:34px; }
+    &:not(.forge-stats) .item-details-view {
+      padding:0 3%;
+      .journal-actions {
+        position:static; gap:4px; padding:3px;
+        button { min-width:0; flex:1 1 75px; min-height:36px; white-space:normal;
+          font-size:13px; line-height:1.1; padding:3px; text-transform:none; }
+      }
+      .item-title .journal-item-icon { width:26px; height:26px; vertical-align:middle; }
+      .item-title h2 { display:inline; font-size:17px; }
+      .eq-tier { margin:3px; }
+    }
+    &.forge-stats .inventory-list .pane .doll:has(> .journal-avatar) {
+      width:100%; height:216px; zoom:1;
+      display:grid; grid-template-columns:32% 36% 32%; grid-template-rows:repeat(6,36px);
+      > .journal-avatar { left:26%; top:0; width:48%; height:100%; }
+      .item-slot[data-slot] {
+        grid-column:1; position:relative; inset:auto; margin:3px 0; zoom:.75;
+        &[data-slot="neck"], &[data-slot="fingers"], &[data-slot="arms"],
+        &[data-slot="lefthand"], &[data-slot="ranged"] { grid-column:3; justify-self:end; }
+        &[data-slot="head"], &[data-slot="neck"] { grid-row:1; }
+        &[data-slot="torso"], &[data-slot="fingers"] { grid-row:2; }
+        &[data-slot="gloves"], &[data-slot="arms"] { grid-row:3; }
+        &[data-slot="cloak"] { grid-row:4; }
+        &[data-slot="righthand"], &[data-slot="lefthand"] { grid-row:5; }
+        &[data-slot="feet"], &[data-slot="ranged"] { grid-row:6; }
+        .itemdesc {
+          position:absolute; top:50%; left:100%; transform:translateY(-50%);
+          width:calc(17cqw - 34px); margin:0; height:auto; min-height:0; padding:0 4px;
+          font:600 14px/1.05 Georgia,serif; white-space:normal; overflow-wrap:anywhere;
+          &.right { left:auto; right:100%; text-align:right; }
+        }
+      }
+    }
+  }
+}

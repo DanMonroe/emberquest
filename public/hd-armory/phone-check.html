@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EmberQuest · Landscape inventory check</title>
+<style>
+body { background:#091723; color:#ffe5ad; margin:0; font:16px Georgia,serif }
+nav { display:flex; gap:10px; align-items:center; height:60px; padding-left:12px }
+button { color:inherit; background:#18374a; border:1px solid #987445; padding:9px; cursor:pointer }
+button[aria-pressed=true] { color:#102334; background:#ffdf99 }
+iframe { display:block; border:0 }
+</style>
+<nav>Landscape preview
+<button data-size="667,320">667 × 320</button>
+<button data-size="832,376" aria-pressed="true">832 × 376</button>
+<button data-size="932,430">932 × 430</button>
+</nav>
+<iframe title="EmberQuest landscape" width="832" height="376"></iframe>
+<script>
+if(location.hostname==='deploy-preview-42--eager-shaw-5f97a8.netlify.app'){
+  const frame=document.querySelector('iframe'),buttons=document.querySelectorAll('button');
+  frame.src='/play?map=m2&x=17&y=21&avatar=hd&gear=try&vision=try&kit=moon';
+  for(const button of buttons) button.onclick=()=>{
+    [frame.width,frame.height]=button.dataset.size.split(',');
+    for(const other of buttons) other.setAttribute('aria-pressed',String(button===other));
+  };
+}
+</script>
+</html>

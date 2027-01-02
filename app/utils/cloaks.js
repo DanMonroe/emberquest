@@ -58,18 +58,19 @@ export function wornCloak(agent){
 }
 export function incomingDamage(player,attacker,damage,now=Date.now()){
   const agent=player.agent,cloak=wornCloak(agent);
-  if(!cloak || !(damage>0))return {damage};
+  if(!(damage>0))return {damage};
   // Environmental damage has already gone through the terrain resistance pass.
   if(attacker){
     const art=attacker.playerConfig?.hdArt||'';
     const element=/icecrab|direwolf|great-owl/.test(art)?'COLD':
-      /fireghost|fireslicer|firewisp|hellhound|red-salamander|wyvern/.test(art)?'FIRE':null;
-    const resistance=cloaks.find(c=>c.key===cloak.cloakKey)?.resists?.[element]||0;
+      /fireghost|fireslicer|firewisp|hellhound|red-salamander|wyvern/.test(art)?'FIRE':
+      art==='hd-icewilde-elemental-wave'?'WATER':null;
+    const resistance=element ? agent.getResistance(player.ember.constants.INVENTORY.RESISTANCE[element]) : 0;
     damage*=1-resistance/100;
     const travel=player.boardedTransport?.agent?.playerConfig?.flagAttributes?.tF;
-    if(cloak.cloakKey==='tide' && (travel & player.ember.constants.FLAGS.TRAVEL.SEA.value))damage*=.8;
+    if(cloak?.cloakKey==='tide' && (travel & player.ember.constants.FLAGS.TRAVEL.SEA.value))damage*=.8;
   }
-  if(cloak.cloakKey==='phoenix' && agent.health>0 && damage>=agent.health &&
+  if(cloak?.cloakKey==='phoenix' && agent.health>0 && damage>=agent.health &&
     !(agent.phoenixReadyAt>now)){
     agent.phoenixReadyAt=now+600000;
     return {damage:Math.max(0,agent.health-1),revived:true};

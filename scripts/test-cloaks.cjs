@@ -30,7 +30,12 @@ for(const [map,enemy,hour,id,chance] of [
 assert.equal(drop('m2',{},6,0),null);
 assert.equal(drop('m2',boss,5,.015),14007);
 assert.equal(drop('m2',boss,5,0,[14005]),14007);
-const agent={health:8},player={agent,ember:{constants}};
+const base=read('objects/agents/base-agent');
+const methods=['getResistance','getInventoryByResistance'].map(name=>{
+  const start=base.indexOf('  '+name+'(type) {');
+  return base.slice(start,base.indexOf('\n  }',start)+4);
+});
+const agent=Function('constants','return {health:8,'+methods.join(',')+'}')(constants),player={agent,ember:{constants}};
 function hit(key,hdArt,now=100){
   agent.equippedInventory=items.filter(i=>i.cloakKey===key);
   return incomingDamage(player,hdArt?{playerConfig:{hdArt}}:null,20,now);
@@ -59,3 +64,14 @@ load.playerConfig.storedPlayerAttrs={};
 load.loadInventory();
 assert(items.every(i=>!i.owned&&!i.equipped));
 console.log('Cloak art, fitting, drops, resistances, vessel flags, revival and inventory restore passed');
+const {relicItems}=Function(read('utils/relics').replaceAll('export ','')+'\nreturn {relicItems}')();
+const gear=[...items,...relicItems(constants,Item,Item,Item)];
+function damage(art,...ids){
+  agent.equippedInventory=gear.filter(i=>ids.includes(i.id));
+  return incomingDamage(player,{playerConfig:{hdArt:art}},100).damage;
+}
+assert.equal(damage('fireghost',15001),90);
+assert.equal(damage('fireghost',14003,15001,15011),35);
+assert.ok(Math.abs(damage('icecrab',14004,15002,15012)-30)<1e-9);
+assert.equal(damage('hd-icewilde-elemental-wave',15010),60);
+assert.equal(damage('pirate',15010),100);

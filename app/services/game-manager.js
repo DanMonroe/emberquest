@@ -575,7 +575,7 @@ export default class GameManagerService extends Service {
     if (chanceToHit < 1) {
       chanceToHit = 1; // always chance to hit
     }
-    const diceRoll = this.ember.randomIntFromInterval(0, 100);
+    const diceRoll = this.ember.randomIntFromInterval(1, 100);
     // console.log('chanceToHit', chanceToHit, 'diceRoll', diceRoll, inventoryItem, agentToAttack, attacker, 'levelDiff', levelDiff, 'weaponAccuracy', weaponAccuracy, 'bonus', bonus);
 
     return diceRoll <= chanceToHit;
