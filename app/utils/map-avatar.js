@@ -148,7 +148,7 @@ function paint(ctx,gear,action,frame,left,direction='SE'){
 // Temporary costume choices never change the inventory or combat results.
 function controls(play,stop){
   const panel=document.createElement('details');
-  panel.style.cssText='position:fixed;left:12px;bottom:max(12px,env(safe-area-inset-bottom));z-index:20;background:#101d29f5;color:#ffe0a4;padding:9px;border:1px solid #b99354;border-radius:9px;font:16px Georgia;max-width:90vw';
+  panel.style.cssText='position:fixed;left:12px;bottom:calc(70px + env(safe-area-inset-bottom));z-index:20;background:#101d29f5;color:#ffe0a4;padding:9px;border:1px solid #b99354;border-radius:9px;font:16px Georgia;max-width:min(320px,88vw);max-height:58vh;overflow:auto';
   const summary=document.createElement('summary');
   summary.textContent='HD avatar';
   summary.style.cursor='pointer';
@@ -194,6 +194,7 @@ function controls(play,stop){
     selects.forEach(s=>s.disabled=equipped);
   });
   const extra=row();
+  extra.style.cssText='display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:7px';
   for(const dir of directions){
     const b=button('Walk '+dir,()=>sample(dir));
     b.title='Walk '+dir;
@@ -205,6 +206,7 @@ function controls(play,stop){
     if(repeat)sample(lastSample);
     else stop();
   });
+  loop.style.gridColumn='1 / -1';
   extra.append(loop);
   function cancel(){
     repeat=false;
