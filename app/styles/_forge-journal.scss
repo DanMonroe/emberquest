@@ -285,6 +285,11 @@ $forge-art:url('/images/interface/forge.webp');
   .inventory-scroll-content > .inventory-list { margin-top:14cqh; }
   .inventory-list .pane { height:auto; padding:0; }
   .inventory-list .pane .doll { position:relative; width:426px; height:410px; zoom:.82; margin:auto; }
+  .inventory-list .pane .doll .item-slot {
+    .placeholder { opacity:1; }
+    .itemdesc { color:#ffdf99; font:600 15px/1.15 Georgia, serif; text-shadow:0 1px 2px #010817; }
+    .placeholder .itemdesc { color:#e0d3b5; opacity:1; }
+  }
   .item-details-view .stats-container {
     background:none; box-shadow:none; position:static; margin:0; transform:none;
     height:auto; width:auto; padding:6px;
