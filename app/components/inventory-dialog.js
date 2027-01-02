@@ -1,3 +1,4 @@
+import { journalAppearance } from 'emberquest/utils/journal-appearance';
 import { staticArtwork } from 'emberquest/utils/effect-preferences';
 import Component from '@glimmer/component';
 import {action} from '@ember/object';
@@ -119,6 +120,16 @@ export default class InventoryDialogComponent extends Component {
     return cssWrapper;
   }
 
+  get currentLook() {
+    if (this.game.debug?.art === 'classic') return null;
+    return journalAppearance(this.equippedItems, constants.INVENTORY.BODYPART);
+  }
+
+  get previewLook() {
+    if (!this.currentLook || !this.itemSelected) return null;
+    return journalAppearance(this.equippedItems, constants.INVENTORY.BODYPART, this.itemSelected);
+  }
+
   setEquippedItems() {
     let equippedItems = this.game.gameManager.player.container.agent.equippedInventory.map(item => {
       return { img: item.img, imgDoll: item.imgDoll, cssClazz: item.cssClazz, bodypart: item.bodypart };
@@ -201,6 +212,8 @@ export default class InventoryDialogComponent extends Component {
     const equippedSlotItem = this.inventory.getEquippedSlot(this.game.gameManager.player.container.agent, item.bodypart);
     if ( ! equippedSlotItem) {
       this.game.gameManager.player.container.agent.equipItem(item);
+      this.setEquippedItems();
+      this.setItemSlots();
       await this.game.gameManager.saveSceneData();
     } else {
 
@@ -215,6 +228,8 @@ export default class InventoryDialogComponent extends Component {
         .onConfirmed(async () => {
           this.game.gameManager.player.container.agent.unequipItem(equippedSlotItem);
           this.game.gameManager.player.container.agent.equipItem(item);
+          this.setEquippedItems();
+          this.setItemSlots();
           await this.game.gameManager.saveSceneData();
         })
         .onDone(() => {
@@ -229,6 +244,8 @@ export default class InventoryDialogComponent extends Component {
     if (!item.owned || !item.equipped) return;
     this.selectItem(item);
     this.game.gameManager.player.container.agent.unequipItem(item);
+    this.setEquippedItems();
+    this.setItemSlots();
     await this.game.gameManager.saveSceneData();
   }
 

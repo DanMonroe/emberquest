@@ -432,3 +432,17 @@ $forge-art:url('/images/interface/forge.webp');
     }
   }
 }
+
+.game .epm-modal .journal-book {
+  .doll > .journal-avatar {
+    position:absolute; left:64px; top:8px; width:260px; height:390px;
+    pointer-events:none; filter:drop-shadow(2px 4px 3px #140e0999);
+  }
+  .journal-comparison {
+    display:flex; justify-content:center; gap:4%; margin:0 auto 6px;
+    figure { width:46%; margin:0; text-align:center; }
+    .journal-avatar { display:block; width:100%; height:clamp(105px,26cqh,250px); }
+    figcaption { font:bold 14px Georgia,serif; color:#58341c; }
+  }
+  .item-title .journal-item-icon { position:static; width:44px; height:44px; object-fit:contain; }
+}

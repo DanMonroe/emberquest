@@ -1,0 +1,9 @@
+<svg class="journal-avatar" viewBox="0 0 400 600" role="img" aria-label={{@label}}>
+  {{#if @look.weapon}}
+    <image href={{@look.weapon.src}} x={{@look.weapon.x}} y={{@look.weapon.y}} width="150" height={{@look.weapon.height}} transform={{@look.weapon.transform}}></image>
+  {{/if}}
+  <image href={{@look.body}} x={{@look.left}} y="0" width="300" height="600"></image>
+  {{#if @look.shield}}
+    <image href={{@look.shield.src}} x="178" y={{@look.shield.y}} width="220" height={{@look.shield.height}}></image>
+  {{/if}}
+</svg>

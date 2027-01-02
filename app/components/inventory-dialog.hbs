@@ -12,6 +12,9 @@
     <div class="pane">
       {{#if (eq this.currentNavCategory.category this.constants.INVENTORY.TYPE.STATS)}}
         <div class="doll {{this.equippedItemsCSSWrapper}}">
+          {{#if this.currentLook}}
+            <JournalAvatar @look={{this.currentLook}} @label="Equipped armor and hand items" />
+          {{else}}
           <img class="base_torso" src="/images/inventory/doll_f2.png"/>
           <img class="base_hair" src="/images/inventory/hair_f2.png"/>
           <img class="base_head" src="/images/inventory/head_f2.png"/>
@@ -26,7 +29,8 @@
               {{/if}}
             {{/if}}
           {{/each}}
-          {{#each this.itemSlots as |itemSlot|}}
+              {{/if}}
+      {{#each this.itemSlots as |itemSlot|}}
             <div data-slot="{{itemSlot.dataSlot}}" class="item-slot">
               <div class="{{if itemSlot.equipped "equipped" "placeholder"}}">
               {{#if itemSlot.equipped}}
@@ -175,7 +179,15 @@
     {{/if}}
     {{#if this.itemSelected}}
       <div class="item-title">
-        <img class="book-art" src={{item-art this.itemSelected.img}} alt="">
+        {{#if this.previewLook}}
+          <div class="journal-comparison">
+            <figure><JournalAvatar @look={{this.currentLook}} @label="Currently equipped" /><figcaption>Equipped</figcaption></figure>
+            <figure><JournalAvatar @look={{this.previewLook}} @label={{this.itemSelected.name}} /><figcaption>Preview</figcaption></figure>
+          </div>
+          <img class="journal-item-icon" src={{item-art this.itemSelected.img}} alt="">
+        {{else}}
+          <img class="book-art" src={{item-art this.itemSelected.img}} alt="">
+        {{/if}}
         <h2>{{this.itemSelected.name}}</h2>
       </div>
       <div class="item-details-body">
