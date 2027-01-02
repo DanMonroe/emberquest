@@ -68,6 +68,8 @@ function dress(body,source,gear,cell,x,y,sx,sy,top){
   const hair=image(source+head);
   const cap=hat>1 && hat<6 ? image(hats[hat]):null;
   if([hair,cap].some(img=>img&&(!img.complete||!img.naturalWidth)))return null;
+  const mantle=cloak?image('cloak'+(cloak-1)):null;
+  if(mantle&&(!mantle.complete||!mantle.naturalWidth))return null;
   const canvas=document.createElement('canvas');
   canvas.width=192;canvas.height=256;
   const c=canvas.getContext('2d',{willReadFrequently:true});
@@ -81,7 +83,18 @@ function dress(body,source,gear,cell,x,y,sx,sy,top){
     c.clearRect(64,0,72,top+34);
     c.save();c.beginPath();c.rect(64,0,72,top+35);c.clip();pose(hair,head);c.restore();
   }
+  // Fit the woven pattern into the painted garment as it turns and swings.
   const pixels=c.getImageData(0,0,192,256),p=pixels.data;
+  let pattern;
+  const row=idle?0:cell[1]/256;
+  const drift=idle?0:[-3,0,4,1][cell[0]/192];
+  const left=row===2?10:row===1?22:40;
+  const width=row===2?104:112;
+  if(mantle){
+    c.clearRect(0,0,192,256);
+    c.drawImage(mantle,left+drift,top+28,width,143);
+    pattern=c.getImageData(0,0,192,256).data;
+  }
   let center=0,count=0;
   for(let k=0;k<p.length;k+=4){
     if(!p[k+3])continue;
@@ -89,12 +102,25 @@ function dress(body,source,gear,cell,x,y,sx,sy,top){
     if(v>=top+7&&v<top+24&&u>57&&u<140){center+=u;count++;}
     const cloth=v>top+30 && v<192 && p[k+1]>p[k+2]*1.08 && p[k]<p[k+1]*1.15;
     const hand=(u-x)**2+(v-y)**2<165 || (u-sx)**2+(v-sy)**2<165;
-    const dye=materials[hand?gloves:v>189?boots:cloth?cloak:0];
+    if(cloth && !hand && pattern){
+      const sample=pattern[k+3]>100?k:((Math.min(167,v)*192+left+54)*4);
+      const shade=.45+p[k+1]/150;
+      for(let j=0;j<3;j++)p[k+j]=pattern[sample+j]*shade;
+      continue;
+    }
+    const dye=materials[hand?gloves:v>189?boots:0];
     if(!dye)continue;
     const light=(p[k]*.3+p[k+1]*.55+p[k+2]*.15);
     for(let j=0;j<3;j++)p[k+j]=light*dye[j];
   }
   c.putImageData(pixels,0,0);
+  if(mantle){
+    c.save();
+    c.globalCompositeOperation='destination-over';
+    c.drawImage(mantle,left+drift,top+28,width,143);
+    c.restore();
+    if(row<2)c.drawImage(mantle,124,22,72,48,row===0?81:94,top+34,30,16);
+  }
   if(cap){
     const w=hat>=4?55:33;
     c.drawImage(cap,(count?center/count:96)-w/2,top+(hat>=4?-10:0),w,hat>=4?38:34);
@@ -218,7 +244,7 @@ function controls(play,stop){
   panel.append(details);
   const accessories=row();
   details.append(accessories);
-  const selects=[['Leather','Steel','Dragonscale'],['Sword','Longsword','Axe','Mallet','Hammer','Unarmed'],['Oak','Gilt','Dragon','No shield'],['Suit head','Steel helm','Scale helm','Fur','Felt','Magic','Bare head'],['Suit boots','Leather boots','Steel boots','Scale boots'],['Suit gloves','Leather gloves','Steel gloves','Scale gloves'],['Olive cloak','Umber cloak','Silver cloak','Red cloak','Blue cloak','Green cloak']].map((names,i)=>{
+  const selects=[['Leather','Steel','Dragonscale'],['Sword','Longsword','Axe','Mallet','Hammer','Unarmed'],['Oak','Gilt','Dragon','No shield'],['Suit head','Steel helm','Scale helm','Fur','Felt','Magic','Bare head'],['Suit boots','Leather boots','Steel boots','Scale boots'],['Suit gloves','Leather gloves','Steel gloves','Scale gloves'],['No cloak','Traveler’s Cloak','Ranger’s Cloak','Emberweave Cloak','Frostweave Cloak','Cloak of Shadows','Cloak of the Tide','Phoenix Mantle','Dragonscale Mantle']].map((names,i)=>{
     const select=document.createElement('select');
     select.setAttribute('aria-label',['Armor','Weapon','Shield','Head','Boots','Gloves','Cloak'][i]);
     select.style.cssText=style;
@@ -274,7 +300,11 @@ function controls(play,stop){
     stop();
   }
   panel.addEventListener('toggle',()=>{if(!panel.open)cancel()});
-  let equipped=false;
+  let equipped=new URLSearchParams(window.location.search).get('cloaks')==='try';
+  if(equipped){
+    mode.textContent='Use costume';
+    selects.forEach(s=>s.disabled=true);
+  }
   for(const event of ['pointerdown','mousedown','touchstart','click'])panel.addEventListener(event,e=>e.stopPropagation());
   document.body.append(panel);
   return {panel,cancel,repeating:()=>repeat,read:()=>equipped?null:selects.map(s=>s.selectedIndex)};
@@ -292,7 +322,7 @@ export function attachMapAvatar(player){
   // The map uses nearest-neighbor sampling for tiles. Smooth only the HD figure.
   texture.setFilter?.(0);
   player.add(sprite);
-  const {BODY,RIGHT_HAND,LEFT_HAND,HEAD,FEET,GLOVES}=ember.constants.INVENTORY.BODYPART;
+  const {BODY,RIGHT_HAND,LEFT_HAND,HEAD,FEET,GLOVES,CLOAK=10}=ember.constants.INVENTORY.BODYPART;
   let action='',start=0,last='',left=false,oldX,oldY,walkTime=0;
   let suit=-1,direction='SE';
   let active=false,alpha=base.alpha;
@@ -360,7 +390,7 @@ export function attachMapAvatar(player){
     const equipped=part=>look(items.find(item=>item.bodypart===part));
     const gear=ui.read()||[equipped(BODY)??0,equipped(RIGHT_HAND)??5,equipped(LEFT_HAND)??3,
       hats.includes(equipped(HEAD))?hats.indexOf(equipped(HEAD)):6,
-      (equipped(FEET)??0)+1,(equipped(GLOVES)??0)+1,0];
+      (equipped(FEET)??0)+1,(equipped(GLOVES)??0)+1,equipped(CLOAK)??0];
     if(suit!==gear[0]){
       suit=gear[0];
       // Request the visible pose before queueing all the motion frames.
@@ -383,9 +413,22 @@ export function attachMapAvatar(player){
     if(moving)walkTime+=scene.game.loop.delta;
     const pose=action||(moving?'walk':'idle');
     if(!action)frame=moving?Math.floor(walkTime/70)%8:0;
-    const stamp=[...gear,pose,frame,left,direction].join('/');
+    const gleam=gear[6]>1&&!ember.gameManager?.effectPreferences?.reducedMotion?
+      Math.round(3+3*Math.sin(now*.003)):0;
+    const stamp=[...gear,pose,frame,left,direction,gleam].join('/');
     if(stamp!==last){
       if(!paint(texture.getContext(),gear,pose,frame,left,direction))return;
+      if(gleam){
+        const ctx=texture.getContext();
+        const rear=pose!=='idle'&&direction.startsWith('N');
+        const side=left?-1:1;
+        ctx.save();
+        ctx.globalAlpha=gleam*.09;
+        ctx.fillStyle=['','','#c7ff90','#ff9934','#bdeaff','#c990ff','#5eeaff','#ffd341','#ff734e'][gear[6]];
+        ctx.beginPath();
+        ctx.arc(192+(rear?-15:5)*side,rear?244:157,gleam*.45,0,2*Math.PI);
+        ctx.fill();ctx.restore();
+      }
       texture.refresh();
       liftBars(pose==='strike');
       last=stamp;

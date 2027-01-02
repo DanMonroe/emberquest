@@ -1,3 +1,4 @@
+import { cloakSlot } from 'emberquest/utils/cloaks';
 import Service from '@ember/service';
 import { inject as service } from '@ember/service';
 import {InventoryItems} from '../models/data/inventory';
@@ -93,6 +94,8 @@ export default class InventoryService extends Service {
         return 'fingers';
       case this.constants.INVENTORY.BODYPART.GLOVES:
         return 'gloves';
+      case cloakSlot.part:
+        return 'cloak';
       default:
         return '';
     }

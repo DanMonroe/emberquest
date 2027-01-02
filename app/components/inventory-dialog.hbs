@@ -21,12 +21,14 @@
           <img class="base_thumb" src="/images/inventory/flesh_thumb_f2.png"/>
 
           {{#each this.equippedItems as |equippedItem|}}
+            {{#if (not-eq equippedItem.bodypart this.constants.INVENTORY.BODYPART.CLOAK)}}
             {{#if (not-eq equippedItem.bodypart this.constants.INVENTORY.BODYPART.RANGED)}}
               {{#if equippedItem.imgDoll}}
                 <img src="{{equippedItem.imgDoll}}" class="doll-image {{equippedItem.cssClazz}}">
               {{else}}
                 <img src="{{equippedItem.img}}" class="doll-image {{equippedItem.cssClazz}}">
               {{/if}}
+            {{/if}}
             {{/if}}
           {{/each}}
               {{/if}}
@@ -74,6 +76,7 @@
                     {{/if}}
                   {{/if}}
                 {{else}}
+                  {{#if item.cloakKey}}{{#unless item.price}}<span>Enemy drop</span>{{/unless}}{{/if}}
                   {{#if item.price}}
                     <span class="cost"><img src="/images/gem.png"><span class="big-font">{{item.price}}</span></span>
                     <button type="button" disabled={{gt item.price this.game.gameManager.player.gold}} class="btn unlock-button big-font{{if item.confirmUnlock " confirm"}}{{if (gt item.price this.game.gameManager.player.gold) " too-expensive"}}" {{on "click" (fn this.unlockItem item)}}>
@@ -224,7 +227,7 @@
                     <button type="button" class="cancel-buy" {{on "click" this.cancelBuy}}>Cancel</button>
                   {{/if}}
                 {{else}}
-                  <span>Unavailable for purchase</span>
+                  <span>{{if item.cloakKey "Enemy drop" "Unavailable for purchase"}}</span>
                 {{/if}}
               </div>
               {{#if this.fitting.length}}

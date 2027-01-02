@@ -1,3 +1,4 @@
+import { cloakSlot } from 'emberquest/utils/cloaks';
 import { journalAppearance } from 'emberquest/utils/journal-appearance';
 import { staticArtwork } from 'emberquest/utils/effect-preferences';
 import Component from '@glimmer/component';
@@ -72,6 +73,11 @@ export default class InventoryDialogComponent extends Component {
         img: '/images/icons/item-icon-armor.png',
         clazz: 'armor',
         category: constants.INVENTORY.TYPE.ARMOR
+      },
+      {
+        text: 'Cloaks',
+        clazz: 'mantles',
+        category: 'cloaks'
       },
       {
         text: 'Other',
@@ -165,19 +171,20 @@ export default class InventoryDialogComponent extends Component {
 
   // @computed('inventoryItems')
   setItemSlots() {
+    const slots=[...constants.INVENTORY.BODYPARTS,cloakSlot];
     const itemSlots = [];
-    for (let i = 0; i < constants.INVENTORY.BODYPARTS.length; i++) {
-      const item = this.inventory.getEquippedSlot(this.game.gameManager.player, constants.INVENTORY.BODYPARTS[i].part);
+    for (let i = 0; i < slots.length; i++) {
+      const item = this.inventory.getEquippedSlot(this.game.gameManager.player, slots[i].part);
       const itemObj = {
-        equipped: item !== null,
-        name: item ? item.name : 'Empty',
-        dataSlot: constants.INVENTORY.BODYPARTS[i].name,
-        text: constants.INVENTORY.BODYPARTS[i].text,
+        equipped: !!item,
+        name: item ? item.name : (slots[i].name==='cloak'?'Cloak':'Empty'),
+        dataSlot: slots[i].name,
+        text: slots[i].text,
         img: item ? item.img : null,
         imgDoll: item ? item.imgDoll : null,
         cssClazz: item ? item.cssClazz : null,
-        tooltipSide: constants.INVENTORY.BODYPARTS[i].tooltipSide,
-        textSide: constants.INVENTORY.BODYPARTS[i].tooltipSide === "left" ? "right" : "left"
+        tooltipSide: slots[i].tooltipSide,
+        textSide: slots[i].tooltipSide === "left" ? "right" : "left"
       }
       itemSlots.push(itemObj)
     }
@@ -186,7 +193,9 @@ export default class InventoryDialogComponent extends Component {
 
   // @computed('inventoryItems', 'currentNavCategory')
   get filteredItems() {
-    const filteredByCategory = this.inventoryItems.filterBy('type', this.currentNavCategory.category);
+    const category=this.currentNavCategory.category;
+    const filteredByCategory = this.inventoryItems.filter(item=>
+      category==='cloaks' ? !!item.cloakKey : !item.cloakKey && item.type===category);
     const itemsWithLocked = filteredByCategory.map(item => {
       item.locked = item.requiredLevel > this.game.gameManager.player.level;
       // requiredLevel: item ? item.requiredLevel : null,

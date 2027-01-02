@@ -77,10 +77,31 @@ export function attachEquipment(player) {
     player.add(image);
     return {part,image};
   });
+  // Ordinary HD play still uses the original atlas. Anchor the mantle
+  // behind the shoulders, or over the back for the north-facing frames.
+  let mantle;
   const sync=()=>{
     const frame=base.frame;
     const pose=/^avatar\/avatar_(attack[1-4]|[nes][1-3])\.png$/.exec(frame?.name)?.[1];
     const gear=player.agent?.equippedInventory;
+    const cloak=gear?.find(item=>item.cloakKey);
+    const texture='cloak-'+cloak?.cloakKey;
+    if(cloak && pose && base.visible && !player.boardedTransport && scene.textures.exists(texture)){
+      if(!mantle){
+        mantle=scene.add.image(0,0,texture).setOrigin(.5,0);
+        player.addAt(mantle,0);
+      }
+      const back=pose.startsWith('n'),side=pose.startsWith('e')||pose.startsWith('attack');
+      const shift=side?(base.flipX?10:-10):0;
+      const index=back?player.list.length-1:0;
+      if(player.list[index]!==mantle){
+        if(back)player.bringToTop(mantle);
+        else player.sendToBack(mantle);
+      }
+      mantle.setTexture(texture).setDisplaySize(side?20:26,26)
+        .setPosition(base.x-8*(base.flipX?-1:1)+shift,base.y-5+(pose.endsWith('2')?1:0))
+        .setAngle(side?(base.flipX?-12:12):0).setAlpha(base.alpha).setVisible(true);
+    }else if(mantle)mantle.setVisible(false);
     layers.forEach(({part,image},slot)=>{
       const material=equipmentMaterial(gear?.find(item=>item.bodypart===part));
       const visible=!!(base.visible && pose && material && frame.cutWidth===268 &&

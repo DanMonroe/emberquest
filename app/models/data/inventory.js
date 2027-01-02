@@ -1,3 +1,4 @@
+import { cloakItems } from 'emberquest/utils/cloaks';
 import { InventoryItem } from 'emberquest/objects/models/inventory-item';
 import { Stat } from 'emberquest/objects/models/stat';
 import { Resistance } from 'emberquest/objects/models/resistance';
@@ -1739,7 +1740,7 @@ export class InventoryItems {
     );
 
 
-    return items;
+    return items.concat(cloakItems(constants,InventoryItem,Resistance));
 
   }
 }

@@ -1,3 +1,4 @@
+import { incomingDamage, wornCloak } from 'emberquest/utils/cloaks';
 import Phaser from 'phaser';
 import { sceneReviewCombat, reviewDamage } from 'emberquest/utils/review-combat';
 import { tracked } from '@glimmer/tracking';
@@ -119,8 +120,16 @@ export default class BasePhaserAgentContainer extends Phaser.GameObjects.Contain
       console.error('isNaN(agentTakingDamage.health)', agentTakingDamage);
       agentTakingDamage.health = 0;   // TODO // why sometimes NaN ?
     }
+    const result=this.isPlayer?incomingDamage(this,agentAttacking,baseDamage):{damage:baseDamage};
+    baseDamage=result.damage;
     this.previewReaction?.(baseDamage,agentAttacking?.container);
     agentTakingDamage.health -= baseDamage;
+    if(result.revived){
+      this.playDamageText('Phoenix · 1 HP');
+      this.updateHealthBar();
+      await this.ember.gameManager.saveSceneData();
+      return;
+    }
     if (weaponDoingDamage && weaponDoingDamage.reportDamage) {
       agentTakingDamage.container.playDamageText(baseDamage ? baseDamage : 'Miss');
     }
@@ -311,6 +320,10 @@ export default class BasePhaserAgentContainer extends Phaser.GameObjects.Contain
       return false;
     }
 
+    const player=this.ember.playerContainer;
+    if(wornCloak(player.agent)?.cloakKey==='ranger' &&
+       !this.scene.board.areNeighbors(agentContainer.rexChess.tileXYZ,player.rexChess.tileXYZ) &&
+       Math.hypot(player.x-agentContainer.x,player.y-agentContainer.y)>Math.max(1,(agentContainer.config.sightRange||3)-1)*72)return false;
     const levelDiff = Math.abs(this.ember.playerContainer.agent.level - agentContainer.agent.level);
 
 

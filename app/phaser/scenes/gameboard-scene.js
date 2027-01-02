@@ -1,3 +1,4 @@
+import { cloaks } from 'emberquest/utils/cloaks';
 import { guardianConfig } from 'emberquest/utils/guardian-combat';
 import { installLeaves } from 'emberquest/utils/forest-leaves';
 import { followLoader } from 'emberquest/utils/loading-landscape';
@@ -124,6 +125,9 @@ export class GameboardScene extends Phaser.Scene {
     this.ember = this.game.ember;
     loadScore(this);
     loadAwakenings(this);
+    if(this.ember.debug?.art!=='classic')cloaks.forEach(({key},i)=>{
+      if(!this.textures.exists('cloak-'+key))this.load.image('cloak-'+key,'/hd-armory/cloak'+i+'.webp');
+    });
 
     const manager = this.ember.gameManager;
     manager.loadingMap = this.mapname;

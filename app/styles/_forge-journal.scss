@@ -451,3 +451,13 @@ $forge-art:url('/images/interface/forge.webp');
   }
   .item-title .journal-item-icon { position:static; width:44px; height:44px; object-fit:contain; }
 }
+
+.game .epm-modal .journal-book.forge-stats .inventory-list .pane .doll .item-slot[data-slot="cloak"] {
+  top:212px;
+  left:-5px;
+  .placeholder { width:30px; height:30px; background:url('/hd-armory/cloak0.webp') center/contain no-repeat; }
+  .itemdesc { display:flex; align-items:center; width:102px; white-space:normal; font-size:13px; }
+  .equipped img { height:30px; object-fit:contain; }
+}
+.game .epm-modal .journal-book .book-tabs button { min-width:0; }
+.game .epm-modal .journal-book .book-tabs button:nth-child(2) { flex:1.35; }

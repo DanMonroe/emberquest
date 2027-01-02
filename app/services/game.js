@@ -230,6 +230,7 @@ export default class GameService extends Service {
     // add inventory, mapname to playerAttrs
     Object.assign(playerAttrs, {
       'inventory': scene.player.container.agent.saveGameInventoryAttrs,
+      'phoenixReadyAt': scene.player.container.agent.phoenixReadyAt || 0,
       'boardedTransport':  scene.player.container.boardedTransport ? scene.player.container.boardedTransport.id : 0,
       'mapname': mapname,
       're': this.placedBrazier

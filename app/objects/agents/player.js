@@ -1,3 +1,4 @@
+import { isMapTour } from 'emberquest/utils/spawn-preview';
 import { BaseAgent } from './base-agent';
 import PlayerContainer from "../../phaser/agents/player/playerContainer";
 import {get,set} from '@ember/object';
@@ -15,12 +16,26 @@ export class Player extends BaseAgent {
     this.container = new PlayerContainer(scene, config, this);
     this.playerConfig = config;
 
+    this.phoenixReadyAt=Number(config.storedPlayerAttrs?.phoenixReadyAt)||0;
     this.loadInventory();
     this.loadStats();
+    // Gear fitting tour is temporary. Only PR map tours can borrow the catalog.
+    if(isMapTour() && new URLSearchParams(window.location.search).get('cloaks')==='try'){
+      for(const item of this.ember.inventory.getInventoryItems().filter(i=>i.cloakKey && !i.owned)){
+        item.owned=true;
+        this.addInventory(item);
+      }
+    }
   }
 
   loadInventory() {
     let inventoryItems = this.ember.inventory.getInventoryItems();
+    // Catalog entries may survive a scene change. Rebuild ownership from this save.
+    for(const item of inventoryItems.filter(i=>i.cloakKey)){
+      item.equipped=false;
+      item.owned=false;
+      item.confirmUnlock=false;
+    }
     if (this.playerConfig.storedPlayerAttrs && this.playerConfig.storedPlayerAttrs.inventory) {
       this.playerConfig.storedPlayerAttrs.inventory.forEach(storedInventoryItem => {
         // console.log('stored item', storedInventoryItem);

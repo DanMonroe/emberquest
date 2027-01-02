@@ -1,3 +1,4 @@
+import { cloakDrop, wornCloak } from 'emberquest/utils/cloaks';
 import Service from '@ember/service';
 import castleRayAllowsSight from 'emberquest/utils/castle-line-of-sight';
 import { inject as service } from '@ember/service';
@@ -561,6 +562,7 @@ export default class GameManagerService extends Service {
       bonus += 10;
     }
     let chanceToHit = 65 + (levelDiff * 2) + weaponAccuracy + bonus;
+    if(agentToAttack.container?.isPlayer && wornCloak(agentToAttack)?.cloakKey==='shadow')chanceToHit-=10;
     if (chanceToHit > 99) {
       chanceToHit = 99; // always chance to miss
     }
@@ -605,6 +607,9 @@ export default class GameManagerService extends Service {
     if (!review && enemy.agent.playerConfig.uniqueId) {
       scene.deadAgents.add(enemy.agent.playerConfig.uniqueId);
     }
+    const lootId=!review && shouldAwardExperience && player?.container?.isPlayer
+      ? cloakDrop(scene.mapname,enemy.config,new Set(player.inventory.map(i=>i.id))) : null;
+    const loot=lootId && scene.ember.inventory.getItemById(lootId);
     const experienceAwarded = enemy.agent.experienceAwarded || 0;
     const goldAwarded = enemy.agent.goldAwarded || 0;
 
@@ -622,6 +627,7 @@ export default class GameManagerService extends Service {
       // console.log('experienceAwarded', experienceAwarded,'goldAwarded', goldAwarded)
       this.countXP.perform(experienceAwarded);
       this.countGems.perform(goldAwarded);
+      if(loot && !loot.owned)scene.ember.inventory.addInventoryFromChest(loot);
     }
 
     // show dialog
@@ -638,6 +644,7 @@ export default class GameManagerService extends Service {
       await this.ember.savePlayerStats();
     }
     this.pauseGame(false);
+    if(loot)scene.ember.showInfoDialog('Found '+loot.name+'! Open Inventory → Cloaks to equip it.');
     // Dedicated preview scenarios respawn the same real enemy after the
     // effect finishes for repeatable phone review; normal spawners do not.
     if (review) this.spawnerService.repeatSpecialPreview(scene);

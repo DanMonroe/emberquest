@@ -16,12 +16,14 @@ const looks=new Map([
   ['armor/steel_shield_3',1],['dragon/shield',2]
 ]);
 export function look(item){
+  const cloak=item?.img?.match(/^[/]hd-armory[/]cloak([0-7])[.]webp$/);
+  if(cloak)return Number(cloak[1])+1;
   return looks.get(item?.img?.match(/^[/]images[/]items[/](.+)[.]png$/)?.[1]);
 }
 
 export function journalAppearance(items,parts,candidate=null){
   const {BODY,RIGHT_HAND,LEFT_HAND,HEAD,FEET,GLOVES}=parts;
-  const slots=[BODY,RIGHT_HAND,LEFT_HAND,HEAD,FEET,GLOVES];
+  const slots=[BODY,RIGHT_HAND,LEFT_HAND,HEAD,FEET,GLOVES,parts.CLOAK??10];
   if(candidate && (candidate.locked || candidate.equipped ||
      !slots.includes(candidate.bodypart) || look(candidate)===undefined))return null;
   const gear=slots.map(part=>candidate?.bodypart===part?candidate:items.find(item=>item.bodypart===part));
@@ -58,7 +60,7 @@ export function journalAppearance(items,parts,candidate=null){
     region(gloves,269,258,39,54);
   }
   return {
-    body:bodySrc(base),layers,
+    body:bodySrc(base),layers,cloak:gear[6]?.img||null,
     hat:crown?{src:root+hat+'.webp',x:crown[0],y:crown[1],width:crown[2],height:crown[3]}:null,
     weapon:height?{
       src:root+(['item3','item4','item5','mallet','hammer'][weapon])+'.webp',
@@ -70,3 +72,4 @@ export function journalAppearance(items,parts,candidate=null){
     shield:size?{src:root+'item'+shield+'.webp',y:298-size/2,height:size}:null
   };
 }
+

@@ -1,9 +1,17 @@
 <svg class="journal-avatar" viewBox="0 -40 400 640" role="img" aria-label={{@label}}>
+  {{#if @look.cloak}}
+    <image href={{@look.cloak}} x="27" y="83" width="317" height="380" preserveAspectRatio="none"></image>
+  {{/if}}
   {{#each @look.layers as |layer|}}
     <svg x={{layer.x}} y={{layer.y}} width={{layer.width}} height={{layer.height}} overflow="hidden">
       <image filter={{layer.filter}} href={{layer.src}} x={{layer.dx}} y={{layer.dy}} width="300" height="600"></image>
     </svg>
   {{/each}}
+  {{#if @look.cloak}}
+    <svg x="160" y="86" width="75" height="26" overflow="hidden">
+      <image href={{@look.cloak}} x="-32" y="-7" width="140" height="140"></image>
+    </svg>
+  {{/if}}
   {{#if @look.hat}}
     <image href={{@look.hat.src}} x={{@look.hat.x}} y={{@look.hat.y}} width={{@look.hat.width}} height={{@look.hat.height}}></image>
   {{/if}}
