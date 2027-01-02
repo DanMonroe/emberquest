@@ -148,7 +148,7 @@ function paint(ctx,gear,action,frame,left,direction='SE'){
 // Temporary costume choices never change the inventory or combat results.
 function controls(play,stop){
   const panel=document.createElement('details');
-  panel.style.cssText='position:fixed;left:12px;bottom:calc(70px + env(safe-area-inset-bottom));z-index:20;background:#101d29f5;color:#ffe0a4;padding:9px;border:1px solid #b99354;border-radius:9px;font:16px Georgia;max-width:min(320px,88vw);max-height:58vh;overflow:auto';
+  panel.style.cssText='position:fixed;right:max(12px,env(safe-area-inset-right));bottom:calc(70px + env(safe-area-inset-bottom));z-index:20;background:#101d29f5;color:#ffe0a4;padding:9px;border:1px solid #b99354;border-radius:9px;font:16px Georgia;box-sizing:border-box;max-width:min(340px,calc(100vw - 196px - env(safe-area-inset-left) - env(safe-area-inset-right)));max-height:58vh;overflow:auto';
   const summary=document.createElement('summary');
   summary.textContent='HD avatar';
   summary.style.cursor='pointer';

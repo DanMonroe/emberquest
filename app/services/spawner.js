@@ -227,11 +227,21 @@ export default class SpawnerService extends Service {
     if(guardianReview(this.scene)) return;
     if (this.uniques && this.uniques.agents && this.uniques.agents.length > 0) {
       const roster=giantReview(this.scene)?sentinelLayout(this.uniques.agents):this.uniques.agents;
-      roster.forEach(unique => {
+      roster.forEach(entry => {
+        // Preserve the keep's defeat flag. The HD courtyard has a painted wall
+        // and a melee guardian patrolling the road beside chest 1.
+        const unique = this.scene.mapname === 'm2' && this.scene.ember.debug?.art !== 'classic' &&
+          entry.agentKey === 'desert_keep' && entry.uniqueId === 1 ? {
+            ...entry, agentKey: 'elemental-golem', x: 15, y: 21,
+            override: {...entry.override, name: 'The Walking Bastion', scale: 1.8},
+            patrol: {method: 'random', tiles: [{x:15,y:21}, {x:14,y:20}, {x:15,y:19}]}
+          } : entry;
         let agentConfig = this.agentPool.getAgentConfig(unique.agentKey);
         // console.log('unique agentConfig ', agentConfig)
 
         if (agentConfig) {
+          // Do not leak the unique patrol or ID into later pooled spawns.
+          agentConfig = {...agentConfig};
 
           // don't spawn uniques that are already dead
           if (agentConfig.indestructible || !(this.scene.deadAgents && this.scene.deadAgents.has(unique.uniqueId))) {
