@@ -92,3 +92,8 @@ for(const gear of equipment){
 }
 assert.equal(melee.size,11);
 console.log('80 equipment previews, 11 separate grips and all referenced images passed');
+const template=fs.readFileSync('app/components/journal-avatar.hbs','utf8');
+const fist=template.match(/<svg x={{@look\.weapon\.fist\.x}}[^>]*>/)[0];
+assert.match(fist,/width="26" height="23" overflow="hidden"/);
+assert.doesNotMatch(fist,/clip-path/);
+assert(template.indexOf(fist)>template.indexOf('href={{@look.weapon.src}}'));
