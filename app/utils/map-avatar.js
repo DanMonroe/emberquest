@@ -119,7 +119,7 @@ function paint(ctx,gear,action,frame,left){
 }
 
 // Temporary costume choices never change the inventory or combat results.
-function controls(play){
+function controls(play,stop){
   const panel=document.createElement('details');
   panel.style.cssText='position:fixed;left:12px;bottom:max(12px,env(safe-area-inset-bottom));z-index:20;background:#101d29f5;color:#ffe0a4;padding:9px;border:1px solid #b99354;border-radius:9px;font:16px Georgia;max-width:90vw';
   const summary=document.createElement('summary');
@@ -138,6 +138,7 @@ function controls(play){
     const select=document.createElement('select');
     select.setAttribute('aria-label',['Armor','Weapon','Shield'][i]);
     select.style.cssText=style;
+    select.onchange=()=>select.blur();
     for(const name of names)select.add(new Option(name));
     choices.append(select);
     return select;
@@ -148,22 +149,42 @@ function controls(play){
     b.type='button';
     b.style.cssText=style;
     b.textContent=label;
-    b.onclick=fn;
+    b.onclick=()=>{fn();b.blur?.()};
     buttons.append(b);
     return b;
   }
-  button('Attack',()=>play('strike'));
-  button('Block',()=>play('block'));
-  button('Take hit',()=>play('hit'));
+  let lastSample='strike',repeat=false;
+  function sample(name){
+    lastSample=name;
+    play(name,true);
+  }
+  button('Attack',()=>sample('strike'));
+  button('Block',()=>sample('block'));
+  button('Take hit',()=>sample('hit'));
   const mode=button('Use equipped',()=>{
     equipped=!equipped;
     mode.textContent=equipped?'Use costume':'Use equipped';
     selects.forEach(s=>s.disabled=equipped);
   });
+  const extra=row();
+  extra.append(button('Walk left',()=>sample('west')),button('Walk right',()=>sample('east')));
+  const loop=button('Repeat off',()=>{
+    repeat=!repeat;
+    loop.textContent=repeat?'Repeat on':'Repeat off';
+    if(repeat)sample(lastSample);
+    else stop();
+  });
+  extra.append(loop);
+  function cancel(){
+    repeat=false;
+    loop.textContent='Repeat off';
+    stop();
+  }
+  panel.addEventListener('toggle',()=>{if(!panel.open)cancel()});
   let equipped=false;
-  for(const event of ['pointerdown','mousedown','touchstart','keydown','click'])panel.addEventListener(event,e=>e.stopPropagation());
+  for(const event of ['pointerdown','mousedown','touchstart','click'])panel.addEventListener(event,e=>e.stopPropagation());
   document.body.append(panel);
-  return {panel,read:()=>equipped?null:selects.map(s=>s.selectedIndex)};
+  return {panel,cancel,repeating:()=>repeat,read:()=>equipped?null:selects.map(s=>s.selectedIndex)};
 }
 
 let serial=0;
@@ -175,16 +196,28 @@ export function attachMapAvatar(player){
   const texture=scene.textures.createCanvas(key,384,384);
   if(!texture)return false;
   const sprite=scene.add.image(0,25,key).setOrigin(.5,344/384).setScale(.22).setVisible(false);
+  // The map uses nearest-neighbor sampling for tiles. Smooth only the HD figure.
+  texture.setFilter?.(0);
   player.add(sprite);
   const {BODY,RIGHT_HAND,LEFT_HAND}=ember.constants.INVENTORY.BODYPART;
   let action='',start=0,last='',left=false,oldX,oldY,walkTime=0;
   let suit=-1;
   let active=false,alpha=base.alpha;
-  function play(name){
+  let sampleActive=false;
+  function play(name,sample=false){
+    if(!sample && sampleActive)ui.cancel();
+    sampleActive=sample;
+    if(name==='west'||name==='east'){
+      left=name==='west';
+      name='walk';
+    }
     action=name;
     start=scene.time.now;
   }
-  const ui=controls(play);
+  const ui=controls(play,()=>{
+    if(sampleActive)action='';
+    sampleActive=false;
+  });
   const attack=anim=>{
     if(anim.key==='avatar-attack'){
       left=base.flipX;
@@ -201,10 +234,12 @@ export function attachMapAvatar(player){
   function sync(){
     const now=scene.time.now;
     const moving=oldX!==undefined && (oldX!==player.x || oldY!==player.y);
+    if(moving && sampleActive)ui.cancel();
     if(moving && player.x!==oldX)left=player.x<oldX;
     oldX=player.x;
     oldY=player.y;
     if(!base.visible || player.boardedTransport || ember.debug?.art==='classic'){
+      if(sampleActive)ui.cancel();
       restore();
       return;
     }
@@ -216,8 +251,15 @@ export function attachMapAvatar(player){
       for(let i=0;i<8;i++)image(prefixes[suit]+i);
       for(let i=0;i<16;i++)image(combatFile(suit,i).slice(0,-5));
     }
-    let frame=Math.floor((now-start)/({strike:85,block:115,hit:135}[action]||1));
-    if(action && frame>=clips[action].length)action='';
+    let frame=Math.floor((now-start)/({strike:85,block:115,hit:135,walk:76}[action]||1));
+    if(action){
+      const count=action==='walk'?8:clips[action].length;
+      if(sampleActive && ui.repeating())frame%=count;
+      else if(frame>=count){
+        action='';
+        sampleActive=false;
+      }
+    }
     if(moving)walkTime+=scene.game.loop.delta;
     const pose=action||(moving?'walk':'idle');
     if(!action)frame=moving?Math.floor(walkTime/76)%8:0;
