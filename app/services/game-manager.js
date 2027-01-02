@@ -1,3 +1,4 @@
+import { visionDrop } from 'emberquest/utils/vision';
 import { jewelryDrop, guardianReward } from 'emberquest/utils/relics';
 import { cloakDrop, wornCloak } from 'emberquest/utils/cloaks';
 import Service from '@ember/service';
@@ -563,7 +564,11 @@ export default class GameManagerService extends Service {
       bonus += 10;
     }
     let chanceToHit = 65 + (levelDiff * 2) + weaponAccuracy + bonus;
-    if(agentToAttack.container?.isPlayer && wornCloak(agentToAttack)?.cloakKey==='shadow')chanceToHit-=10;
+    if(agentToAttack.container?.isPlayer){
+      const cloak=wornCloak(agentToAttack)?.cloakKey;
+      if(cloak==='shadow')chanceToHit-=10;
+      if(cloak==='darkness')chanceToHit-=15;
+    }
     if (chanceToHit > 99) {
       chanceToHit = 99; // always chance to miss
     }
@@ -614,7 +619,8 @@ export default class GameManagerService extends Service {
       const drops=[
         guardianReward(enemy.config.guardian,owned),
         cloakDrop(scene.mapname,enemy.config,owned),
-        jewelryDrop(scene.mapname,owned)
+        jewelryDrop(scene.mapname,owned),
+        visionDrop(scene.mapname,owned)
       ];
       for(const id of drops){
         const item=id && scene.ember.inventory.getItemById(id);

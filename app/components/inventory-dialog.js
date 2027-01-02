@@ -1,3 +1,4 @@
+import { compareVision } from 'emberquest/utils/vision';
 import { compareGear } from 'emberquest/utils/compare-gear';
 import { isMapTour } from 'emberquest/utils/spawn-preview';
 import { cloakSlot } from 'emberquest/utils/cloaks';
@@ -104,7 +105,15 @@ export default class InventoryDialogComponent extends Component {
 
   get comparison(){
     const agent=this.game.gameManager.player.container.agent;
-    return compareGear(this.itemSelected,agent.equippedInventory,this.inventory.fists,constants);
+    const diff=compareGear(this.itemSelected,agent.equippedInventory,this.inventory.fists,constants);
+    return compareVision(diff,this.itemSelected,agent.container);
+  }
+
+  get visionText(){
+    const player=this.game.gameManager.player.container;
+    const {range,bonus,capped,reveal}=player.vision;
+    return range+' hexes ('+player.config.sightRange+' base'+(bonus?' '+(bonus>0?'+':'')+bonus:'')+
+      (capped?', capped':'')+')'+(reveal?' · True sight':'');
   }
 
   get waterResistance(){
@@ -178,6 +187,7 @@ export default class InventoryDialogComponent extends Component {
   }
 
   setEquippedItems() {
+    this.game.gameManager.player.container.refreshVision();
     let equippedItems = this.game.gameManager.player.container.agent.equippedInventory.map(item => {
       return { enchantment:item.enchantment, img: item.img, imgDoll: item.imgDoll, cssClazz: item.cssClazz, bodypart: item.bodypart };
     });

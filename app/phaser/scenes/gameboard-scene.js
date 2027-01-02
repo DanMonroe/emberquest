@@ -1,3 +1,4 @@
+import { visionGear } from 'emberquest/utils/vision';
 import { cloaks } from 'emberquest/utils/cloaks';
 import { guardianConfig } from 'emberquest/utils/guardian-combat';
 import { installLeaves } from 'emberquest/utils/forest-leaves';
@@ -125,9 +126,13 @@ export class GameboardScene extends Phaser.Scene {
     this.ember = this.game.ember;
     loadScore(this);
     loadAwakenings(this);
-    if(this.ember.debug?.art!=='classic')cloaks.forEach(({key},i)=>{
-      if(!this.textures.exists('cloak-'+key))this.load.image('cloak-'+key,'/hd-armory/cloak'+i+'.webp');
-    });
+    if(this.ember.debug?.art!=='classic'){
+      const loadCloak=(key,i)=>{
+        if(!this.textures.exists('cloak-'+key))this.load.image('cloak-'+key,'/hd-armory/cloak'+i+'.webp');
+      };
+      cloaks.forEach(({key},i)=>loadCloak(key,i));
+      for(const item of visionGear)if(item.cloakKey)loadCloak(item.cloakKey,item.art);
+    }
 
     const manager = this.ember.gameManager;
     manager.loadingMap = this.mapname;

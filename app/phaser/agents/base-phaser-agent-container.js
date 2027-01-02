@@ -364,6 +364,9 @@ export default class BasePhaserAgentContainer extends Phaser.GameObjects.Contain
     }
   }
   setVisibilityIfInLineOfSight(agentContainer, isInLOS) {
+    if(agentContainer.config?.hidden && agentContainer.containerType===this.ember.constants.SHAPE_TYPE_AGENT){
+      isInLOS=isInLOS && this.ember.playerContainer?.vision?.reveal;
+    }
     agentContainer.setAlpha(isInLOS ?
       agentContainer.ember.constants.ALPHA_OBJECT_VISIBLE_TO_PLAYER :
       agentContainer.ember.constants.ALPHA_OBJECT_HIDDEN_TO_PLAYER);

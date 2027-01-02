@@ -248,7 +248,7 @@ function controls(play,stop){
   panel.append(details);
   const accessories=row();
   details.append(accessories);
-  const selects=[['Leather','Steel','Dragonscale'],['Sword','Longsword','Axe','Mallet','Hammer','Unarmed'],['Oak','Gilt','Dragon','No shield'],['Suit head','Steel helm','Scale helm','Fur','Felt','Magic','Bare head'],['Suit boots','Leather boots','Steel boots','Scale boots'],['Suit gloves','Leather gloves','Steel gloves','Scale gloves'],['No cloak','Traveler’s Cloak','Ranger’s Cloak','Emberweave Cloak','Frostweave Cloak','Cloak of Shadows','Cloak of the Tide','Phoenix Mantle','Dragonscale Mantle']].map((names,i)=>{
+  const selects=[['Leather','Steel','Dragonscale'],['Sword','Longsword','Axe','Mallet','Hammer','Unarmed'],['Oak','Gilt','Dragon','No shield'],['Suit head','Steel helm','Scale helm','Fur','Felt','Magic','Bare head'],['Suit boots','Leather boots','Steel boots','Scale boots'],['Suit gloves','Leather gloves','Steel gloves','Scale gloves'],['No cloak','Traveler’s Cloak','Ranger’s Cloak','Emberweave Cloak','Frostweave Cloak','Cloak of Shadows','Cloak of the Tide','Phoenix Mantle','Dragonscale Mantle','Scout’s Cloak','Cloak of Darkness']].map((names,i)=>{
     const select=document.createElement('select');
     select.setAttribute('aria-label',['Armor','Weapon','Shield','Head','Boots','Gloves','Cloak'][i]);
     select.style.cssText=style;
@@ -439,7 +439,7 @@ export function attachMapAvatar(player){
         const side=left?-1:1;
         ctx.save();
         ctx.globalAlpha=gleam*.09;
-        ctx.fillStyle=['','','#c7ff90','#ff9934','#bdeaff','#c990ff','#5eeaff','#ffd341','#ff734e'][gear[6]];
+        ctx.fillStyle=['','','#c7ff90','#ff9934','#bdeaff','#c990ff','#5eeaff','#ffd341','#ff734e','#84e084','#b488fc'][gear[6]];
         ctx.beginPath();
         ctx.arc(192+(rear?-15:5)*side,rear?244:157,gleam*.45,0,2*Math.PI);
         ctx.fill();ctx.restore();

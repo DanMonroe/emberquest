@@ -1,3 +1,4 @@
+import { visionFor, atNight } from 'emberquest/utils/vision';
 import { attachMapAvatar } from 'emberquest/utils/map-avatar';
 import { attachEquipment } from 'emberquest/utils/avatar-equipment';
 import { isMapTour } from 'emberquest/utils/spawn-preview';
@@ -6,6 +7,23 @@ import {tracked} from '@glimmer/tracking';
 import {syncShipBoarding} from 'emberquest/utils/ship-boarding';
 
 export default class PlayerContainer extends BasePhaserAgentContainer {
+
+  @tracked night=atNight();
+  visionWith(items){
+    const travel=this.boardedTransport?.agent?.playerConfig?.flagAttributes?.tF;
+    const aboard=!!(travel & this.ember.constants.FLAGS.TRAVEL.SEA.value);
+    return visionFor(items,this.config.sightRange,this.night,aboard);
+  }
+  get vision(){return this.visionWith(this.agent.equippedInventory);}
+  get sightRange(){return this.vision.range;}
+  get visiblePoints(){return Math.max(1,this.config.visiblePoints+this.vision.bonus);}
+
+  refreshVision(){
+    if(!this.fov || !this.rexChess?.board || !this.scene?.lastSeenTiles)return;
+    const {range,reveal}=this.vision;
+    if(this.lastVision?.range===range && this.lastVision.reveal===reveal)return;
+    this.ember.map.findAgentFieldOfView(this,this.fov.findFOV(this.visiblePoints));
+  }
 
   @tracked _boardedTransport;
   get boardedTransport() { return this._boardedTransport; }
@@ -190,9 +208,14 @@ export default class PlayerContainer extends BasePhaserAgentContainer {
 
     });
 
-    this.sightRange = config.sightRange;   // this is sight/movement Range
     this.movingPoints = config.movingPoints;   // this is sight/movement Range
-    this.visiblePoints = config.visiblePoints;   // this is sight/movement Range
+    // Recheck at rest too, including dawn, dusk and changes of transport.
+    const clock=scene.time.addEvent({delay:1000,loop:true,callback:()=>{
+      const night=atNight();
+      if(this.night!==night)this.night=night;
+      this.refreshVision();
+    }});
+    this.once('destroy',()=>clock.remove());
 
     this.setData('attrs', config.flagAttributes);
 

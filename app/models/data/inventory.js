@@ -1,5 +1,6 @@
+import { visionItems } from 'emberquest/utils/vision';
 import { relicItems, grade } from 'emberquest/utils/relics';
-import { cloakItems } from 'emberquest/utils/cloaks';
+import { cloakItems, cloakSlot } from 'emberquest/utils/cloaks';
 import { InventoryItem } from 'emberquest/objects/models/inventory-item';
 import { Stat } from 'emberquest/objects/models/stat';
 import { Resistance } from 'emberquest/objects/models/resistance';
@@ -1741,7 +1742,8 @@ export class InventoryItems {
     );
 
 
-    const catalog=items.concat(cloakItems(constants,InventoryItem,Resistance),relicItems(constants,InventoryItem,Stat,Resistance));
+    const catalog=items.concat(cloakItems(constants,InventoryItem,Resistance),relicItems(constants,InventoryItem,Stat,Resistance),
+      visionItems(constants,InventoryItem,Stat,cloakSlot));
     for(const item of catalog){
       item.rarity=grade(item);
       if(item.dropOnly || item.rarity==='Legendary' || /Magic|Enchanted|of Power|Regeneration/.test(item.name)){

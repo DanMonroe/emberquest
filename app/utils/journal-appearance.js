@@ -16,7 +16,7 @@ const looks=new Map([
   ['armor/steel_shield_3',1],['dragon/shield',2]
 ]);
 export function look(item){
-  const cloak=item?.img?.match(/^[/]hd-armory[/]cloak([0-7])[.]webp$/);
+  const cloak=item?.img?.match(/^[/]hd-armory[/]cloak([0-9])[.]webp$/);
   if(cloak)return Number(cloak[1])+1;
   return looks.get(item?.img?.match(/^[/]images[/]items[/](.+)[.]png$/)?.[1]);
 }

@@ -43,6 +43,7 @@ for(const t of trophies){
 }
 class Item{constructor(data){Object.assign(this,{showEquipButton:true},data)}}
 const catalog=Function('constants','Stat','InventoryItem','Resistance',relicSource+'\n'+
+  read('utils/vision').replaceAll('export ','')+'\n'+
   read('utils/cloaks').replaceAll('export ','')+'\n'+
   read('models/data/inventory').replace(/^import .*$/gm,'').replace('export class','class')+
   '\nreturn new InventoryItems().data')(constants,Item,Item,Item);
@@ -55,17 +56,17 @@ for(const [id] of [...jewels,...trophies]){
   assert([...item.stats,...item.resistance].every(s=>Number.isInteger(s.type)));
 }
 const manager=read('services/game-manager');
-const resolve=Function('guardianReward','cloakDrop','jewelryDrop','review','shouldAwardExperience','player','scene','enemy',
+const resolve=Function('visionDrop','guardianReward','cloakDrop','jewelryDrop','review','shouldAwardExperience','player','scene','enemy',
   manager.slice(manager.indexOf('    const loot=[];'),manager.indexOf('    const experienceAwarded = enemy'))+'\nreturn loot.map(i=>i.id)');
-const kill=(review,award,isPlayer)=>resolve(guardianReward,()=>14007,()=>15004,review,award,
+const kill=(review,award,isPlayer)=>resolve(()=>16001,guardianReward,()=>14007,()=>15004,review,award,
   {container:{isPlayer},inventory:[]},{mapname:'m2',ember:{inventory:{getItemById:id=>catalog.find(i=>i.id===id)}}},
   {config:{guardian:'dune-bastion'}});
-assert.deepEqual(kill(false,true,true),[15007,14007,15004]);
+assert.deepEqual(kill(false,true,true),[15007,14007,15004,16001]);
 for(const flags of [[true,true,true],[false,false,true],[false,true,false]])assert.deepEqual(kill(...flags),[]);
 console.log('All six unique rewards, catalog IDs, icons, simultaneous rolls and kill eligibility passed');
 const playerSource=read('objects/agents/player');
 const borrow=Function('isMapTour','window',playerSource.slice(playerSource.indexOf('    // Gear fitting'),playerSource.indexOf('  loadInventory()')).trimEnd().slice(0,-1));
-for(const [active,search,count] of [[false,'?gear=try',0],[true,'?gear=try',20],[true,'?cloaks=try',8],[true,'?review=normal',0]]){
+for(const [active,search,count] of [[false,'?gear=try',0],[true,'?gear=try',26],[true,'?cloaks=try',10],[true,'?review=normal',0]]){
   const bag=[];
   borrow.call({ember:{inventory:{getInventoryItems:()=>catalog.map(i=>({...i}))}},addInventory:i=>bag.push(i)},()=>active,{location:{search}});
   assert.equal(bag.length,count);

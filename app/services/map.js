@@ -13,7 +13,7 @@ export default class MapService extends Service {
 
   // A tour hides only the two rendering layers. Continue computing actual
   // visibility, exploration, combat and encounter state while fog is off.
-  @tracked previewFog = false;
+  @tracked previewFog = isMapTour() && new URLSearchParams(window.location.search).get('vision')==='try';
 
   applyPreviewFog(board) {
     if (!isMapTour() || !board?.scene) return;
@@ -245,6 +245,7 @@ export default class MapService extends Service {
   findAgentFieldOfView(agent, fieldOfViewTileXYArray) {
     // console.log('findFOV', agent)
     const board = agent.rexChess.board;
+    agent.lastVision=agent.vision;
 
     const chessArray = board.tileZToChessArray(-1);
     for (let i = 0, cnt = chessArray.length; i < cnt; i++) {
@@ -276,16 +277,12 @@ export default class MapService extends Service {
           } else {
             if (!fovShape.getData('ignoreFOVUpdate')) {
 
-              if ( ! (fovShape.config && fovShape.config.hidden)) {
-
-                fovShape.setAlpha(this.constants.ALPHA_OBJECT_VISIBLE_TO_PLAYER);
-                if (fovShape.healthBar) {
-                  fovShape.healthBar.setAlpha(this.constants.ALPHA_OBJECT_VISIBLE_TO_PLAYER);
-                }
-              }
-              else {
-                console.log('hidden or no config', fovShape.config)
-              }
+              // Only reveal actual enemies on unobstructed tiles, never hidden quest objects.
+              if(fovShape.config?.hidden && fovShape.containerType!==this.constants.SHAPE_TYPE_AGENT)return;
+              const visible=!fovShape.config?.hidden || agent.lastVision?.reveal;
+              const alpha=visible?this.constants.ALPHA_OBJECT_VISIBLE_TO_PLAYER:this.constants.ALPHA_OBJECT_HIDDEN_TO_PLAYER;
+              fovShape.setAlpha(alpha);
+              fovShape.healthBar?.setAlpha(alpha);
             }
           }
         });
