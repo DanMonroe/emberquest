@@ -30,7 +30,7 @@ export function journalAppearance(items,parts,candidate=null){
   const [body,weapon,shield,hat,boots,gloves]=gear.map(look);
   const base=body===undefined?3:body;
   const height=[240,283,212,186,203][weapon];
-  const x=[116,118,117,116][base]+(weapon===2?9:0);
+  const x=[116,118,117,116][base];
   const size=[215,278,273][shield];
   // Register the four painted poses on the same wrist and ankle coordinates.
   const bodySrc=i=>root+['body0','body1','body2','tunic'][i]+'.webp';
@@ -41,6 +41,10 @@ export function journalAppearance(items,parts,candidate=null){
     felt:[136,-34,146,118],magic:[136,-38,137,120]
   }[hat];
   const upright=weapon>=3;
+  const width=height*[90,98,152,127,156][weapon]/360;
+  const offset=weapon===2?23*height/360:0;
+  const hand=gloves??base;
+  const angle=[38,34,41,38,40][weapon];
   const layers=[];
   function region(i,x,y,width,height){
     layers.push({src:bodySrc(i),x,y,width,height,dx:left(i)-x,dy:-y});
@@ -58,9 +62,10 @@ export function journalAppearance(items,parts,candidate=null){
     hat:crown?{src:root+hat+'.webp',x:crown[0],y:crown[1],width:crown[2],height:crown[3]}:null,
     weapon:height?{
       src:root+(['item3','item4','item5','mallet','hammer'][weapon])+'.webp',
-      width:upright?(weapon===4?88:66):150,
-      x:x-(upright?(weapon===4?39:33):75),y:297-height*(upright?0.875:0.125),height,
-      transform:upright?'rotate(-17 '+x+' 297)':'translate(0 297) rotate(-21 '+x+' 0) scale(1 -1) translate(0 -297)'
+      width,
+      fist:{src:bodySrc(hand),x:x-13,dx:left(hand)-x+13},
+      x:x+offset-width*(weapon===4?0.44:0.5),y:297-height*(upright?0.875:weapon===0?0.145:0.125),height,
+      transform:upright?'rotate('+angle+' '+x+' 297)':'translate(0 297) rotate('+angle+' '+x+' 0) scale(1 -1) translate(0 -297)'
     }:null,
     shield:size?{src:root+'item'+shield+'.webp',y:298-size/2,height:size}:null
   };

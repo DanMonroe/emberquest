@@ -48,7 +48,7 @@ for(const hammer of weapons){
   const look=appearance(gear,parts,item(5,hammer));
   assert.deepEqual(look,appearance([...gear,item(5,hammer)],parts));
   assert.equal(look.hat===null,head.includes('helmet'));
-  assert(look.weapon.transform.startsWith('rotate(-'));
+  assert(look.weapon.transform.startsWith('rotate(3') || look.weapon.transform.startsWith('rotate(4'));
   assert(look.weapon.y<297 && look.weapon.y+look.weapon.height>297);
   assert.equal(look.layers.slice(0,3).reduce((sum,l)=>sum+l.height,0),600);
   for(const layer of [...look.layers,look.hat,look.weapon,look.shield].filter(Boolean)){
@@ -57,3 +57,11 @@ for(const hammer of weapons){
   cases++;
 }
 console.log(cases+' Journal combinations passed');
+// Check each weapon rotates toward screen right around the closed fist.
+for(const weapon of ['simplesword','claymore','axe','hammer','hammer2']){
+  const w=preview(item(5,'weapons/'+weapon)).weapon;
+  const [,degrees,pivot]=w.transform.match(/rotate\(([0-9]+) ([0-9]+)/);
+  assert(+degrees>0 && +degrees<70);
+  assert.equal(+pivot,w.fist.x+13);
+  assert.equal(w.fist.src,current.body);
+}

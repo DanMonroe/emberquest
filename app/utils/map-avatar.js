@@ -3,12 +3,34 @@ import { look } from './journal-appearance';
 
 // Coordinates match the 192 × 256 Armory cells. Keep the full wrist swing.
 const prefixes=['walk','steel','dragon'];
-const grips=[[[61,134,141,115],[77,136,137,111],[95,134,129,116],[137,112,60,134],
-  [148,102,55,129],[144,107,59,132],[84,137,131,113],[61,129,138,102]],
-  [[61,134,141,113],[77,136,138,112],[97,135,131,115],[138,112,58,134],
-   [145,103,54,131],[144,105,56,132],[83,135,135,112],[60,130,139,103]],
-  [[63,135,142,115],[77,135,139,112],[82,135,119,116],[124,113,44,134],
-   [144,103,53,130],[143,106,55,130],[67,136,118,113],[47,130,127,103]]];
+// Four rows in each sheet: toward, toward-right, away-right, away.
+// Mirror only the diagonals. Normalize displacement so a tiny horizontal
+// rounding error on a vertical path cannot flip the character.
+const directions=['NW','N','NE','SW','S','SE'];
+function heading(dx,dy){
+  if(Math.abs(dx)<Math.abs(dy)*.5)return dy<0?'N':'S';
+  return (dy<0?'N':'S')+(dx<0?'W':'E');
+}
+const rows={S:0,SE:1,SW:1,NE:2,NW:2,N:3};
+// Fist and shield centers measured in a 144 x 192 inspection grid.
+const grips=[
+  [
+    [[44,100,98,91],[43,101,97,91],[66,86,103,99],[53,98,102,99]],
+    [[37,99,106,87],[43,102,101,88],[86,86,101,98],[69,94,102,99]],
+    [[106,81,35,95],[107,89,40,95],[53,99,91,74],[107,86,42,96]],
+    [[101,94,44,89],[99,87,42,99],[92,79,45,95],[91,81,44,96]]
+  ],[
+    [[42,100,97,84],[42,101,99,84],[54,85,99,95],[51,92,99,95]],
+    [[36,98,107,84],[37,99,106,87],[78,84,98,89],[67,91,101,94]],
+    [[105,81,36,92],[104,80,41,92],[55,98,92,76],[102,92,45,90]],
+    [[100,91,42,91],[97,83,43,98],[94,85,43,99],[98,95,41,90]]
+  ],[
+    [[60,84,100,98],[44,97,99,85],[60,78,99,96],[46,95,97,86]],
+    [[70,80,96,92],[42,99,104,91],[72,81,97,95],[43,98,101,90]],
+    [[105,78,42,93],[103,96,45,90],[53,99,91,75],[101,91,42,90]],
+    [[101,92,45,88],[95,85,45,95],[101,91,46,88],[95,83,45,96]]
+  ]
+];
 const poses=[
   [124,70,23,128,103,231],[85,36,-30,126,93,231],
   [74,9,-66,128,93,231],[117,9,-49,116,93,231],
@@ -53,28 +75,30 @@ function image(name){
   return images.get(name);
 }
 
-function paint(ctx,gear,action,frame,left){
+function paint(ctx,gear,action,frame,left,direction='SE'){
   const [armor,weapon,shield]=gear;
   const idle=action==='idle', walking=action==='walk';
+  const row=rows[direction];
   const index=clips[action]?.[frame];
-  const body=image(idle?'body'+armor:walking?prefixes[armor]+frame:
+  const body=image(idle?'body'+armor:walking?'hex'+armor:
     combatFile(armor,index).slice(0,-5));
   const blade=image(weapons[weapon]), guard=image(shields[shield]);
   if([body,blade,guard].some(img=>img && (!img.complete || !img.naturalWidth)))return false;
   ctx.clearRect(0,0,384,384);
   ctx.save();
   ctx.translate(192,344);
-  if(left)ctx.scale(-1,1);
+  if(walking?direction.endsWith('W'):left)ctx.scale(-1,1);
   let x,y,sx,sy,angle;
   if(idle){
-    ctx.scale(.4,.4);
+    // Match each standing silhouette to the 232-pixel walk height.
+    const scale=232/(armor?578:576);
+    ctx.scale(scale,scale);
     ctx.translate(-200,-585);
-    x=[116,118,117][armor]; y=297; sx=288; sy=298; angle=-21;
+    x=[116,118,117][armor]; y=297; sx=288; sy=298; angle=[38,34,41,38,40][weapon]??38;
   }else if(walking){
-    [x,y,sx,sy]=grips[armor][frame];
-    const dx=armor===2?[0,0,12,13,0,0,13,13][frame]:0;
-    angle=64-51*Math.max(0,Math.min(1,(x+dx-60)/88));
-    ctx.translate(dx-96,-245-armor);
+    [x,y,sx,sy]=grips[armor][row][frame].map(v=>v*4/3);
+    angle=row===0?38:row===3?20:Math.max(18,65-(x-46)*.5);
+    ctx.translate(-96,-244);
   }else{
     const [wx,wy,a,gx,gy,base]=poses[index];
     let foot;
@@ -84,7 +108,8 @@ function paint(ctx,gear,action,frame,left){
   }
   function drawBody(){
     if(idle)ctx.drawImage(body,[29,48,67][armor],0,300,600);
-    else if(!walking && armor)ctx.drawImage(body,(index%4)*240+4,0,227,320,3,0,182,256);
+    else if(walking)ctx.drawImage(body,frame*192,row*256,192,256,0,0,192,256);
+    else if(armor)ctx.drawImage(body,(index%4)*240+4,0,227,320,3,0,182,256);
     else ctx.drawImage(body,0,0,192,256);
   }
   function drawShield(){
@@ -93,9 +118,11 @@ function paint(ctx,gear,action,frame,left){
     const w=walking?60:Math.min(idle?220:70,h*guard.naturalWidth/guard.naturalHeight);
     ctx.drawImage(guard,sx-w/2,sy-h/2,w,h);
   }
-  const front=idle||action==='block'&&index!==8;
-  if(!front)drawShield();
+  const front=idle||(walking && row===0);
+  const blocking=action==='block'&&index!==8;
+  if(!front && !blocking)drawShield();
   drawBody();
+  if(front)drawShield();
   if(blade){
     const h=(idle?[240,283,212,186,203]:[94,112,106,84,91])[weapon];
     const w=h*blade.naturalWidth/blade.naturalHeight;
@@ -104,7 +131,7 @@ function paint(ctx,gear,action,frame,left){
     ctx.rotate(angle*Math.PI/180);
     if(weapon<3)ctx.scale(1,-1);
     const offset=weapon===2?23*h/360:weapon===4?w*.06:0;
-    ctx.drawImage(blade,-w/2+offset,-h*(weapon>=3 ? .875 : weapon===2 ? .085 : .13),w,h);
+    ctx.drawImage(blade,-w/2+offset,-h*(weapon>=3 ? .875 : idle ? (weapon===0 ? .145 : .125) : weapon===2 ? .085 : .13),w,h);
     ctx.restore();
     ctx.save();
     ctx.beginPath();
@@ -113,7 +140,7 @@ function paint(ctx,gear,action,frame,left){
     drawBody();
     ctx.restore();
   }
-  if(front)drawShield();
+  if(blocking)drawShield();
   ctx.restore();
   return true;
 }
@@ -167,7 +194,11 @@ function controls(play,stop){
     selects.forEach(s=>s.disabled=equipped);
   });
   const extra=row();
-  extra.append(button('Walk left',()=>sample('west')),button('Walk right',()=>sample('east')));
+  for(const dir of directions){
+    const b=button('Walk '+dir,()=>sample(dir));
+    b.title='Walk '+dir;
+    extra.append(b);
+  }
   const loop=button('Repeat off',()=>{
     repeat=!repeat;
     loop.textContent=repeat?'Repeat on':'Repeat off';
@@ -201,14 +232,15 @@ export function attachMapAvatar(player){
   player.add(sprite);
   const {BODY,RIGHT_HAND,LEFT_HAND}=ember.constants.INVENTORY.BODYPART;
   let action='',start=0,last='',left=false,oldX,oldY,walkTime=0;
-  let suit=-1;
+  let suit=-1,direction='SE';
   let active=false,alpha=base.alpha;
   let sampleActive=false;
   function play(name,sample=false){
     if(!sample && sampleActive)ui.cancel();
     sampleActive=sample;
-    if(name==='west'||name==='east'){
-      left=name==='west';
+    if(directions.includes(name)){
+      direction=name;
+      left=name.endsWith('W');
       name='walk';
     }
     action=name;
@@ -245,7 +277,10 @@ export function attachMapAvatar(player){
     const now=scene.time.now;
     const moving=oldX!==undefined && (oldX!==player.x || oldY!==player.y);
     if(moving && sampleActive)ui.cancel();
-    if(moving && player.x!==oldX)left=player.x<oldX;
+    if(moving){
+      direction=heading(player.x-oldX,player.y-oldY);
+      left=direction.endsWith('W');
+    }
     oldX=player.x;
     oldY=player.y;
     if(!base.visible || player.boardedTransport || ember.debug?.art==='classic'){
@@ -262,12 +297,12 @@ export function attachMapAvatar(player){
       image('body'+suit);
       image(weapons[gear[1]]);
       image(shields[gear[2]]);
-      for(let i=0;i<8;i++)image(prefixes[suit]+i);
+      image('hex'+suit);
       for(let i=0;i<16;i++)image(combatFile(suit,i).slice(0,-5));
     }
-    let frame=Math.floor((now-start)/({strike:85,block:115,hit:135,walk:76}[action]||1));
+    let frame=Math.floor((now-start)/({strike:85,block:115,hit:135,walk:140}[action]||1));
     if(action){
-      const count=action==='walk'?8:clips[action].length;
+      const count=action==='walk'?4:clips[action].length;
       if(sampleActive && ui.repeating())frame%=count;
       else if(frame>=count){
         action='';
@@ -276,10 +311,10 @@ export function attachMapAvatar(player){
     }
     if(moving)walkTime+=scene.game.loop.delta;
     const pose=action||(moving?'walk':'idle');
-    if(!action)frame=moving?Math.floor(walkTime/76)%8:0;
-    const stamp=[...gear,pose,frame,left].join('/');
+    if(!action)frame=moving?Math.floor(walkTime/140)%4:0;
+    const stamp=[...gear,pose,frame,left,direction].join('/');
     if(stamp!==last){
-      if(!paint(texture.getContext(),gear,pose,frame,left))return;
+      if(!paint(texture.getContext(),gear,pose,frame,left,direction))return;
       texture.refresh();
       liftBars(pose==='strike');
       last=stamp;

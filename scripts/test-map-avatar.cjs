@@ -24,17 +24,34 @@ const document={body:{append(){}},createElement(tag){
 const location={search:'?map=m2&avatar=hd'};
 const source=fs.readFileSync(root+'map-avatar.js','utf8').replace(/^import .*$/gm,'').replace('export function','function');
 const journal=fs.readFileSync(root+'journal-appearance.js','utf8').replaceAll('export function','function');
-const {paint,attach}=Function('Image','document','window','Option','isMapTour',journal+'\n'+source+'\nreturn {paint,attach:attachMapAvatar}')(
+const {heading,paint,attach}=Function('Image','document','window','Option','isMapTour',journal+'\n'+source+'\nreturn {heading,paint,attach:attachMapAvatar}')(
   Art,document,{location},function(){},()=>location.search.includes('map='));
 let cases=0;
 for(let a=0;a<3;a++)for(let w=0;w<6;w++)for(let s=0;s<4;s++)for(const left of [true,false]){
-  for(const [pose,n] of Object.entries({idle:1,walk:8,strike:8,block:6,hit:4})){
+  for(const [pose,n] of Object.entries({idle:1,strike:8,block:6,hit:4})){
     for(let i=0;i<n;i++){
       draws=[];
       assert(paint(ctx,[a,w,s],pose,i,left));
       assert(draws.length>0);
       cases++;
     }
+  }
+}
+const faces=[['N',0,-2,3],['NE',2,-1,2],['SE',2,1,1],['S',0,2,0],['SW',-2,1,1],['NW',-2,-1,2]];
+for(const [dir,dx,dy,row] of faces){
+  assert.equal(heading(dx,dy),dir);
+  for(let a=0;a<3;a++)for(let w=0;w<6;w++)for(let s=0;s<4;s++)for(let i=0;i<4;i++){
+    let mirrored=false,actor=false;
+    const canvas={...ctx,scale(x){if(x<0)mirrored=true},drawImage(img,...args){
+      if(img.url.includes('hex')){
+        actor=true;
+        assert.deepEqual(args,[i*192,row*256,192,256,0,0,192,256]);
+      }
+    }};
+    assert(paint(canvas,[a,w,s],'walk',i,false,dir));
+    assert(actor);
+    assert.equal(mirrored,dx<0);
+    cases++;
   }
 }
 const sprite={setVisible(v){this.visible=v;return this},setAlpha(a){this.alpha=a;return this},setOrigin(){return this},setScale(){return this}};
@@ -59,7 +76,7 @@ ready=true;
 assert.match(tick(),/body0/);
 assert.equal(base.alpha,0);
 player.x--;
-assert.match(tick(),/walk1/);
+assert.match(tick(),/hex0/);
 selects[0].selectedIndex=1;
 assert.match(tick(),/body1/);
 base.emit('animationstart',{key:'avatar-attack'});
@@ -80,11 +97,11 @@ player.agent.equippedInventory=[{bodypart:0,img:'/images/items/dragon/body.png'}
 assert.match(tick(),/body2/);
 assert(sprite.visible);
 const tap=label=>cssButtons.find(b=>b.textContent===label).onclick();
-tap("Walk left");
-assert.match(tick(),/dragon0/);
+tap("Walk NW");
+assert.match(tick(),/hex2/);
 tap("Repeat off");
-scene.time.now+=608*3+152;
-assert.match(tick(),/dragon2/);
+scene.time.now+=560*3+280;
+assert.match(tick(),/hex2/);
 tap("Block");
 scene.time.now+=115*7;
 assert.match(tick(),/dragon-combat2/);
@@ -95,7 +112,7 @@ tap("Attack");
 scene.time.now+=85*18;
 assert.match(tick(),/dragon-combat0/);
 player.x++;
-assert.match(tick(),/dragon[0-7]/);
+assert.match(tick(),/hex2/);
 assert(cssButtons.some(b=>b.textContent==="Repeat off"));
 assert.match(tick(),/body2/);
 player.emit('destroy');
