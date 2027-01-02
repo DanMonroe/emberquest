@@ -439,9 +439,9 @@ $forge-art:url('/images/interface/forge.webp');
 }
 
 .game .epm-modal .journal-book {
-  .doll > .journal-avatar {
+  .doll > .inspect-outfit {
     position:absolute; left:64px; top:8px; width:260px; height:390px;
-    pointer-events:none; filter:drop-shadow(2px 4px 3px #140e0999);
+    filter:drop-shadow(2px 4px 3px #140e0999);
   }
   .journal-comparison {
     display:flex; justify-content:center; gap:4%; margin:0 auto 6px;
@@ -546,10 +546,10 @@ $forge-art:url('/images/interface/forge.webp');
       .item-title h2 { display:inline; font-size:17px; }
       .eq-tier { margin:3px; }
     }
-    &.forge-stats .inventory-list .pane .doll:has(> .journal-avatar) {
+    &.forge-stats .inventory-list .pane .doll:has(> .inspect-outfit) {
       width:100%; height:clamp(164px,calc(66cqh - 36px),228px); zoom:1;
       display:grid; grid-template-columns:32% 36% 32%; grid-template-rows:repeat(6,minmax(0,1fr));
-      > .journal-avatar { left:26%; top:0; width:48%; height:100%; }
+      > .inspect-outfit { left:26%; top:0; width:48%; height:100%; }
       .item-slot[data-slot] {
         grid-column:1; position:relative; inset:auto; margin:3px 0; zoom:.75;
         &[data-slot="neck"], &[data-slot="fingers"], &[data-slot="arms"],
@@ -568,5 +568,35 @@ $forge-art:url('/images/interface/forge.webp');
         }
       }
     }
+  }
+}
+
+.game .epm-modal .journal-book {
+  .journal-avatar .mantle image {
+    transform-box:fill-box;
+    clip-path:polygon(21% 3%,79% 3%,79% 23%,69% 26%,59% 23%,50% 18%,42% 23%,31% 26%,21% 24%);
+  }
+  .journal-avatar .robe image {
+    transform-box:fill-box;
+    clip-path:polygon(12% 0,88% 0,88% 31%,79% 47%,88% 78%,100% 100%,0 100%,12% 78%,21% 47%,12% 31%);
+  }
+  .journal-comparison button, .doll > .inspect-outfit, .gear-inspection button {
+    display:block; padding:0; border:0; background:transparent; cursor:zoom-in;
+    touch-action:manipulation; box-shadow:none;
+    &:focus-visible { outline:2px solid #d69735; }
+  }
+  .journal-comparison button {
+    width:100%; font:bold 14px Georgia,serif; color:#58341c;
+    span { text-decoration:underline; text-underline-offset:2px; }
+  }
+  .inspect-outfit .journal-avatar { width:100%; height:100%; }
+  .gear-inspection {
+    background:radial-gradient(ellipse at 50% 40%,#384956,#0b1826 73%);
+    border:1px solid #c89751; border-radius:14px; color:#ffe2a5;
+    width:min(96vw,86dvh); height:94dvh; max-height:94dvh; padding:0;
+    &::backdrop { background:#050d19db; }
+    form,button,.journal-avatar { width:100%; height:100%; margin:0; }
+    button { cursor:zoom-out; }
+    span { position:absolute; top:6px; right:9px; color:#ffe2a5; font:600 16px Georgia,serif; }
   }
 }

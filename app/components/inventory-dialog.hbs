@@ -1,4 +1,14 @@
 <div data-motion={{if this.stillArt "still" "animate"}} class="journal-book {{if (eq this.currentNavCategory.category this.constants.INVENTORY.TYPE.STATS) "inventoryDialog forge-stats"}}">
+  <dialog class="gear-inspection" aria-label="Enlarged equipment view">
+    <form method="dialog">
+      <button type="submit" aria-label="Close enlarged view">
+        {{#if this.enlargedLook}}
+          <JournalAvatar @look={{this.enlargedLook}} @label="Equipment detail" />
+        {{/if}}
+        <span>× Close</span>
+      </button>
+    </form>
+  </dialog>
   <div class="book-heading"><small>Ranger’s Journal</small><strong>Inventory</strong></div>
   <span class="book-balance">{{this.game.gameManager.player.gold}} gems</span>
   <button type="button" aria-label="Close inventory" class="btn close-btn-x" {{on "click" @close}}>×</button>
@@ -13,7 +23,9 @@
       {{#if (eq this.currentNavCategory.category this.constants.INVENTORY.TYPE.STATS)}}
         <div class="doll {{this.equippedItemsCSSWrapper}}">
           {{#if this.currentLook}}
-            <JournalAvatar @look={{this.currentLook}} @label="Equipped armor and hand items" />
+            <button class="inspect-outfit" type="button" aria-label="Enlarge equipped outfit" {{on "click" (fn this.inspectLook this.currentLook)}}>
+              <JournalAvatar @look={{this.currentLook}} @label="Equipped armor and hand items" />
+            </button>
           {{else}}
           <img class="base_torso" src="/images/inventory/doll_f2.png"/>
           <img class="base_hair" src="/images/inventory/hair_f2.png"/>
@@ -200,8 +212,14 @@
       <div class="item-title" data-tier={{this.itemSelected.rarity}}>
         {{#if this.previewLook}}
           <div class="journal-comparison">
-            <figure><JournalAvatar @look={{this.currentLook}} @label="Currently equipped" /><figcaption>Equipped</figcaption></figure>
-            <figure><JournalAvatar @look={{this.previewLook}} @label={{this.itemSelected.name}} /><figcaption>Preview</figcaption></figure>
+            <figure><button type="button" aria-label="Enlarge equipped gear" {{on "click" (fn this.inspectLook this.currentLook)}}>
+              <JournalAvatar @look={{this.currentLook}} @label="Currently equipped" />
+              <span>Equipped</span>
+            </button></figure>
+            <figure><button type="button" aria-label="Enlarge comparison" {{on "click" (fn this.inspectLook this.previewLook)}}>
+              <JournalAvatar @look={{this.previewLook}} @label={{this.itemSelected.name}} />
+              <span>{{if this.itemSelected.equipped "Without" "Preview"}}</span>
+            </button></figure>
           </div>
           <img class="journal-item-icon" src={{item-art this.itemSelected.img}} alt="">
         {{else}}
@@ -216,7 +234,7 @@
             {{#let this.itemSelected as |item|}}
               <div class="journal-actions" role="group" aria-label="Actions for {{item.name}}">
                 {{#if this.previewLook}}
-                  <button type="button" {{on "click" this.pinPreview}}>Keep in preview</button>
+                  {{#unless item.equipped}}<button type="button" {{on "click" this.pinPreview}}>Keep in preview</button>{{/unless}}
                 {{/if}}
                 {{#if this.fitting.length}}
                   <button type="button" {{on "click" this.resetPreview}}>Clear preview</button>

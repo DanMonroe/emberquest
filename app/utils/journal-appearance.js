@@ -21,60 +21,99 @@ export function look(item){
   return looks.get(item?.img?.match(/^[/]images[/]items[/](.+)[.]png$/)?.[1]);
 }
 
-export function journalAppearance(items,parts,candidate=null){
-  const {BODY,RIGHT_HAND,LEFT_HAND,HEAD,FEET,GLOVES}=parts;
-  const slots=[BODY,RIGHT_HAND,LEFT_HAND,HEAD,FEET,GLOVES,parts.CLOAK??10];
-  const ring=parts.FINGERS??7,neck=parts.NECK??6;
-  const jewelry=candidate?.enchantment && [ring,neck].includes(candidate.bodypart);
-  const aura=part=>(candidate?.bodypart===part?candidate:items.find(i=>i.bodypart===part))?.enchantment;
-  if(candidate && (candidate.locked || candidate.equipped ||
-     (!jewelry && (!slots.includes(candidate.bodypart) || look(candidate)===undefined))))return null;
-  const gear=slots.map(part=>candidate?.bodypart===part?candidate:items.find(item=>item.bodypart===part));
-  // Keep the existing doll when an occupied slot has no suitable silhouette.
-  if(gear.slice(0,3).some(item=>item?.img && look(item)===undefined))return null;
-  const [body,weapon,shield,hat,boots,gloves]=gear.map(look);
-  const base=body===undefined?3:body;
-  const height=[240,283,212,186,203][weapon];
-  const x=[116,118,117,116][base];
-  const size=[215,278,273][shield];
-  // Register the four painted poses on the same wrist and ankle coordinates.
-  const bodySrc=i=>root+['body0','body1','body2','tunic'][i]+'.webp';
-  const left=i=>[29,48,67,29][i];
-  const head=hat==='steel'?1:(base===1?0:base);
-  const crown={
-    fur:[148,14,88,94],scale:[157,6,74,96],
-    felt:[136,-34,146,118],magic:[136,-38,137,120]
-  }[hat];
-  const upright=weapon>=3;
-  const width=height*[90,98,152,127,156][weapon]/360;
-  const offset=weapon===2?23*height/360:0;
-  const hand=gloves??base;
-  const angle=[38,34,41,38,40][weapon];
-  const layers=[];
-  function region(i,x,y,width,height){
-    layers.push({src:bodySrc(i),x,y,width,height,dx:left(i)-x,dy:-y});
-  }
-  region(head,0,0,400,94);
-  region(base,0,94,400,326);
-  layers[1].aura=aura(neck)||aura(BODY);
-  region(boots??3,0,420,400,180);
-  if(boots===3)layers[2].filter='brightness(1.5) saturate(1.45)';
-  if(gloves!==undefined && gloves!==base){
-    region(gloves,95,258,43,54);
-    region(gloves,269,258,39,54);
-  }
-  return {
-    body:bodySrc(base),layers,cloak:gear[6]?.img||null,
-    hat:crown?{src:root+hat+'.webp',x:crown[0],y:crown[1],width:crown[2],height:crown[3]}:null,
-    weapon:height?{
-      aura:aura(ring)||aura(RIGHT_HAND),
-      src:root+(['item3','item4','item5','mallet','hammer'][weapon])+'.webp',
-      width,
-      fist:{src:bodySrc(hand),x:x-13,dx:left(hand)-x+13},
-      x:x+offset-width*(weapon===4?0.44:0.5),y:297-height*(upright?0.875:weapon===0?0.145:0.125),height,
-      transform:upright?'rotate('+angle+' '+x+' 297)':'translate(0 297) rotate('+angle+' '+x+' 0) scale(1 -1) translate(0 -297)'
-    }:null,
-    shield:size?{src:root+'item'+shield+'.webp',y:298-size/2,height:size}:null
-  };
+// Journal-only fittings. The map keeps its animation indices above.
+// Grip x/y in a normalized 120 square, scale and clockwise adjustment after mirroring.
+const journalGrips={
+  simplesword:[84,91,1.55,13], sword_jagged:[94,94,1.78,12],
+  sword4:[86,94,1.85,12], claymore:[94,95,2.18,12],
+  katana:[94,96,2,11], sword:[97,95,2.1,13],
+  axe:[85,83,1.72,24], axe2:[85,83,1.91,24],
+  battleaxe:[90,87,1.95,10], hammer:[77,84,1.66,24], hammer2:[77,84,1.95,24]
+};
+function key(item){return item?.img?.split('/').pop().split('.')[0];}
+function art(item){
+  return item?.img?.replace(/^\/images\/items\/(.+)\.png$/, '/images/items/hd/$1.webp');
+}
+function piece(src,x,y,width,height,options={}){
+  return {src,x,y,width,height,view:'0 0 120 120',...options};
 }
 
+export function journalAppearance(items,parts,candidate=null){
+  const {BODY,RIGHT_HAND,LEFT_HAND,HEAD,FEET,GLOVES}=parts;
+  const slots=[BODY,RIGHT_HAND,LEFT_HAND,HEAD,FEET,GLOVES,parts.CLOAK??10,
+    parts.ARMS??3,parts.RANGED??9,parts.NECK??6,parts.FINGERS??7];
+  if(candidate && (candidate.locked || !slots.includes(candidate.bodypart)))return null;
+  const gear=slots.map(part=>candidate?.bodypart===part?candidate:items.find(i=>i.bodypart===part));
+  const [armor,blade,guard,cap,shoes,mitts,cape,arms,ranged,neck,ring]=gear;
+  const robe=key(armor)?.startsWith('robe');
+  const base=look(armor)??3;
+  const bodySrc=i=>root+['body0','body1','body2','tunic'][i]+'.webp';
+  const left=i=>[29,48,67,29][i];
+  const x=[116,118,117,116][base];
+  const hat=look(cap);
+  const head=hat==='steel'?1:(base===1?0:base);
+  const center=base===0||base===1?222:202;
+  const headShift=center-([222,224,204,204][head]);
+  const layers=[];
+  function region(i,y,height,shift=0,filter){
+    layers.push({src:bodySrc(i),x:0,y,width:400,height,dx:left(i)+shift,dy:-y,filter});
+  }
+  region(head,0,94,headShift,key(cap)==='iron_helmet2'?'brightness(.78) saturate(.6)':null);
+  region(base,94,326,0,key(armor)==='iron_breastplate'?'saturate(.45) brightness(.83)':null);
+  layers[1].aura=neck?.enchantment||armor?.enchantment;
+  const bootFilter={boots_simple:'brightness(1.42) saturate(1.35)',boots_reinforced:'brightness(.71) saturate(.6)'};
+  region(look(shoes)??base,420,180,0,bootFilter[key(shoes)]);
+
+  const front=[],back=[];
+  const cloak=art(cape)||null;
+  if(cloak){
+    back.push(piece(cloak,36,77,324,396));
+  }
+  if(ranged){
+    // Sling bows and launchers across the back so melee and shield remain visible.
+    const [rx,ry,w,angle]={
+      bow:[166,0,244,-14],bow2:[164,-4,254,-14],
+      crossbow:[139,0,235,-18],boltsplitter:[130,-6,248,-18],
+      enchanted_stick:[37,-25,302,9]
+    }[key(ranged)]||[110,0,260,0];
+    back.push(piece(art(ranged),rx,ry,w,w,{transform:'rotate('+angle+' 205 145)'}));
+  }
+  if(robe)front.push(piece(art(armor),89,87,223,341,{cut:'robe',aura:armor.enchantment}));
+  if(cloak){
+    // The yoke is drawn in front, with the neck opening below the chin.
+    front.push(piece(cloak,center-101,104,189,69,{view:'25 4 70 31',cut:'mantle'}));
+  }
+  if(neck?.img)front.push(piece(art(neck),center-15,136,30,34));
+  if(arms){
+    for(const [cx,angle] of [[125,14],[280,-18]]){
+      front.push(piece(art(arms),cx-20,220,40,51,{transform:'rotate('+angle+' '+cx+' 245)'}));
+    }
+  }
+  const hand=look(mitts)??base;
+  const gloveFilter={gloves1:'brightness(.79)',gloves2:'brightness(1.45) saturate(1.4)',gloves3:'sepia(.7) brightness(1.3)'}[key(mitts)];
+  if(mitts){
+    for(const [start,width] of [[95,43],[269,39]]){
+      layers.push({src:bodySrc(hand),x:start,y:258,width,height:54,dx:left(hand)-start,dy:-258,filter:gloveFilter});
+    }
+  }
+  const crown={
+    fur:[-40,7,72,77],scale:[-36,10,63,82],felt:[-58,-17,111,89],magic:[-63,-26,110,96]
+  }[hat];
+  let headpiece=crown?piece(root+hat+'.webp',center+crown[0],...crown.slice(1)):null;
+  if(key(cap)==='breathing_helmet')headpiece=piece(art(cap),center-50,4,95,115);
+  const fit=journalGrips[key(blade)];
+  let weapon=null;
+  if(fit){
+    const [gx,gy,scale,angle]=fit;
+    weapon=piece(art(blade),-gx,-gy,120,120,{
+      aura:ring?.enchantment||blade.enchantment,
+      transform:'translate('+x+' 296) rotate('+angle+') scale(-'+scale+' '+scale+')',
+      fist:{src:bodySrc(hand),x:x-13,dx:left(hand)-x+13,filter:gloveFilter}
+    });
+  }
+  const size={shield_wooden:132,iron_shield:154,steel_shield:170,steel_shield_3:182,
+    crude_spike_shield:145,shield:182}[key(guard)];
+  return {body:bodySrc(base),layers,cloak,front,back,hat:headpiece,weapon,
+    ring:ring?.img?piece(art(ring),x-5,292,10,10):null,
+    shield:size?piece(art(guard),289-size/2,295-size/2,size,size):null};
+}

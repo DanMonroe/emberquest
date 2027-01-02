@@ -16,14 +16,14 @@ assert.equal(current.body,'/hd-armory/body0.webp');
 assert.equal(preview(steel).body,'/hd-armory/body1.webp');
 assert.equal(preview(item(0,'dragon/body')).body,'/hd-armory/body2.webp');
 assert.equal(preview(steel).weapon.src,current.weapon.src);
-assert.equal(preview(steel).weapon.x,current.weapon.x+2);
+assert.equal(preview(steel).weapon.fist.x,current.weapon.fist.x+2);
 assert.deepEqual(preview(steel).shield,current.shield);
-assert.equal(preview(item(5,'weapons/simplesword')).weapon.src,'/hd-armory/item3.webp');
-assert.equal(preview(item(4,'armor/shield_wooden')).shield.src,'/hd-armory/item0.webp');
+assert.equal(preview(item(5,'weapons/simplesword')).weapon.src,'/images/items/hd/weapons/simplesword.webp');
+assert.equal(preview(item(4,'armor/shield_wooden')).shield.src,'/images/items/hd/armor/shield_wooden.webp');
 assert.equal(preview({...steel,locked:true}),null);
-assert.equal(preview({...steel,equipped:true}),null);
-assert.equal(preview(item(9,'weapons/bow')),null);
-assert.equal(appearance([item(0,'armor/robe')],parts),null);
+assert.deepEqual(preview({...steel,equipped:true}),preview(steel));
+assert.match(preview(item(9,'weapons/bow')).back[0].src,/bow.webp/);
+assert.equal(appearance([item(0,'armor/robe')],parts).front[0].cut,'robe');
 assert.deepEqual(preview(),current);
 const empty=appearance([],parts);
 assert.equal(empty.body,'/hd-armory/tunic.webp');
@@ -37,7 +37,7 @@ const weapons=['weapons/hammer','weapons/hammer2'];
 assert.equal(preview(steel).layers[0].src,current.body);
 assert.equal(preview(item(2,heads[5])).layers[0].src,preview(steel).body);
 assert.notDeepEqual(appearance([],parts,item(1,feet[0])),empty);
-assert.equal(preview(item(2,'armor/breathing_helmet')),null);
+assert.match(preview(item(2,'armor/breathing_helmet')).hat.src,/breathing_helmet/);
 let cases=0;
 for(const armor of [null,leather,steel,item(0,'dragon/body')])
 for(const head of heads)
@@ -48,8 +48,8 @@ for(const hammer of weapons){
   const look=appearance(gear,parts,item(5,hammer));
   assert.deepEqual(look,appearance([...gear,item(5,hammer)],parts));
   assert.equal(look.hat===null,head.includes('helmet'));
-  assert(look.weapon.transform.startsWith('rotate(3') || look.weapon.transform.startsWith('rotate(4'));
-  assert(look.weapon.y<297 && look.weapon.y+look.weapon.height>297);
+  assert(look.weapon.transform.includes('rotate('));
+  assert(-look.weapon.y < look.weapon.height && look.weapon.y<0);
   assert.equal(look.layers.slice(0,3).reduce((sum,l)=>sum+l.height,0),600);
   for(const layer of [...look.layers,look.hat,look.weapon,look.shield].filter(Boolean)){
     assert(fs.existsSync('public'+layer.src),layer.src);
@@ -57,11 +57,38 @@ for(const hammer of weapons){
   cases++;
 }
 console.log(cases+' Journal combinations passed');
-// Check each weapon rotates toward screen right around the closed fist.
-for(const weapon of ['simplesword','claymore','axe','hammer','hammer2']){
-  const w=preview(item(5,'weapons/'+weapon)).weapon;
-  const [,degrees,pivot]=w.transform.match(/rotate\(([0-9]+) ([0-9]+)/);
-  assert(+degrees>0 && +degrees<70);
-  assert.equal(+pivot,w.fist.x+13);
-  assert.equal(w.fist.src,current.body);
+// Verify the actual catalog, including hidden rewards and the smaller headpieces.
+const read=name=>fs.readFileSync('app/'+name+'.js','utf8');
+const constants=Function(read('services/constants').replace('export {constants};','return constants;'))();
+class Item{constructor(data){Object.assign(this,data)}}
+const catalog=Function('constants','Stat','InventoryItem','Resistance',
+  ['utils/relics','utils/vision','utils/cloaks','models/data/inventory'].map(name=>
+    read(name).replace(/^import .*$/gm,'').replaceAll('export ','')).join('\n')+
+  '\nreturn new InventoryItems().data')(constants,Item,Item,Item);
+const equipment=catalog.filter(i=>i.img&&i.bodypart!=null);
+assert.equal(equipment.length,80);
+const B=constants.INVENTORY.BODYPART;
+const melee=new Set();
+for(const gear of equipment){
+  const view=appearance([],B,Object.freeze(gear));
+  assert.deepEqual(view,appearance([gear],B),gear.name);
+  assert.notDeepEqual(view,empty,gear.name);
+  assert.equal(appearance([],B,{...gear,locked:true}),null);
+  for(const piece of [...view.front,...view.back,view.hat,view.shield,view.ring,view.weapon].filter(Boolean)){
+    assert(fs.existsSync('public'+piece.src),piece.src);
+  }
+  if(view.cloak)assert(view.back.length&&view.front.some(p=>p.cut==='mantle'));
+  if(view.hat)assert(view.hat.width<=112);
+  if(gear.bodypart===B.RIGHT_HAND){
+    const w=view.weapon;
+    melee.add(w.src);
+    const [,pivot,y,angle,scale]=w.transform.match(/^translate\((\d+) (\d+)\) rotate\((\d+)\) scale\(-([.\d]+)/);
+    assert.equal(+pivot,w.fist.x+13);
+    assert.equal(+y,296);
+    assert(+angle>0&&+angle<40&&+scale>1);
+    assert(w.x<0&&w.x>-120&&w.y<0&&w.y>-120);
+    assert.equal(w.fist.src,empty.body);
+  }
 }
+assert.equal(melee.size,11);
+console.log('80 equipment previews, 11 separate grips and all referenced images passed');

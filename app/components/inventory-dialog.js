@@ -165,6 +165,14 @@ export default class InventoryDialogComponent extends Component {
     return cssWrapper;
   }
 
+  @tracked enlargedLook = null;
+
+  @action
+  inspectLook(appearance,event) {
+    this.enlargedLook=appearance;
+    event.currentTarget.closest('.journal-book').querySelector('.gear-inspection').showModal();
+  }
+
   get currentLook() {
     if (this.game.debug?.art === 'classic') return null;
     return journalAppearance(this.equippedItems, constants.INVENTORY.BODYPART);
@@ -184,7 +192,7 @@ export default class InventoryDialogComponent extends Component {
 
   @action
   pinPreview() {
-    if(!this.previewLook)return;
+    if(!this.previewLook || this.itemSelected.equipped)return;
     const {bodypart,img,name,enchantment}=this.itemSelected;
     this.fitting=[...this.fitting.filter(pin=>pin.bodypart!==bodypart),{bodypart,img,name,enchantment}];
   }
@@ -196,6 +204,10 @@ export default class InventoryDialogComponent extends Component {
 
   get previewLook() {
     if (!this.currentLook || !this.itemSelected) return null;
+    if(this.itemSelected.equipped){
+      return journalAppearance(this.equippedItems.filter(i=>i.bodypart!==this.itemSelected.bodypart),
+        constants.INVENTORY.BODYPART);
+    }
     return journalAppearance(this.fittingItems, constants.INVENTORY.BODYPART, this.itemSelected);
   }
 
