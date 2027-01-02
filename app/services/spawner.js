@@ -1,11 +1,17 @@
+import { CROWN, northernSpawn } from 'emberquest/utils/frozen-crown';
+import { silverwoodSpawn } from 'emberquest/utils/silverwood';
+import { sentinelLayout } from 'emberquest/utils/awakening-preview';
 import Service from '@ember/service';
 import { inject as service } from '@ember/service';
 import { tracked } from '@glimmer/tracking';
 import { constants } from 'emberquest/services/constants';
 import { timeout } from 'ember-concurrency';
-import { task } from 'ember-concurrency-decorators';
+import { task, restartableTask } from 'ember-concurrency-decorators';
 import {Transport} from "../objects/models/transport";
 import {Agent} from "../objects/models/agent";
+import { guardianReview, giantReview, stairReview, sceneSpawnPreview, findPreviewSpawn, PREVIEW_SPAWN_DELAY } from 'emberquest/utils/spawn-preview';
+import { sceneReviewCombat } from 'emberquest/utils/review-combat';
+import { startCemeteryEmergence } from 'emberquest/utils/cemetery-emergence';
 import { v4 } from "ember-uuid";
 // import { A as emberArray } from '@ember/array';
 
@@ -46,6 +52,7 @@ export default class SpawnerService extends Service {
   @tracked agents = [];
   // @tracked agents = emberArray([]);
   @tracked agentLimit = [1];
+  @tracked specialPreviewStatus = '';
 
 
   scene = undefined;
@@ -58,6 +65,8 @@ export default class SpawnerService extends Service {
     this.transports = [];
     this.agents = [];
     this.agentLimit = [1];
+    this.specialPreviewStatus='';
+    this.specialPreviewTask.cancelAll();
 
     // Transports
     let boardedTransportId = 0;
@@ -130,27 +139,112 @@ export default class SpawnerService extends Service {
       })
     }
 
+    // An explicit draft-deploy-only review scenario uses the real spawner,
+    // but replaces the random group for this scene with one nearby skeleton.
+    const preview=findPreviewSpawn(this.spawnLocations.agents,sceneSpawnPreview(scene));
+    if(preview){
+      this.queueSpecialPreview(scene,preview,PREVIEW_SPAWN_DELAY);
+      return;
+    }
+
+    if(stairReview(scene) || guardianReview(scene) || giantReview(scene)) return;
     // start all the spawners
     this.spawners.forEach(spawnerConfig => {
       this.spawnerTask.perform(spawnerConfig);
     });
   }
 
+  queueSpecialPreview(scene,preview,delay) {
+    this.specialPreviewStatus='Waiting for creature…';
+    this.specialPreviewTask.perform(scene,scene.mapname,preview,delay);
+  }
+
+  // Use the same Ember task clock as the ordinary spawn groups, not the
+  // Phaser scene clock during initial setup (which can be reset on start).
+  @restartableTask
+  *specialPreviewTask(scene,map,preview,delay) {
+    yield timeout(delay);
+    while (this.scene===scene && scene.mapname===map) {
+      if (!scene.ember.gameManager.gamePaused && !scene.ember.gameManager.loadingNewScene
+          && scene.player?.container?.rexChess?.tileXYZ) {
+        if(this.spawnSpecialNow(scene,preview)) return;
+      }
+      yield timeout(500);
+    }
+  }
+
+  spawnSpecialNow(scene,preview=findPreviewSpawn(this.spawnLocations?.agents,sceneSpawnPreview(scene))) {
+    if (!preview || this.scene!==scene) return false;
+    const player=scene.player?.container?.rexChess?.tileXYZ;
+    if (!player || scene.ember.gameManager.gamePaused) return false;
+    if (player.x===preview.location.x && player.y===preview.location.y) {
+      this.specialPreviewStatus='Step off the creature’s spawn tile.';
+      return false;
+    }
+    const manager=scene.ember.gameManager;
+    const existing=manager.findAgentAtTile(preview.location);
+    if(existing?.active && !existing.deathInProgress) {
+      this.specialPreviewStatus='Creature ready — tap it to defeat.';
+      return true;
+    }
+    // The explicit scenario has no other ordinary group spawns. Drop only
+    // stale showcase models if a prior attempt never reached the board.
+    if (this.agents[preview.groupIndex]?.length) this.agents[preview.groupIndex].splice(0);
+    this.spawnAgent({agentSpawnerIndex:preview.groupIndex,type:constants.SPAWNER_TYPE.AGENT},preview);
+    const spawned=manager.findAgentAtTile(preview.location);
+    this.specialPreviewStatus=spawned?.active ? 'Creature ready — tap it to defeat.' : 'Creature not ready; retrying…';
+    console.info('[HD review] '+preview.agent+' at '+preview.location.x+','+preview.location.y+': '+this.specialPreviewStatus);
+    return !!spawned?.active;
+  }
+
+  replaySpecialPreview(scene) {
+    if (!sceneReviewCombat(scene)) return;
+    const preview=findPreviewSpawn(this.spawnLocations?.agents,sceneSpawnPreview(scene));
+    if (!preview || this.scene!==scene || scene.ember.gameManager.gamePaused) return;
+    const existing=scene.ember.gameManager.findAgentAtTile(preview.location);
+    if (existing?.active && !existing.deathInProgress) {
+      if (preview.agent==='skeleton') startCemeteryEmergence(existing,()=>{});
+      this.specialPreviewStatus='Creature ready — tap it to defeat.';
+    } else {
+      this.specialPreviewTask.cancelAll();
+      if (!this.spawnSpecialNow(scene,preview)) this.queueSpecialPreview(scene,preview,500);
+    }
+  }
+
+  repeatSpecialPreview(scene) {
+    if (!sceneReviewCombat(scene) || this.scene!==scene) return;
+    const preview=findPreviewSpawn(this.spawnLocations.agents,sceneSpawnPreview(scene));
+    if(preview) this.queueSpecialPreview(scene,preview,3300);
+  }
+
   async cancelAllSpawnerTasks() {
     await this.spawnerTask.cancelAll();
+    await this.specialPreviewTask.cancelAll();
   }
 
   // spawn one time objects that won't respawn
   spawnUniques() {
+    if(guardianReview(this.scene)) return;
     if (this.uniques && this.uniques.agents && this.uniques.agents.length > 0) {
-      this.uniques.agents.forEach(unique => {
+      const roster=giantReview(this.scene)?sentinelLayout(this.uniques.agents):this.uniques.agents;
+      roster.forEach(entry => {
+        // Preserve the keep's defeat flag. The HD courtyard has a painted wall
+        // and a melee guardian patrolling the road beside chest 1.
+        const unique = this.scene.mapname === 'm2' && this.scene.ember.debug?.art !== 'classic' &&
+          entry.agentKey === 'desert_keep' && entry.uniqueId === 1 ? {
+            ...entry, agentKey: 'elemental-golem', x: 15, y: 21,
+            override: {...entry.override, name: 'The Walking Bastion', scale: 1.8},
+            patrol: {method: 'random', tiles: [{x:15,y:21}, {x:14,y:20}, {x:15,y:19}]}
+          } : entry;
         let agentConfig = this.agentPool.getAgentConfig(unique.agentKey);
         // console.log('unique agentConfig ', agentConfig)
 
         if (agentConfig) {
+          // Do not leak the unique patrol or ID into later pooled spawns.
+          agentConfig = {...agentConfig};
 
           // don't spawn uniques that are already dead
-          if ( ! (this.scene.deadAgents && this.scene.deadAgents.has(unique.uniqueId))) {
+          if (agentConfig.indestructible || !(this.scene.deadAgents && this.scene.deadAgents.has(unique.uniqueId))) {
 
             if (unique.patrol) {
               // assign any properties
@@ -201,13 +295,13 @@ export default class SpawnerService extends Service {
     }
   }
 
-  spawnAgent(spawnerConfig) {
+  spawnAgent(spawnerConfig, preview=null) {
     try {
-      const location = this.pickRandomLocation(spawnerConfig);
+      const location = preview ? new LocationConfig(preview.location) : this.pickRandomLocation(spawnerConfig);
 
       if (location) {
 
-        const randomAgentFromPoolConfig = this.pickRandomAgentFromPool(location.config, spawnerConfig)
+        const randomAgentFromPoolConfig = preview ? new AgentConfig({...this.agentPool.getAgentConfig(preview.agent)}) : this.pickRandomAgentFromPool(location.config, spawnerConfig)
 
         // check any overriding properties from the map file spawner location and copy over base agent config
         if (location.config.patrol) {
@@ -223,6 +317,10 @@ export default class SpawnerService extends Service {
           const newConfig = Object.assign({}, randomAgentFromPoolConfig.config, location.config.override);
           randomAgentFromPoolConfig.config = newConfig;
           // Object.assign(randomAgentFromPoolConfig.config, location.config.override)
+        }
+        // Keep the selected showcase creature in place for repeatable viewing.
+        if (preview && sceneReviewCombat(this.scene)) {
+          randomAgentFromPoolConfig.config.patrol={...randomAgentFromPoolConfig.config.patrol,method:'static'};
         }
         // console.log('randomAgentFromPoolConfig.config', randomAgentFromPoolConfig.config)
         const agent = new Agent(location.config.x, location.config.y, randomAgentFromPoolConfig.config);
@@ -315,7 +413,13 @@ export default class SpawnerService extends Service {
       return undefined;
     }
 
-    return new AgentConfig(agentConfig);
+    if(this.scene.mapname===CROWN && ['bear','dog'].includes(agentKey)){
+      const north=northernSpawn(agentKey,agentConfig);
+      if(!this.scene.textures.exists(north.forestSheet))delete north.forestSheet;
+      return new AgentConfig(north);
+    }
+    const config=this.scene.mapname==='m5' ? silverwoodSpawn(this.scene,agentKey,agentConfig) : agentConfig;
+    return new AgentConfig(config);
     // return agentConfig;
   }
 
@@ -363,7 +467,7 @@ export default class SpawnerService extends Service {
 
       if (this.agents.length <= agentSpawnerIndex) {
         // this.agents.pushObject(emberArray([]));
-        this.agents.push([]);
+        while(this.agents.length<=agentSpawnerIndex) this.agents.push([]);
       }
       this.agents[agentSpawnerIndex].push(agent);
       this.scene.events.emit('agentSpawned', agent);

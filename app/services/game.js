@@ -1,9 +1,11 @@
+import { isMapTour } from 'emberquest/utils/spawn-preview';
 import Service from '@ember/service';
 import { tracked } from '@glimmer/tracking';
 import {get} from '@ember/object';
 import { htmlSafe } from '@ember/template';
 import { inject as service } from '@ember/service';
 import localforage from 'localforage';
+import { normalizeEffects } from 'emberquest/utils/effect-preferences';
 import {task} from "ember-concurrency-decorators";
 import {timeout} from 'ember-concurrency';
 import Confirmer from 'confirmed';
@@ -228,6 +230,7 @@ export default class GameService extends Service {
     // add inventory, mapname to playerAttrs
     Object.assign(playerAttrs, {
       'inventory': scene.player.container.agent.saveGameInventoryAttrs,
+      'phoenixReadyAt': scene.player.container.agent.phoenixReadyAt || 0,
       'boardedTransport':  scene.player.container.boardedTransport ? scene.player.container.boardedTransport.id : 0,
       'mapname': mapname,
       're': this.placedBrazier
@@ -275,6 +278,7 @@ export default class GameService extends Service {
       this.gameManager.noPowerWarned = settingsData.noPowerWarned || false;
       this.gameManager.noMovePowerWarned = settingsData.noMovePowerWarned || false;
       this.cookieConfirmed = settingsData.cookieConfirmed || false;
+      this.gameManager.effectPreferences = normalizeEffects(settingsData.effectPreferences, typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
     }
   }
 
@@ -282,6 +286,7 @@ export default class GameService extends Service {
     // console.log('saving settings');
     const settingsData = {
       'cookieConfirmed' : this.cookieConfirmed,
+      'effectPreferences' : this.gameManager.effectPreferences,
       'mutedSoundEffectsVolume' : this.gameManager.mutedSoundEffectsVolume,
       'mutedMusicEffectsVolume' : this.gameManager.mutedMusicEffectsVolume,
       'soundEffectsVolume' : this.gameManager.soundEffectsVolume,
@@ -311,6 +316,9 @@ export default class GameService extends Service {
   }
 
   async saveGameData(key, value) {
+    if (isMapTour() && key !== 'settings') { this.tourData.set(key, value); return; }
+    // A gate-open artwork tour must not save progress or strand a player
+    // behind the locked gate when returning to normal play. Preferences only.
     await localforage.setItem(key, value)
       .then(() => {
       // console.log('done saving', value)
@@ -355,7 +363,9 @@ export default class GameService extends Service {
     }
   }
 
+  tourData = new Map();
   async loadGameData(key) {
+    if (isMapTour() && key !== 'settings') return this.tourData.get(key);
     const result = await localforage.getItem(key)
       .catch((err) => {
         console.error(err);
@@ -543,6 +553,7 @@ export default class GameService extends Service {
         this.teleportInMap(scene, playerContainer, targetTile);
       } else {
         this.gameManager.pauseGame(true);
+        this.gameManager.beginLoading(targetTile.map);
         this.gameManager.loadingNewScene = true;
 
         scene.game.ember.saveSceneData(scene);
@@ -628,8 +639,7 @@ export default class GameService extends Service {
           if (board.areNeighbors(playerContainer, fovShapeAgent)) {
             // console.log('  is neighbor')
             fovShapeAgent.transitionToMelee(fovShapeAgent);
-          } else {
-            // console.log('not neighbor')
+          } else if (shouldPursue) {
             fovShapeAgent.transitionToPursuit(fovShapeAgent);
           }
         });
@@ -940,6 +950,7 @@ Dan`);
         // show found it modal
         this.epmModalContainerClass = 'chest';
         await this.modals.open('chest-dialog', {
+          artTheme:chest.artTheme,
           coords:geocache.coords,
           parking:geocache.parking,
           gccode:geocache.gccode,
@@ -1189,3 +1200,4 @@ Dan`);
     return Math.floor(Math.random() * (max - min + 1) + min);
   }
 }
+

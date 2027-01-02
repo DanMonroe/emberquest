@@ -1,0 +1,492 @@
+{
+  "frames": {
+    "trolls/boulderlobber1.png": {
+      "frame": {
+        "x": 972,
+        "y": 4,
+        "w": 288,
+        "h": 288
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 288,
+        "h": 288
+      },
+      "sourceSize": {
+        "w": 288,
+        "h": 288
+      }
+    },
+    "trolls/boulderlobber-attack-ranged1.png": {
+      "frame": {
+        "x": 1264,
+        "y": 4,
+        "w": 288,
+        "h": 288
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 288,
+        "h": 288
+      },
+      "sourceSize": {
+        "w": 288,
+        "h": 288
+      }
+    },
+    "trolls/boulderlobber-attack-ranged2.png": {
+      "frame": {
+        "x": 1556,
+        "y": 4,
+        "w": 288,
+        "h": 288
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 288,
+        "h": 288
+      },
+      "sourceSize": {
+        "w": 288,
+        "h": 288
+      }
+    },
+    "trolls/warmonger1.png": {
+      "frame": {
+        "x": 4,
+        "y": 488,
+        "w": 288,
+        "h": 288
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 288,
+        "h": 288
+      },
+      "sourceSize": {
+        "w": 288,
+        "h": 288
+      }
+    },
+    "trolls/warmonger-attack-1.png": {
+      "frame": {
+        "x": 296,
+        "y": 488,
+        "w": 288,
+        "h": 288
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 288,
+        "h": 288
+      },
+      "sourceSize": {
+        "w": 288,
+        "h": 288
+      }
+    },
+    "trolls/warmonger-attack-2.png": {
+      "frame": {
+        "x": 588,
+        "y": 488,
+        "w": 288,
+        "h": 288
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 288,
+        "h": 288
+      },
+      "sourceSize": {
+        "w": 288,
+        "h": 288
+      }
+    },
+    "trolls/warmonger-attack-3.png": {
+      "frame": {
+        "x": 880,
+        "y": 488,
+        "w": 288,
+        "h": 288
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 288,
+        "h": 288
+      },
+      "sourceSize": {
+        "w": 288,
+        "h": 288
+      }
+    },
+    "trolls/warmonger-attack-4.png": {
+      "frame": {
+        "x": 1172,
+        "y": 488,
+        "w": 288,
+        "h": 288
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 288,
+        "h": 288
+      },
+      "sourceSize": {
+        "w": 288,
+        "h": 288
+      }
+    },
+    "animals/rabbit+white-attack1.png": {
+      "frame": {
+        "x": 1464,
+        "y": 488,
+        "w": 288,
+        "h": 288
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 288,
+        "h": 288
+      },
+      "sourceSize": {
+        "w": 288,
+        "h": 288
+      }
+    },
+    "animals/rabbit+white-attack2.png": {
+      "frame": {
+        "x": 1756,
+        "y": 488,
+        "w": 288,
+        "h": 288
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 288,
+        "h": 288
+      },
+      "sourceSize": {
+        "w": 288,
+        "h": 288
+      }
+    },
+    "animals/rabbit+white-attack3.png": {
+      "frame": {
+        "x": 4,
+        "y": 780,
+        "w": 288,
+        "h": 288
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 288,
+        "h": 288
+      },
+      "sourceSize": {
+        "w": 288,
+        "h": 288
+      }
+    },
+    "elementals/icecrab/icecrab1.png": {
+      "frame": {
+        "x": 296,
+        "y": 780,
+        "w": 288,
+        "h": 288
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 288,
+        "h": 288
+      },
+      "sourceSize": {
+        "w": 288,
+        "h": 288
+      }
+    },
+    "elementals/icecrab/icecrab-attack1.png": {
+      "frame": {
+        "x": 588,
+        "y": 780,
+        "w": 288,
+        "h": 288
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 288,
+        "h": 288
+      },
+      "sourceSize": {
+        "w": 288,
+        "h": 288
+      }
+    },
+    "yeti/yeti1.png": {
+      "frame": {
+        "x": 880,
+        "y": 780,
+        "w": 288,
+        "h": 288
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 288,
+        "h": 288
+      },
+      "sourceSize": {
+        "w": 288,
+        "h": 288
+      }
+    },
+    "yeti/yeti-attack1.png": {
+      "frame": {
+        "x": 4,
+        "y": 4,
+        "w": 480,
+        "h": 480
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 480,
+        "h": 480
+      },
+      "sourceSize": {
+        "w": 480,
+        "h": 480
+      }
+    },
+    "yeti/yeti-attack2.png": {
+      "frame": {
+        "x": 488,
+        "y": 4,
+        "w": 480,
+        "h": 480
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 480,
+        "h": 480
+      },
+      "sourceSize": {
+        "w": 480,
+        "h": 480
+      }
+    },
+    "direwolf/direwolf1.png": {
+      "frame": {
+        "x": 1172,
+        "y": 780,
+        "w": 288,
+        "h": 288
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 288,
+        "h": 288
+      },
+      "sourceSize": {
+        "w": 288,
+        "h": 288
+      }
+    },
+    "direwolf/direwolf2.png": {
+      "frame": {
+        "x": 1464,
+        "y": 780,
+        "w": 288,
+        "h": 288
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 288,
+        "h": 288
+      },
+      "sourceSize": {
+        "w": 288,
+        "h": 288
+      }
+    },
+    "direwolf/direwolf3.png": {
+      "frame": {
+        "x": 1756,
+        "y": 780,
+        "w": 288,
+        "h": 288
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 288,
+        "h": 288
+      },
+      "sourceSize": {
+        "w": 288,
+        "h": 288
+      }
+    },
+    "animals/great-owl-s0.png": {
+      "frame": {
+        "x": 4,
+        "y": 1072,
+        "w": 288,
+        "h": 288
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 288,
+        "h": 288
+      },
+      "sourceSize": {
+        "w": 288,
+        "h": 288
+      }
+    },
+    "animals/great-owl-s1.png": {
+      "frame": {
+        "x": 296,
+        "y": 1072,
+        "w": 288,
+        "h": 288
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 288,
+        "h": 288
+      },
+      "sourceSize": {
+        "w": 288,
+        "h": 288
+      }
+    },
+    "animals/great-owl-s2.png": {
+      "frame": {
+        "x": 588,
+        "y": 1072,
+        "w": 288,
+        "h": 288
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 288,
+        "h": 288
+      },
+      "sourceSize": {
+        "w": 288,
+        "h": 288
+      }
+    },
+    "animals/great-owl-s3.png": {
+      "frame": {
+        "x": 880,
+        "y": 1072,
+        "w": 288,
+        "h": 288
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 288,
+        "h": 288
+      },
+      "sourceSize": {
+        "w": 288,
+        "h": 288
+      }
+    },
+    "animals/great-owl-s4.png": {
+      "frame": {
+        "x": 1172,
+        "y": 1072,
+        "w": 288,
+        "h": 288
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 288,
+        "h": 288
+      },
+      "sourceSize": {
+        "w": 288,
+        "h": 288
+      }
+    }
+  },
+  "meta": {
+    "image": "icewilde-land-1.webp",
+    "size": {
+      "w": 2048,
+      "h": 1364
+    },
+    "scale": "1"
+  }
+}

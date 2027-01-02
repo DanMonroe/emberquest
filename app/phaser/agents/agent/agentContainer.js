@@ -1,8 +1,12 @@
+import { beginCast } from 'emberquest/utils/guardian-combat';
+import { forestPose } from 'emberquest/utils/silverwood';
+import { entrance, playCreaturePose } from 'emberquest/utils/creature-motion';
 import BasePhaserAgentContainer from "../base-phaser-agent-container";
 import {task} from "ember-concurrency-decorators";
 import {timeout,waitForProperty } from "ember-concurrency";
 import {tracked} from '@glimmer/tracking';
 import {isPresent} from '@ember/utils';
+import { getHDArt, enemyAnimation, whirlpoolAngle } from 'emberquest/utils/agent-art';
 
 export default class AgentContainer extends BasePhaserAgentContainer {
 
@@ -62,8 +66,12 @@ export default class AgentContainer extends BasePhaserAgentContainer {
 
   }
 
-  update() {
+  update(time) {
     this.updateHealthBar();
+    const period=this.hdEnemyArt?.rotationPeriodMs;
+    if (period && Number.isFinite(time)) {
+      this.phaserAgentSprite.setAngle(whirlpoolAngle(time,period));
+    }
   }
 
   // createAnimation(animationConfig) {
@@ -81,31 +89,52 @@ export default class AgentContainer extends BasePhaserAgentContainer {
   // }
 
   setupSprite() {
-    const agentSprite = this.scene.add.sprite(0, 0, this.config.texture || this.ember.constants.SPRITES_TEXTURE);
+    this.hdEnemyArt = this.config.forestSheet ? {key:this.config.forestSheet,frames:[0,1,2,3,4,5],scale:4} : getHDArt(this.scene.textures, this.config, this.ember.debug?.art);
+    const texture = this.hdEnemyArt ? this.hdEnemyArt.key : this.config.texture || this.ember.constants.SPRITES_TEXTURE;
+    const agentSprite = this.scene.add.sprite(0, 0, texture, this.hdEnemyArt?.frames[0]);
     if (this.config.offsets.img) {
       agentSprite.x += this.config.offsets.img.x;
       agentSprite.y += this.config.offsets.img.y;
     }
 
     // console.log('sprite config', this.config)
-    agentSprite.setScale(this.config.scale);
+    agentSprite.setScale(this.config.scale / (this.hdEnemyArt?.scale || 1));
 // debugger;
     this.add(agentSprite);
 
     this.phaserAgentSprite = agentSprite;
+    entrance(this);
+    if (this.hdEnemyArt && !this.hdEnemyArt.rotationPeriodMs &&
+        ['m9','m9-castle','m11'].includes(this.scene.mapname) &&
+        !this.ember.gameManager?.effectPreferences?.reducedMotion) {
+      // Animate only the visual child. Visibility remains inherited from the fog-controlled parent.
+      const aquatic=/sea-serpent|merfolk|kraken|piranha|elemental.wave/.test(this.config.hdArt);
+      const duration=this.ember.debug?.spawnpreview ? 1450 : 650;
+      const y=agentSprite.y, sy=agentSprite.scaleY;
+      agentSprite.setAlpha(0);
+      agentSprite.y+=aquatic?19:-9;
+      agentSprite.scaleY*=aquatic?.32:.82;
+      this.scene.tweens.add({targets:agentSprite,y,scaleY:sy,alpha:1,duration,ease:'Sine.Out'});
+      if (aquatic) {
+        const foam=this.scene.add.ellipse(0,18,56,15).setStrokeStyle(2,0x99faff,.85);
+        this.addAt(foam,0);
+        this.scene.tweens.add({targets:foam,scaleX:1.55,scaleY:1.55,alpha:0,duration,
+          onComplete:()=>foam.destroy()});
+      }
+    }
 
-    if (this.config.animeframes) {
+    if (!this.config.forestSheet && !this.hdEnemyArt?.rotationPeriodMs && this.config.animeframes) {
       if (this.config.animeframes.rest) {
-        this.scene.createAnimation(this.config.animeframes.rest);
+        this.scene.createAnimation(enemyAnimation(this.config.animeframes.rest, this.hdEnemyArt), this.hdEnemyArt ? this.hdEnemyArt.key : undefined);
       }
       if (this.config.animeframes.attack) {
-        this.scene.createAnimation(this.config.animeframes.attack);
+        this.scene.createAnimation(enemyAnimation(this.config.animeframes.attack, this.hdEnemyArt), this.hdEnemyArt ? this.hdEnemyArt.key : undefined);
       }
       if (this.config.animeframes.range) {
-        this.scene.createAnimation(this.config.animeframes.range);
+        this.scene.createAnimation(enemyAnimation(this.config.animeframes.range, this.hdEnemyArt), this.hdEnemyArt ? this.hdEnemyArt.key : undefined);
       }
       if (this.config.animeframes.death) {
-        this.scene.createAnimation(this.config.animeframes.death);
+        this.scene.createAnimation(enemyAnimation(this.config.animeframes.death, this.hdEnemyArt), this.hdEnemyArt ? this.hdEnemyArt.key : undefined);
       }
     }
 
@@ -142,31 +171,34 @@ export default class AgentContainer extends BasePhaserAgentContainer {
   }
 
   playAnimation(key) {
+    // A continuous rotation uses a fixed HD texture, independent of combat animations.
+    if (this.hdEnemyArt?.rotationPeriodMs) return;
     try {
+      if(forestPose(this,key) || playCreaturePose(this,key))return;
       switch (key) {
         case this.ember.constants.ANIMATION.KEY.REST:
           // start playing the rest animation
           if (this.config.animeframes.rest) {
             this.stopAnimation();
-            this.phaserAgentSprite.anims.play(this.config.animeframes.rest.key);
+            this.phaserAgentSprite.anims.play(enemyAnimation(this.config.animeframes.rest, this.hdEnemyArt).key);
           }
           break;
         case this.ember.constants.ANIMATION.KEY.ATTACK:
           if (this.config.animeframes.attack) {
             this.stopAnimation();
-            this.phaserAgentSprite.anims.play(this.config.animeframes.attack.key);
+            this.phaserAgentSprite.anims.play(enemyAnimation(this.config.animeframes.attack, this.hdEnemyArt).key);
           }
           break;
         case this.ember.constants.ANIMATION.KEY.RANGE:
           if (this.config.animeframes.range) {
             this.stopAnimation();
-            this.phaserAgentSprite.anims.play(this.config.animeframes.range.key);
+            this.phaserAgentSprite.anims.play(enemyAnimation(this.config.animeframes.range, this.hdEnemyArt).key);
           }
           break;
         case this.ember.constants.ANIMATION.KEY.DEATH:
           if (this.config.animeframes.death) {
             this.stopAnimation();
-            this.phaserAgentSprite.anims.play(this.config.animeframes.death.key);
+            this.phaserAgentSprite.anims.play(enemyAnimation(this.config.animeframes.death, this.hdEnemyArt).key);
           }
           break;
         default:
@@ -432,12 +464,34 @@ if (true) {  // TODO remove
     maxConcurrency: 1
   })
   *attack() {
+    if(this.sentinelSleeping) {
+      yield timeout(180);
+      return;
+    }
     if (this.ember.gameManager.gamePaused) {
       return;
     }
 
     const equippedMeleeWeapon = this.agent.equippedMeleeWeapon;
     const equippedRangedWeapon = this.agent.equippedRangedWeapon;
+    if(this.config.guardian){
+      const ranged=this.agentState!==this.ember.constants.AGENTSTATE.MELEE;
+      const weapon=ranged?equippedRangedWeapon:equippedMeleeWeapon;
+      if(weapon && this.ember.gameManager.hasEnoughPowerToUseItem(weapon,this.agent)){
+        const cast=beginCast(this);
+        if(cast){
+          try {
+            while(cast.pending())yield timeout(40);
+            cast.resolve(weapon,ranged);
+          } finally {
+            cast.close();
+          }
+          yield timeout(weapon.attackSpeed||this.ember.constants.BASE_ATTACK_TIMEOUT);
+          this.agent.power-=weapon.powerUse||0;
+          return;
+        }
+      }
+    }
     switch (this.agentState) {
       case this.ember.constants.AGENTSTATE.PURSUE:
       case this.ember.constants.AGENTSTATE.MISSILE:
@@ -448,6 +502,7 @@ if (true) {  // TODO remove
         // console.log('agent equippedRangedWeapon', equippedRangedWeapon)
         if (equippedRangedWeapon && this.ember.gameManager.hasEnoughPowerToUseItem(equippedRangedWeapon, this.agent)) {
 
+          this.scene.combatScore?.fight(this);
           const hit = this.ember.gameManager.didAttackHit(equippedRangedWeapon, this.ember.playerContainer.agent, this.agent);
 
           this.playSound(equippedRangedWeapon.audioRanged);
@@ -473,6 +528,7 @@ if (true) {  // TODO remove
             return;
           }
 
+          this.scene.combatScore?.fight(this);
           const hit = this.ember.gameManager.didAttackHit(equippedMeleeWeapon, this.ember.playerContainer.agent, this.agent);
 
           const meleeAttackDamage = hit ? this.agent.attackDamageDuringCombat : 0;

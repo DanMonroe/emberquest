@@ -1,0 +1,412 @@
+{
+  "frames": {
+    "elementals/firewisp/firewisp1.png": {
+      "frame": {
+        "x": 4,
+        "y": 4,
+        "w": 288,
+        "h": 288
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 288,
+        "h": 288
+      },
+      "sourceSize": {
+        "w": 288,
+        "h": 288
+      }
+    },
+    "elementals/firewisp/firewisp-ranged1.png": {
+      "frame": {
+        "x": 296,
+        "y": 4,
+        "w": 288,
+        "h": 288
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 288,
+        "h": 288
+      },
+      "sourceSize": {
+        "w": 288,
+        "h": 288
+      }
+    },
+    "elementals/firewisp/firewisp-ranged2.png": {
+      "frame": {
+        "x": 588,
+        "y": 4,
+        "w": 288,
+        "h": 288
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 288,
+        "h": 288
+      },
+      "sourceSize": {
+        "w": 288,
+        "h": 288
+      }
+    },
+    "elementals/golem/golem1.png": {
+      "frame": {
+        "x": 880,
+        "y": 4,
+        "w": 288,
+        "h": 288
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 288,
+        "h": 288
+      },
+      "sourceSize": {
+        "w": 288,
+        "h": 288
+      }
+    },
+    "elementals/golem/golem2.png": {
+      "frame": {
+        "x": 1172,
+        "y": 4,
+        "w": 288,
+        "h": 288
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 288,
+        "h": 288
+      },
+      "sourceSize": {
+        "w": 288,
+        "h": 288
+      }
+    },
+    "elementals/golem/golem-attack1.png": {
+      "frame": {
+        "x": 1464,
+        "y": 4,
+        "w": 288,
+        "h": 288
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 288,
+        "h": 288
+      },
+      "sourceSize": {
+        "w": 288,
+        "h": 288
+      }
+    },
+    "dog/rabid-hound-attack3.png": {
+      "frame": {
+        "x": 1756,
+        "y": 4,
+        "w": 288,
+        "h": 288
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 288,
+        "h": 288
+      },
+      "sourceSize": {
+        "w": 288,
+        "h": 288
+      }
+    },
+    "dog/rabid-hound-attack1.png": {
+      "frame": {
+        "x": 4,
+        "y": 296,
+        "w": 288,
+        "h": 288
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 288,
+        "h": 288
+      },
+      "sourceSize": {
+        "w": 288,
+        "h": 288
+      }
+    },
+    "dog/rabid-hound-attack2.png": {
+      "frame": {
+        "x": 296,
+        "y": 296,
+        "w": 288,
+        "h": 288
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 288,
+        "h": 288
+      },
+      "sourceSize": {
+        "w": 288,
+        "h": 288
+      }
+    },
+    "mudcrawler/mudcrawler1.png": {
+      "frame": {
+        "x": 588,
+        "y": 296,
+        "w": 288,
+        "h": 288
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 288,
+        "h": 288
+      },
+      "sourceSize": {
+        "w": 288,
+        "h": 288
+      }
+    },
+    "mudcrawler/mudcrawler-attack-1.png": {
+      "frame": {
+        "x": 880,
+        "y": 296,
+        "w": 288,
+        "h": 288
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 288,
+        "h": 288
+      },
+      "sourceSize": {
+        "w": 288,
+        "h": 288
+      }
+    },
+    "mudcrawler/mudcrawler-attack-2.png": {
+      "frame": {
+        "x": 1172,
+        "y": 296,
+        "w": 288,
+        "h": 288
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 288,
+        "h": 288
+      },
+      "sourceSize": {
+        "w": 288,
+        "h": 288
+      }
+    },
+    "mudcrawler/mudcrawler-attack-3.png": {
+      "frame": {
+        "x": 1464,
+        "y": 296,
+        "w": 288,
+        "h": 288
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 288,
+        "h": 288
+      },
+      "sourceSize": {
+        "w": 288,
+        "h": 288
+      }
+    },
+    "mudcrawler/mudcrawler-attack-4.png": {
+      "frame": {
+        "x": 1756,
+        "y": 296,
+        "w": 288,
+        "h": 288
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 288,
+        "h": 288
+      },
+      "sourceSize": {
+        "w": 288,
+        "h": 288
+      }
+    },
+    "mudcrawler/mudcrawler-attack-5.png": {
+      "frame": {
+        "x": 4,
+        "y": 588,
+        "w": 288,
+        "h": 288
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 288,
+        "h": 288
+      },
+      "sourceSize": {
+        "w": 288,
+        "h": 288
+      }
+    },
+    "bugs/myriapod/myriapod-se1.png": {
+      "frame": {
+        "x": 296,
+        "y": 588,
+        "w": 288,
+        "h": 288
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 288,
+        "h": 288
+      },
+      "sourceSize": {
+        "w": 288,
+        "h": 288
+      }
+    },
+    "bugs/myriapod/myriapod-se2.png": {
+      "frame": {
+        "x": 588,
+        "y": 588,
+        "w": 288,
+        "h": 288
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 288,
+        "h": 288
+      },
+      "sourceSize": {
+        "w": 288,
+        "h": 288
+      }
+    },
+    "bugs/myriapod/myriapod-se3.png": {
+      "frame": {
+        "x": 880,
+        "y": 588,
+        "w": 288,
+        "h": 288
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 288,
+        "h": 288
+      },
+      "sourceSize": {
+        "w": 288,
+        "h": 288
+      }
+    },
+    "bugs/myriapod/myriapod-attack1.png": {
+      "frame": {
+        "x": 1172,
+        "y": 588,
+        "w": 288,
+        "h": 288
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 288,
+        "h": 288
+      },
+      "sourceSize": {
+        "w": 288,
+        "h": 288
+      }
+    },
+    "bugs/myriapod/myriapod-attack2.png": {
+      "frame": {
+        "x": 1464,
+        "y": 588,
+        "w": 288,
+        "h": 288
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 288,
+        "h": 288
+      },
+      "sourceSize": {
+        "w": 288,
+        "h": 288
+      }
+    }
+  },
+  "meta": {
+    "image": "catchup-volcanic.webp",
+    "size": {
+      "w": 2048,
+      "h": 880
+    },
+    "scale": "1"
+  }
+}

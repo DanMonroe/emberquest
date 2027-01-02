@@ -4,6 +4,7 @@ import {action} from '@ember/object';
 import {inject as service} from '@ember/service';
 import { timeout } from 'ember-concurrency';
 import { restartableTask } from 'ember-concurrency-decorators';
+import { EFFECT_KEYS, setAllEffects } from 'emberquest/utils/effect-preferences';
 
 export default class ConfigDialogComponent extends Component {
   tagName = '';
@@ -17,6 +18,24 @@ export default class ConfigDialogComponent extends Component {
   @tracked musicVolume = this.gameManager.musicEffectsVolume * 100;
 
   @tracked faqList = [];
+
+  get effectOptions() {
+    const prefs = this.gameManager.effectPreferences;
+    const labels = {water: 'Water and fountains', foliage: 'Foliage', fire: 'Flames and embers', lighting: 'Dynamic lighting and shadows'};
+    return EFFECT_KEYS.map(key => ({key, label: labels[key], enabled: prefs[key]}));
+  }
+
+  @action
+  async setEffect(key, event) {
+    this.gameManager.effectPreferences = {...this.gameManager.effectPreferences, [key]: event.target.checked};
+    await this.game.saveSettingsData();
+  }
+
+  @action
+  async setEffects(enabled) {
+    this.gameManager.effectPreferences = setAllEffects(enabled);
+    await this.game.saveSettingsData();
+  }
 
   @tracked fixCommand = '';
 
@@ -36,7 +55,7 @@ export default class ConfigDialogComponent extends Component {
     this.faqList.push({
       id: faqId++,
       title: 'My Avatar is stuck and can\'t move!  What can I do?',
-      content: 'Try refreshing your browser so the game will reload.  If that doesn\'t help, try following the tips in the \'Self Help\' tab on the left side of this dialog.'
+      content: 'Try refreshing your browser so the game will reload.  If that doesn\'t help, try following the tips in the \'Self Help\' tab at the top of this dialog.'
     });
     this.faqList.push({
       id: faqId++,
@@ -88,34 +107,17 @@ export default class ConfigDialogComponent extends Component {
   }
 
   get leftNavItems() {
-    let leftNavItems = [
-      {
-        text: 'Settings',
-        clazz: 'settings'
-      },
-      {
-        text: 'Help',
-        clazz: 'help'
-      },
-      {
-        text: 'FAQ',
-        clazz: 'faq'
-      },
-      {
-        text: 'Credits',
-        clazz: 'credits'
-      }
+    return [
+      {text:'Settings', clazz:'settings'},
+      {text:'Help', clazz:'help'},
+      {text:'FAQ', clazz:'faq'},
+      {text:'Self Help', clazz:'selfhelp'}
     ];
+  }
 
-    if (true || this.game.debug.selfhelp) {
-      leftNavItems.push(
-        {
-          text: 'Self Help',
-          clazz: 'selfhelp'
-        }
-      );
-    }
-    return leftNavItems;
+  @action
+  resetScroll(element) {
+    element.scrollTop = 0;
   }
 
   @action

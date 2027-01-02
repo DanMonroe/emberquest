@@ -116,101 +116,6 @@ $gc-blue: #048bb4;
 $gc-red: #fe5a02;
 $gc-black: #000;
 
-$color-0: #E9A129;	// Main Primary color */
-$color-1: #FFCE7D;
-$color-2: #F9BB53;
-$color-3: #C07E0F;
-$color-4: #995F00;
-
-@keyframes colorAnimation {
-  0% {
-    background-image:
-      linear-gradient(to right, $color-0, $color-1, $color-2, $color-3, $color-4);
-  }
-  20% {
-    background-image:
-      linear-gradient(to right, $color-1, $color-2, $color-3, $color-4, $color-0);
-  }
-  40% {
-    background-image:
-      linear-gradient(to right, $color-2, $color-3, $color-4, $color-0, $color-1);
-  }
-  60% {
-    background-image:
-      linear-gradient(to right, $color-3, $color-4, $color-0, $color-1, $color-2);
-  }
-  80% {
-    background-image:
-      linear-gradient(to right, $color-4, $color-0, $color-1, $color-2, $color-3);
-  }
-}
-
-
-.loading-scene {
-
-  .background {
-    position: fixed;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    width: 100vw;
-    height: 100vh;
-    //width: 85vw;
-    //height: 75vh;
-    background-size: cover;
-    background: url(/images/backgrounds/loading_background_blank.png) center center;
-    background-repeat: no-repeat;
-
-    .container {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      height: 100vh;
-
-      .dialog {
-        position: relative;
-        vertical-align: middle;
-        img {
-          text-align:center;
-          display:block;
-        }
-        .progress-container {
-          position: absolute;
-          top: 221px;
-          left: 100px;
-          width: 246px;
-          .progress-bar {
-            height: 18px;
-            background-image: linear-gradient(to right, $color-0, $color-1, $color-2, $color-3, $color-4);
-            transition: 0.4s linear;
-            transition-property: width, background-color;
-          }
-
-          .progress-infinite .progress-bar {
-            width: 100%;
-            background-image: linear-gradient(to right, $color-0, $color-1, $color-2, $color-3, $color-4);
-            animation: colorAnimation 4s infinite;
-          }
-
-        }
-        .quote-container {
-          position: absolute;
-          color: #6f4300;
-          font-size: 1.1em;
-          top: 281px;
-          left: 48px;
-          height: 4em;
-          .quote {
-            width: 380px;
-          }
-        }
-      }
-    }
-  }
-}
-
-
-
 // From ember-promise-modals
 .epm-scrolling-disabled {
   overflow: hidden;
@@ -239,7 +144,7 @@ body {
   height: 100vh;
   margin: 0;
   padding: 0;
-  //background: #22454f url(/images/backgrounds/portal-background.png);
+
   font-family: "Open Sans Condensed", "Helvetica Neue", Helvetica, Arial, sans-serif;
 }
 
@@ -326,7 +231,8 @@ a {
 }
 
 .play, .game, .landing {
-  background: #22454f url(/images/backgrounds/portal-background.png);
+  background:#0c1621 url('/images/vistas/realm.webp') center / cover fixed;
+  background-size:cover;
 }
 
 .landing {
@@ -2697,42 +2603,21 @@ button {
   }
 }
 
-.instructions-wrapper-top {
-  background: transparent url("/images/backgrounds/background_plank_top.png") no-repeat center;
-  width: 720px;
-  height: 75px;
-  padding: 0;
-  border: 0;
-  background-size: 720px 75px;
-  margin: 0 auto;
+.instructions-wrapper-top,.instructions-wrapper-bottom { display:none; }
+.landing {
+  min-height:100vh; padding:24px 0; box-sizing:border-box;
+  background-image:linear-gradient(#070f1955,#050e19bf),url('/images/vistas/realm.webp');
+  p.intro { margin:22px auto; max-width:90%; white-space:normal; overflow-wrap:anywhere;
+    font:clamp(16px,2vw,24px)/1.45 Georgia,serif; text-shadow:0 2px 5px #000; }
+  img.logo { width:min(580px,78vw); }
+  a { color:#ffda89; }
 }
 .instructions-wrapper-middle {
-  background: transparent url("/images/backgrounds/background_plank_middle.png") center;
-  width: 640px;
-  padding: 1px 40px;
-  border: 0;
-  background-size: contain;
-  resize: both;
-  margin: 0 auto;
-  .instructions {
-    margin-top: -60px;
-    color: #333;
-    p.p1 {
-      font-size: 1.4em;
-    }
-    .btn {
-      margin-left: 0;
-    }
-  }
-}
-.instructions-wrapper-bottom {
-  background: transparent url("/images/backgrounds/background_plank_bottom.png") no-repeat center;
-  width: 720px;
-  height: 75px;
-  padding: 0;
-  border: 0;
-  background-size: 720px 75px;
-  margin: 0 auto;
+  width:min(720px,94vw); box-sizing:border-box; margin:auto; padding:clamp(18px,4vw,42px);
+  background:radial-gradient(ellipse,#fff1ce,#e5c18d); border:5px ridge #ae7f40;
+  border-radius:14px; box-shadow:0 15px 35px #0009;
+  .instructions { margin:0; color:#352410; line-height:1.5; overflow-wrap:anywhere;
+    img { max-width:100%; } a { color:#754418; } }
 }
 
 .instructions {
@@ -3484,3 +3369,591 @@ button {
 .text-center {
   text-align: center;
 }
+
+// Touch UI is intentionally separate from the existing desktop toolbar.
+.touch-controls { display: none; }
+#gameContainer canvas { touch-action: none; }
+
+@media (pointer: coarse), (max-width: 700px) {
+  .game {
+    height: 100vh;
+    height: 100dvh;
+  }
+  .game .header {
+    box-sizing: border-box;
+    margin: 0;
+    height: auto;
+    padding: max(4px, env(safe-area-inset-top)) max(6px, env(safe-area-inset-right)) 6px max(6px, env(safe-area-inset-left));
+  }
+  .game .header > .logo { display: none; }
+  .game .game-controls {
+    position: static;
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    align-items: center;
+    justify-items: center;
+    gap: 4px;
+    min-height: 0;
+    .mapDisplayName {
+      grid-column: span 3;
+      font-size: clamp(15px, 4vw, 21px);
+      margin: 0;
+      text-align: center;
+      white-space: normal;
+      line-height: 1.1;
+    }
+    .xp-wrapper {
+      grid-column: span 3;
+      display: flex;
+      align-items: center;
+      min-width: 0;
+      margin: 0;
+      .xp { width: 25px; height: 24px; }
+      .xp-bar {
+        font-size: 15px;
+        .xp-bar-outer { width: 64px; height: 14px; }
+        .xp-bar-percent { font-size: 11px; }
+      }
+    }
+    .gem-wrapper {
+      grid-column: span 2;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      .gem { width: 22px; height: 22px; }
+      .gems-count { margin: 0 0 0 2px; top: 0; font-size: 18px; }
+    }
+    .btn {
+      margin: 0;
+      width: 40px;
+      height: 40px;
+      touch-action: none;
+    }
+    .btn.empty.zoom { margin: 0; }
+  }
+  .game .board { width: 100%; height: auto; }
+  .touch-controls {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    display: block;
+    z-index: 3;
+  }
+  .touch-pad {
+    position: absolute;
+    bottom: max(12px, env(safe-area-inset-bottom));
+    left: max(10px, env(safe-area-inset-left));
+    width: 164px;
+    height: 164px;
+    display: grid;
+    grid-template: repeat(3, 1fr) / repeat(3, 1fr);
+    gap: 4px;
+    border-radius: 50%;
+    background: rgba(13, 19, 25, .64);
+    padding: 5px;
+    box-sizing: border-box;
+    user-select: none;
+    -webkit-user-select: none;
+    button {
+      pointer-events: auto;
+      touch-action: none;
+      -webkit-tap-highlight-color: transparent;
+      background: linear-gradient(145deg, rgba(84, 74, 56, .95), rgba(35, 32, 29, .95));
+      border: 2px solid #a78c55;
+      border-radius: 13px;
+      box-shadow: inset 0 1px 0 #d0b58055, 0 2px 4px #000a;
+      color: #f5d99b;
+      font-size: 29px;
+      line-height: 1;
+      padding: 0;
+      .pad-arrow { display: inline-block; }
+      &.move-Q .pad-arrow { transform: rotate(-45deg); }
+      &.move-E .pad-arrow { transform: rotate(45deg); }
+      &.move-A .pad-arrow { transform: rotate(-135deg); }
+      &.move-D .pad-arrow { transform: rotate(135deg); }
+      &.move-S .pad-arrow { transform: rotate(180deg); }
+      &.pressed, &:active { background: #99713b; color: white; }
+      &.move-W { grid-area: 1 / 2; }
+      &.move-Q { grid-area: 1 / 1; transform: translateY(23px); }
+      &.move-E { grid-area: 1 / 3; transform: translateY(23px); }
+      &.move-A { grid-area: 3 / 1; transform: translateY(-23px); }
+      &.move-D { grid-area: 3 / 3; transform: translateY(-23px); }
+      &.move-S { grid-area: 3 / 2; }
+    }
+  }
+  .touch-pad-toggle {
+    pointer-events: auto;
+    position: absolute;
+    bottom: max(12px, env(safe-area-inset-bottom));
+    right: max(12px, env(safe-area-inset-right));
+    touch-action: manipulation;
+    color: #f5d99b;
+    background: #231d16e8;
+    border: 1px solid #a78c55;
+    border-radius: 8px;
+    padding: 10px;
+    font-size: 15px;
+    min-height: 44px;
+  }
+
+  // Make the initial consent prompt usable without panning a desktop-sized modal.
+  .game .epm-modal-container.gameMessages .epm-modal,
+  .game .epm-modal-container.config .epm-modal,
+  .game .epm-modal-container.caches .epm-modal {
+    top: 50%;
+    max-width: calc(100vw - 16px);
+    max-height: calc(100dvh - 16px);
+    overflow: auto;
+    border-radius: 12px;
+  }
+  .game .gameMessagesDialog, .game .cachesDialog, .game .configDialog {
+    box-sizing: border-box;
+    background: #e9ddbb;
+    color: #30271e;
+    border: 3px solid #8c7148;
+    border-radius: 12px;
+    width: min(94vw, 680px);
+    height: auto;
+    max-height: calc(100dvh - 20px);
+    overflow: auto;
+    padding: 16px;
+    h2.title {
+      position: static;
+      font-size: 23px;
+      color: #52351b;
+      text-shadow: none;
+      margin: 0 32px 12px 0;
+    }
+    .close-btn-x { top: 4px; right: 8px; left: auto; color: #52351b; }
+    .messages-body, .caches-body, .body {
+      position: relative;
+      inset: auto;
+      width: 100%;
+      height: auto;
+      overflow: visible;
+      .pane { height: auto; }
+      .scroll { position: static; overflow: visible; }
+      .empty { font-size: 16px; padding: 4px; }
+      .wrapper { padding: 4px 0; }
+      img { max-width: 100%; height: auto; }
+    }
+    .footer {
+      position: static;
+      width: auto;
+      height: auto;
+      margin-top: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      button { position: static; min-width: 112px; }
+    }
+    .left-nav {
+      position: static;
+      width: auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2px;
+      margin: 8px 22px 8px 0;
+      button { width: auto; min-width: 60px; }
+    }
+    .cache .content .cacheInfo { margin-left: 4px; }
+    .cache .title { padding: 10px 30px 10px 8px; }
+    .cache .gccode, .cache .name { float: none; font-size: 16px; margin: 2px; }
+    .cache .more { display: none; }
+    .cache .toggle:checked + .title + .content { max-height: none; }
+  }
+  .game .epm-modal-container.inventory .epm-modal,
+  .game .epm-modal-container.victory .epm-modal,
+  .game .epm-modal-container.death .epm-modal {
+    top: 50%;
+    max-width: calc(100vw - 16px);
+    max-height: calc(100dvh - 16px);
+    overflow: auto;
+  }
+  .elsewhere-modal-container { height: 100dvh; }
+  .elsewhere-modal-dialog { max-width: calc(100vw - 20px); max-height: calc(100dvh - 20px); overflow: auto; }
+}
+@media (pointer: coarse) and (orientation: landscape) and (min-width: 600px) {
+  .game .game-controls {
+    grid-template-columns: minmax(90px, 1fr) minmax(100px, 1fr) 64px repeat(8, 40px);
+    .mapDisplayName, .xp-wrapper, .gem-wrapper { grid-column: span 1; }
+  }
+  .touch-pad { width: 150px; height: 150px; }
+}
+
+// Phone gameplay is landscape-first. The portrait notice sits above all dialogs
+// without destroying the active scene or dismissing a pending reward.
+.rotate-phone {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  background: #132832;
+  color: #f4dfb3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 28px;
+  box-sizing: border-box;
+  text-align: center;
+  img { width: min(82vw, 300px); margin-bottom: 35px; }
+  h2 { margin: 20px 0 6px; font-size: 30px; }
+  p { font-size: 18px; max-width: 300px; line-height: 1.5; }
+  .rotate-device {
+    width: 90px;
+    height: 54px;
+    border-radius: 9px;
+    border: 3px solid #e2b56b;
+    position: relative;
+    transform: rotate(-12deg);
+    span { position: absolute; top: 16px; bottom: 16px; right: 4px; border-left: 2px solid #e2b56b; }
+    &:before { content: ''; position: absolute; inset: 5px 10px 5px 5px; border: 1px solid #e2b56b88; border-radius: 3px; }
+  }
+}
+.mobile-inventory-title { display: none; }
+.inventory-scroll-content { display: contents; }
+
+// Bound modal chrome to the safe viewport, with a dedicated scrolling region.
+// Keep the action row out of the scroller, not below the scrollable content.
+@media (pointer: coarse), (max-width: 700px) {
+  .game, .elsewhere-modal-container {
+    --eq-modal-width: calc(100vw - max(10px, env(safe-area-inset-left)) - max(10px, env(safe-area-inset-right)));
+    --eq-modal-height: calc(100vh - max(10px, env(safe-area-inset-top)) - max(10px, env(safe-area-inset-bottom)));
+    --eq-modal-height: calc(100dvh - max(10px, env(safe-area-inset-top)) - max(10px, env(safe-area-inset-bottom)));
+  }
+  .game .epm-modal-container .epm-modal {
+    top: 50% !important;
+    left: 50% !important;
+    transform: translate(-50%, -50%);
+    box-sizing: border-box;
+    width: max-content;
+    max-width: var(--eq-modal-width);
+    max-height: var(--eq-modal-height);
+    overflow: hidden;
+    border-radius: 12px;
+  }
+
+  .game .gameMessagesDialog, .game .cachesDialog, .game .configDialog,
+  .game .chestDialog, .game .inventoryDialog {
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    width: min(var(--eq-modal-width), 700px);
+    max-width: 100%;
+    height: auto;
+    max-height: var(--eq-modal-height);
+    min-height: 0;
+    background: #e9ddbb;
+    color: #30271e;
+    border: 2px solid #8c7148;
+    border-radius: 12px;
+    padding: 10px 14px;
+    overflow: hidden;
+    h2.title { flex: 0 0 auto; margin: 0 38px 6px 0; }
+    .close-btn-x { z-index: 6; width: 36px; height: 36px; line-height: 36px; text-align: center; padding: 0; top: 4px; right: 6px; left: auto; }
+    .messages-body, .caches-body, .body {
+      flex: 1 1 auto;
+      min-height: 0;
+      min-width: 0;
+      width: 100%;
+      overflow: auto;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+      .pane { padding: 0; }
+      .scroll { overflow: visible; }
+    }
+    .footer, .chest-footer {
+      flex: 0 0 auto;
+      padding: 6px 0 0;
+      margin-top: 6px;
+      background: #e9ddbb;
+      border-top: 1px solid #8c714866;
+      button { min-height: 42px; }
+    }
+    .left-nav {
+      flex: 0 0 auto;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      overflow-y: hidden;
+      margin: 0 40px 6px 0;
+      gap: 5px;
+      .btn, .btn.active {
+        flex: 0 0 auto;
+        width: auto;
+        min-width: 62px;
+        height: 38px;
+        border-radius: 5px;
+        padding: 0 10px;
+        background: #624c35;
+        span { float: none; font-size: 14px; color: #f4dfb3; padding: 0; line-height: 1; margin: 0; }
+        img { width: 25px; height: 25px; margin: 0 4px 0 0; object-fit: contain; }
+        &.active { background: #2e5360; }
+      }
+    }
+    .cache .content .cacheInfo .coords .terrainDifficulty { float: none; display: block; margin: 0; }
+  }
+  .game .chestDialog {
+    width: min(var(--eq-modal-width), 610px);
+    font-size: 16px;
+    img.closedChest { display: none; }
+    .chest-body { flex: 1 1 auto; overflow: auto; min-height: 0; display: block; padding: 0 4px; }
+    h1 { font-size: 24px; margin: 0 0 8px; }
+    .chestInventory { margin-top: 8px; }
+    .chest-footer { padding: 6px 0 0; }
+  }
+
+  .game .inventoryDialog {
+    width: min(var(--eq-modal-width), 850px);
+    .mobile-inventory-title {
+      display: flex;
+      flex: 0 0 auto;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 6px;
+      font-size: 21px;
+      span { font-size: 16px; }
+    }
+    .inventory-scroll-content {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr);
+      align-content: start;
+      gap: 8px;
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow: auto;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+    }
+    .title.title-text, .player-gems, .close-btn-x { display: none; }
+    .left-nav {
+      position: relative;
+      inset: auto;
+      display: flex;
+      align-items: center;
+      box-sizing: border-box;
+      width: 100%;
+      min-height: 38px;
+      flex: 0 0 auto;
+      margin: 0 0 6px;
+      z-index: 1;
+    }
+    .inventory-list {
+      position: relative;
+      inset: auto;
+      height: auto;
+      width: auto;
+      min-width: 0;
+      overflow: hidden;
+      .pane {
+        position: relative;
+        padding: 0;
+        height: auto;
+        .scroll { position: static; display: flex; flex-wrap: wrap; overflow: visible; }
+        .doll { position: relative; width: 426px; height: 410px; zoom: .68; margin: 0 auto; }
+        .item { flex: 0 0 auto; float: none; max-width: 100%; box-sizing: content-box; }
+      }
+    }
+    .item-details-view {
+      position: static;
+      min-width: 0;
+      .item-title { position: static; width: auto; height: auto; }
+      .item-details-body {
+        position: relative;
+        inset: auto;
+        width: auto;
+        height: auto;
+        .pane { padding: 0; height: auto; }
+        .scroll { position: static; overflow: visible; }
+        .item-description .worldmap { max-width: 100%; }
+      }
+      .stats-container {
+        position: static;
+        width: auto;
+        height: auto;
+        margin: 0;
+        transform: none;
+        background: #624c35;
+        color: white;
+        border-radius: 7px;
+        padding: 10px;
+        .stats { transform: none; padding: 0; }
+      }
+    }
+    .close-btn-big {
+      position: static;
+      flex: 0 0 auto;
+      align-self: center;
+      min-height: 42px;
+      min-width: min(240px, 100%);
+      margin: 6px 0 0;
+      padding: 7px 16px;
+    }
+  }
+  .elsewhere-modal-container {
+    box-sizing: border-box;
+    height: 100vh;
+    height: 100dvh;
+    position: fixed;
+    inset: 0;
+    z-index: 1500;
+    padding: 10px max(10px, env(safe-area-inset-right)) 10px max(10px, env(safe-area-inset-left));
+    .elsewhere-modal-dialog {
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+      width: min(440px, var(--eq-modal-width));
+      max-width: var(--eq-modal-width);
+      max-height: var(--eq-modal-height);
+      padding: 10px 14px;
+      overflow: hidden;
+      background: #e9ddbb;
+      color: #30271e;
+      border: 2px solid #8c7148;
+      .confirmation-dialog { display: flex; flex-direction: column; min-height: 0; max-height: 100%; }
+      .content { min-height: 0; overflow: auto; overscroll-behavior: contain; }
+      h3 { white-space: normal; margin: 0 0 6px; }
+      .confirmfooter { flex: 0 0 auto; padding-top: 4px; text-align: center; button { min-height: 42px; margin-top: 4px; } }
+      img { max-width: 100%; height: auto; }
+    }
+    &.worldmap-large .elsewhere-modal-dialog { width: min(680px, var(--eq-modal-width)); }
+  }
+  .game .victoryDialog, .game .deathDialog {
+    width: min(650px, var(--eq-modal-width));
+    max-height: var(--eq-modal-height);
+    box-sizing: border-box;
+    background: #e9ddbb;
+    color: #30271e;
+    border: 2px solid #8c7148;
+    border-radius: 12px;
+    padding: 10px;
+    .background_wrapper { width: auto; border: 0; background: none; }
+    .modal-content { display: flex; flex-direction: column; margin: 0; max-height: calc(var(--eq-modal-height) - 24px); }
+    .modal-header { position: static; width: auto; height: auto; flex: 0 0 auto; text-align: center; img { max-height: 52px; max-width: 100%; } }
+    .modal-header #victory-header { background: none; }
+    .modal-header #victory-header #victory-title { margin: 0; }
+    .modal-body, .death .modal-body {
+      flex: 1 1 auto;
+      overflow: auto;
+      min-height: 0;
+      height: auto;
+      margin: 0;
+      padding: 4px;
+    }
+    .death img.death { position: static; }
+    .death .modal-body .message-wrapper { display: block; position: static; width: auto; height: auto; }
+    .death .modal-body .message-wrapper .paper { background: none; .message { font-size: 22px; margin: 4px; } }
+    .modal-footer { position: static; flex: 0 0 auto; margin: 0; display: flex; justify-content: center; padding: 6px; }
+    .next-level-buttons { position: static; margin: 0; }
+  }
+}
+
+
+// Castle cosmetic preferences share the existing responsive settings pane.
+.configDialog .visual-effects {
+  margin: 1rem 0;
+  padding-top: 0.75rem;
+  border-top: 1px solid rgba(64, 43, 24, 0.35);
+  .effect-presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 0.5rem 0;
+  }
+  .effect-option {
+    display: flex;
+    align-items: center;
+    min-height: 40px;
+    gap: 0.65rem;
+    cursor: pointer;
+    input { width: 20px; height: 20px; flex: none; margin: 0; accent-color: #976a22; }
+  }
+}
+
+// Reporting uses the existing paused-game modal, with an independent compact layout.
+.game .header .mapDisplayName.report-location {
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  padding: 0 3px;
+  background: transparent;
+  cursor: pointer;
+  min-width: 0;
+  max-width: 100%;
+  line-height: 1;
+  .report-location-label {
+    font: 600 11px/1.25 "Open Sans", sans-serif;
+    font-variant: normal;
+    color: #ecd69e;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  &:focus-visible { outline: 2px solid #ecd69e; outline-offset: 2px; }
+}
+.game .epm-modal-container.issueReport .epm-modal {
+  top: 50%;
+  max-width: calc(100vw - 16px);
+  max-height: calc(100dvh - 16px);
+}
+.issue-report-dialog {
+  box-sizing: border-box;
+  width: min(580px, calc(100vw - 24px));
+  max-height: min(560px, calc(100vh - 28px));
+  max-height: min(560px, calc(100dvh - 28px));
+  display: flex;
+  flex-direction: column;
+  background: #e9ddbb;
+  color: #30271e;
+  border: 2px solid #8c7148;
+  border-radius: 12px;
+  padding: 10px 16px;
+  text-align: left;
+  font-size: 15px;
+  .issue-report-header, .issue-report-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  h2 { font-size: 22px; color: #52351b; margin: 0; }
+  .issue-close {
+    background: none; border: none; color: #52351b;
+    font-size: 28px; min-width: 42px; min-height: 42px; cursor: pointer;
+  }
+  .issue-report-body {
+    overflow: auto; min-height: 0; overscroll-behavior: contain;
+    p { margin: 5px 0; }
+    label { display: block; font-weight: 600; margin-top: 7px; }
+    textarea {
+      box-sizing: border-box; width: 100%; padding: 6px;
+      border: 1px solid #a38b59; border-radius: 4px;
+      background: #fff9e7; color: #30271e; font-size: 16px;
+      resize: vertical;
+    }
+    #issue-report-text { font-family: monospace; font-size: 13px; }
+    .issue-report-status:empty { display: none; }
+    .issue-report-status { font-weight: 600; }
+  }
+  .issue-report-footer {
+    justify-content: flex-end; flex-wrap: wrap; padding-top: 6px;
+    border-top: 1px solid #a38b5977;
+    button { min-height: 42px; }
+  }
+}
+
+// High-resolution source icons retain the logical detail-panel footprint.
+.inventoryDialog .item-details-view .item-details-body .item-container {
+  img[src^="/images/items/hd/"] {
+    width: 120px;
+    height: 120px;
+    object-fit: contain;
+  }
+}
+
+@import 'forge-journal';
+
+@import 'realm-loading';
+
+@import 'quest-gate';

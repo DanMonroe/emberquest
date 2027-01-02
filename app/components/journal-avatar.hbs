@@ -1,0 +1,33 @@
+<svg class="journal-avatar" viewBox="0 -40 400 640" role="img" aria-label={{@label}}>
+  {{#each @look.back as |part|}}
+    <image href={{part.src}} x={{part.x}} y={{part.y}} width={{part.width}} height={{part.height}} transform={{part.transform}} preserveAspectRatio="none"></image>
+  {{/each}}
+  {{#each @look.layers as |layer|}}
+    <svg data-magic={{layer.aura}} x={{layer.x}} y={{layer.y}} width={{layer.width}} height={{layer.height}} overflow="hidden">
+      <image filter={{layer.filter}} href={{layer.src}} x={{layer.dx}} y={{layer.dy}} width="300" height="600"></image>
+    </svg>
+  {{/each}}
+  {{#each @look.front as |part|}}
+    <g transform={{part.transform}} data-magic={{part.aura}}>
+      <svg class={{part.cut}} x={{part.x}} y={{part.y}} width={{part.width}} height={{part.height}} viewBox={{part.view}} preserveAspectRatio="none" overflow="hidden">
+        <image href={{part.src}} width="120" height="120" preserveAspectRatio="none"></image>
+      </svg>
+    </g>
+  {{/each}}
+  {{#if @look.hat}}
+    <image href={{@look.hat.src}} x={{@look.hat.x}} y={{@look.hat.y}} width={{@look.hat.width}} height={{@look.hat.height}}></image>
+  {{/if}}
+  {{#if @look.shield}}
+    <image href={{@look.shield.src}} x={{@look.shield.x}} y={{@look.shield.y}} width={{@look.shield.width}} height={{@look.shield.height}}></image>
+  {{/if}}
+  {{#if @look.weapon}}
+    <image data-magic={{@look.weapon.aura}} href={{@look.weapon.src}} x={{@look.weapon.x}} y={{@look.weapon.y}} width={{@look.weapon.width}} height={{@look.weapon.height}} transform={{@look.weapon.transform}}></image>
+    {{! Keep the crop on a plain nested viewport. A percentage clip path here can repaint the torso over the weapon. }}
+    <svg x={{@look.weapon.fist.x}} y="284" width="26" height="23" overflow="hidden">
+      <image href={{@look.weapon.fist.src}} x={{@look.weapon.fist.dx}} y={{@look.weapon.fist.dy}} width={{@look.weapon.fist.width}} height={{@look.weapon.fist.height}} preserveAspectRatio="none"></image>
+    </svg>
+  {{/if}}
+  {{#if @look.ring}}
+    <image href={{@look.ring.src}} x={{@look.ring.x}} y={{@look.ring.y}} width="10" height="10"></image>
+  {{/if}}
+</svg>

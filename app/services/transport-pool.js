@@ -46,6 +46,7 @@ export default class TransportPoolService extends Service {
     this.transportpool.set('intro3_1',
       Object.assign(Object.assign({}, this.baseTransport), {
         id: 1,
+        hdArt: 'hd-cutter',
         // texture: 'cutter',
         scale: 1.2,
         animeframes: {
@@ -58,6 +59,7 @@ export default class TransportPoolService extends Service {
     this.transportpool.set('m1_1',
       Object.assign(Object.assign({}, this.baseTransport), {
         id: 101,
+        hdArt: 'hd-ship-frigate',
         scale: 1.2,
         animeframes: {
           rest: {key: 'm1_1-rest', prefix: 'ships/frigate', start: 1, end: 1}
@@ -67,6 +69,7 @@ export default class TransportPoolService extends Service {
     this.transportpool.set('m1_2',
       Object.assign(Object.assign({}, this.baseTransport), {
         id: 102,
+        hdArt: 'hd-ship-frigate',
         scale: 1.2,
         animeframes: {
           rest: {key: 'm1-2-rest', prefix: 'ships/frigate', start: 1, end: 1}
@@ -80,6 +83,7 @@ export default class TransportPoolService extends Service {
     this.transportpool.set('m2_1',
       Object.assign(Object.assign({}, this.baseTransport), {
         id: 201,
+        hdArt: 'hd-ship-caravel',
         scale: 1.2,
         speed: 200,
         animeframes: {
@@ -91,6 +95,7 @@ export default class TransportPoolService extends Service {
     this.transportpool.set('m2_2',
       Object.assign(Object.assign({}, this.baseTransport), {
         id: 202,
+        hdArt: 'hd-ship-galleon',
         scale: 1.5,
         // speed: 350,
         animeframes: {
@@ -102,6 +107,7 @@ export default class TransportPoolService extends Service {
     this.transportpool.set('m5_1',
       Object.assign(Object.assign({}, this.baseTransport), {
         id: 501,
+        hdArt: 'hd-ship-sailboat',
         scale: 1.2,
         animeframes: {
           rest: {key: 'm5_1-rest', prefix: 'ships/sailboat', start: 1, end: 1}
@@ -113,6 +119,7 @@ export default class TransportPoolService extends Service {
     this.transportpool.set('m5_2',
       Object.assign(Object.assign({}, this.baseTransport), {
         id: 502,
+        hdArt: 'hd-ship-corvette',
         scale: 1.2,
         speed: 200,
         animeframes: {
@@ -125,6 +132,7 @@ export default class TransportPoolService extends Service {
     this.transportpool.set('m9_1',
       Object.assign(Object.assign({}, this.baseTransport), {
         id: 901,
+        hdArt: 'hd-ship-galley',
         scale: 1.2,
         animeframes: {
           rest: {key: 'm9_1-rest', prefix: 'ships/galley', start: 1, end: 1}
@@ -136,6 +144,7 @@ export default class TransportPoolService extends Service {
     this.transportpool.set('m9_2',
       Object.assign(Object.assign({}, this.baseTransport), {
         id: 902,
+        hdArt: 'hd-ship-frigate',
         scale: 1.2,
         animeframes: {
           rest: {key: 'm9-2-rest', prefix: 'ships/frigate', start: 1, end: 1}
@@ -148,6 +157,7 @@ export default class TransportPoolService extends Service {
     this.transportpool.set('m10_1',
       Object.assign(Object.assign({}, this.baseTransport), {
         id: 1001,
+        hdArt: 'hd-ship-galley',
         scale: 1.2,
         animeframes: {
           rest: {key: 'm10_1-rest', prefix: 'ships/galley', start: 1, end: 1}
@@ -159,6 +169,7 @@ export default class TransportPoolService extends Service {
     this.transportpool.set('m10_2',
       Object.assign(Object.assign({}, this.baseTransport), {
         id: 1002,
+        hdArt: 'hd-ship-galleon',
         scale: 1.2,
         animeframes: {
           rest: {key: 'm10-2-rest', prefix: 'ships/galleon', start: 1, end: 1}
@@ -171,6 +182,7 @@ export default class TransportPoolService extends Service {
     this.transportpool.set('m11_1',
       Object.assign(Object.assign({}, this.baseTransport), {
         id: 1101,
+        hdArt: 'hd-ship-gunboat',
         scale: 1.2,
         animeframes: {
           rest: {key: 'm11_1-rest', prefix: 'ships/gunboat', start: 1, end: 1}
@@ -182,6 +194,7 @@ export default class TransportPoolService extends Service {
     this.transportpool.set('m11_2',
       Object.assign(Object.assign({}, this.baseTransport), {
         id: 1102,
+        hdArt: 'hd-ship-boat',
         scale: 1.2,
         speed: 90,
         animeframes: {
@@ -195,6 +208,7 @@ export default class TransportPoolService extends Service {
     this.transportpool.set('m12_1',
       Object.assign(Object.assign({}, this.baseTransport), {
         id: 1201,
+        hdArt: 'hd-ship-swampboat',
         scale: 1.2,
         animeframes: {
           rest: {key: 'm12_1-rest', prefix: 'ships/swampboat', start: 1, end: 1}
@@ -205,6 +219,7 @@ export default class TransportPoolService extends Service {
     this.transportpool.set('m12_2',
       Object.assign(Object.assign({}, this.baseTransport), {
         id: 1202,
+        hdArt: 'hd-ship-frigate',
         scale: 1.2,
         animeframes: {
           rest: {key: 'm12_2-rest', prefix: 'ships/frigate', start: 1, end: 1}
@@ -215,6 +230,7 @@ export default class TransportPoolService extends Service {
     this.transportpool.set('m12_3',
       Object.assign(Object.assign({}, this.baseTransport), {
         id: 1203,
+        hdArt: 'hd-ship-frigate',
         scale: 1.2,
         animeframes: {
           rest: {key: 'm12_3-rest', prefix: 'ships/frigate', start: 1, end: 1}
@@ -227,6 +243,7 @@ export default class TransportPoolService extends Service {
     this.transportpool.set('m13_1',
       Object.assign(Object.assign({}, this.baseTransport), {
         id: 1301,
+        hdArt: 'hd-cutter',
         scale: 1.2,
         animeframes: {
           rest: {key: 'm13_1-rest', prefix: 'ships/cutter', start: 1, end: 1}
@@ -237,6 +254,7 @@ export default class TransportPoolService extends Service {
     this.transportpool.set('m13_2',
       Object.assign(Object.assign({}, this.baseTransport), {
         id: 1302,
+        hdArt: 'hd-ship-barque',
         // texture: 'barque',
         animeframes: {
           rest: {key: 'm13_2-rest', prefix: 'ships/barque', start: 1, end: 1}
@@ -248,6 +266,7 @@ export default class TransportPoolService extends Service {
     this.transportpool.set('m13_3',
       Object.assign(Object.assign({}, this.baseTransport), {
         id: 1303,
+        hdArt: 'hd-ship-boat',
         // texture: 'boat',
         animeframes: {
           rest: {key: 'm13_3-rest', prefix: 'ships/boat', start: 1, end: 1}
@@ -259,6 +278,7 @@ export default class TransportPoolService extends Service {
     this.transportpool.set('m13_4',
       Object.assign(Object.assign({}, this.baseTransport), {
         id: 1304,
+        hdArt: 'hd-ship-barque',
         // texture: 'barque',
         animeframes: {
           rest: {key: 'm13_4-rest', prefix: 'ships/barque', start: 1, end: 1}
@@ -270,6 +290,7 @@ export default class TransportPoolService extends Service {
     this.transportpool.set('m13_5',
       Object.assign(Object.assign({}, this.baseTransport), {
         id: 1305,
+        hdArt: 'hd-cutter',
         scale: 1.2,
         animeframes: {
           rest: {key: 'm13_5-rest', prefix: 'ships/cutter', start: 1, end: 1}
@@ -280,6 +301,7 @@ export default class TransportPoolService extends Service {
     this.transportpool.set('m13_6',
       Object.assign(Object.assign({}, this.baseTransport), {
         id: 1306,
+        hdArt: 'hd-ship-barque',
         animeframes: {
           rest: {key: 'm13_6-rest', prefix: 'ships/barque', start: 1, end: 1}
         },
@@ -290,7 +312,8 @@ export default class TransportPoolService extends Service {
 
     this.transportpool.set('final_1',
       Object.assign(Object.assign({}, this.baseTransport), {
-        id: 9901, // don't change this.. used in final map
+        id: 9901,
+        hdArt: 'hd-ship-lava_boat', // don't change this.. used in final map
         // speed: 500,
         speed: 50,
         animeframes: {
@@ -304,6 +327,7 @@ export default class TransportPoolService extends Service {
 
     this.transportpool.set('gryphon_1',
       Object.assign(Object.assign({}, this.baseTransport), {
+        hdArt: 'hd-expedition-gryphon',
         id: 9902,
         speed: 200,
         scale: 1.5,
@@ -325,6 +349,7 @@ export default class TransportPoolService extends Service {
     this.transportpool.set('m7_1',
       Object.assign(Object.assign({}, this.baseTransport), {
         id: 701,
+        hdArt: 'hd-ship-rhinoreme',
         scale: 1.2,
         animeframes: {
           rest: {key: 'm7_1-rest', prefix: 'ships/rhinoreme-', start: 1, end: 1},
@@ -342,6 +367,7 @@ export default class TransportPoolService extends Service {
     this.transportpool.set('s_1',
       Object.assign(Object.assign({}, this.baseTransport), {
         id: 8001,
+        hdArt: 'hd-ship-boat',
         scale: 1.2,
         speed: 90,
         animeframes: {
@@ -353,6 +379,7 @@ export default class TransportPoolService extends Service {
     this.transportpool.set('s_2',
       Object.assign(Object.assign({}, this.baseTransport), {
         id: 8002,
+        hdArt: 'hd-ship-boat',
         scale: 1.2,
         speed: 90,
         animeframes: {
@@ -364,6 +391,7 @@ export default class TransportPoolService extends Service {
     this.transportpool.set('s_3',
       Object.assign(Object.assign({}, this.baseTransport), {
         id: 8003,
+        hdArt: 'hd-ship-boat',
         scale: 1.2,
         speed: 90,
         animeframes: {
@@ -375,6 +403,7 @@ export default class TransportPoolService extends Service {
     this.transportpool.set('s_4',
       Object.assign(Object.assign({}, this.baseTransport), {
         id: 8004,
+        hdArt: 'hd-ship-boat',
         scale: 1.2,
         speed: 90,
         animeframes: {
@@ -386,6 +415,7 @@ export default class TransportPoolService extends Service {
     this.transportpool.set('s_5',
       Object.assign(Object.assign({}, this.baseTransport), {
         id: 8005,
+        hdArt: 'hd-ship-boat',
         scale: 1.2,
         speed: 90,
         animeframes: {
@@ -402,6 +432,7 @@ export default class TransportPoolService extends Service {
     this.transportpool.set('rescue_m7_1',
       Object.assign(Object.assign({}, this.baseTransport), {
         id: 10701,
+        hdArt: 'hd-ship-rhinoreme',
         scale: 1.2,
         animeframes: {
           rest: {key: 'm7_1-rest', prefix: 'ships/rhinoreme-', start: 1, end: 1},
@@ -414,6 +445,7 @@ export default class TransportPoolService extends Service {
     this.transportpool.set('rescue_m7_2',
       Object.assign(Object.assign({}, this.baseTransport), {
         id: 20701,
+        hdArt: 'hd-ship-rhinoreme',
         scale: 1.2,
         animeframes: {
           rest: {key: 'm7_1-rest', prefix: 'ships/rhinoreme-', start: 1, end: 1},
@@ -428,6 +460,7 @@ export default class TransportPoolService extends Service {
     this.transportpool.set('rescue_final_1',
       Object.assign(Object.assign({}, this.baseTransport), {
         id: 19901,
+        hdArt: 'hd-ship-lava_boat',
         speed: 50,
         scale: .45,
         animeframes: {
@@ -439,6 +472,7 @@ export default class TransportPoolService extends Service {
     this.transportpool.set('rescue_final_2',
       Object.assign(Object.assign({}, this.baseTransport), {
         id: 29901,
+        hdArt: 'hd-ship-lava_boat',
         speed: 50,
         scale: .45,
         animeframes: {
@@ -451,6 +485,7 @@ export default class TransportPoolService extends Service {
     // Gryphon rescues (original: 9902)
     this.transportpool.set('rescue_gryphon_1',
       Object.assign(Object.assign({}, this.baseTransport), {
+        hdArt: 'hd-expedition-gryphon',
         id: 19902,
         speed: 200,
         scale: 1.5,
@@ -466,6 +501,7 @@ export default class TransportPoolService extends Service {
     );
     this.transportpool.set('rescue_gryphon_2',
       Object.assign(Object.assign({}, this.baseTransport), {
+        hdArt: 'hd-expedition-gryphon',
         id: 29902,
         speed: 200,
         scale: 1.5,
@@ -484,6 +520,7 @@ export default class TransportPoolService extends Service {
     this.transportpool.set('rescue_s_1',
       Object.assign(Object.assign({}, this.baseTransport), {
         id: 18001,
+        hdArt: 'hd-ship-boat',
         scale: 1.2, speed: 90,
         animeframes: { rest: {key: 's_1-rest', prefix: 'ships/boat', start: 1, end: 1} },
         inventory: [{ bodypart: constants.INVENTORY.BODYPART.RANGED, items: [ { itemId: 5303 } ]}]
@@ -492,6 +529,7 @@ export default class TransportPoolService extends Service {
     this.transportpool.set('rescue_s_2',
       Object.assign(Object.assign({}, this.baseTransport), {
         id: 28001,
+        hdArt: 'hd-ship-boat',
         scale: 1.2, speed: 90,
         animeframes: { rest: {key: 's_1-rest', prefix: 'ships/boat', start: 1, end: 1} },
         inventory: [{ bodypart: constants.INVENTORY.BODYPART.RANGED, items: [ { itemId: 5303 } ]}]

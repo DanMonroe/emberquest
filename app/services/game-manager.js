@@ -1,4 +1,8 @@
+import { visionDrop } from 'emberquest/utils/vision';
+import { jewelryDrop, guardianReward } from 'emberquest/utils/relics';
+import { cloakDrop, wornCloak } from 'emberquest/utils/cloaks';
 import Service from '@ember/service';
+import castleRayAllowsSight from 'emberquest/utils/castle-line-of-sight';
 import { inject as service } from '@ember/service';
 import { Player } from "../objects/agents/player";
 import { tracked } from '@glimmer/tracking';
@@ -6,6 +10,10 @@ import { timeout } from 'ember-concurrency';
 import { task, enqueueTask, restartableTask } from 'ember-concurrency-decorators';
 import { constants } from 'emberquest/services/constants';
 import config from 'emberquest/config/environment';
+import { sceneReviewCombat, reviewTarget } from 'emberquest/utils/review-combat';
+import { playEnemyDeath } from 'emberquest/utils/enemy-death-effects';
+import TouchMovement from 'emberquest/utils/touch-movement';
+import { normalizeEffects } from 'emberquest/utils/effect-preferences';
 
 export default class GameManagerService extends Service {
   @service('spawner') spawnerService;
@@ -13,6 +21,8 @@ export default class GameManagerService extends Service {
   @service inventory;
   @service intl;
   @service messages;
+
+  @tracked effectPreferences = normalizeEffects(null, typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
   @tracked player;
   @tracked volume = 0;
@@ -29,8 +39,40 @@ export default class GameManagerService extends Service {
   @tracked deathCount = 0;
   @tracked killCount = 0;
 
-  @tracked gamePaused = true;
+  touchMovement = new TouchMovement();
+  @tracked manuallyPaused = true;
+  @tracked orientationBlocked = false;
+
+  get gamePaused() {
+    return this.manuallyPaused || this.orientationBlocked;
+  }
+
+  set gamePaused(paused) {
+    this.manuallyPaused = paused;
+    this.syncPauseState();
+  }
+
+  setOrientationBlocked(blocked) {
+    this.orientationBlocked = blocked;
+    this.syncPauseState();
+  }
+
+  syncPauseState() {
+    if (this.gamePaused) this.touchMovement.cancel();
+    if (this.scene) this.scene.game.paused = this.gamePaused;
+  }
   @tracked loadingNewScene = false;
+  @tracked loadingVisible = false;
+  @tracked loadingMap = '';
+  @tracked loadingTitle = 'EmberQuest';
+  @tracked loadingPercent = 0;
+
+  beginLoading(map = '') {
+    this.loadingMap = map;
+    this.loadingTitle = map ? 'Journeying…' : 'EmberQuest';
+    this.loadingPercent = 0;
+    this.loadingVisible = true;
+  }
 
   counterSpeed = 1000;
   // @tracked levelStartXP;
@@ -160,9 +202,6 @@ export default class GameManagerService extends Service {
 
   pauseGame(paused) {
     this.gamePaused = paused;
-    if (this.scene) {
-      this.scene.game.paused = paused;
-    }
   }
 
   async saveSceneData() {
@@ -251,7 +290,13 @@ export default class GameManagerService extends Service {
           // Limit sight range to player's sightRange
           // array includes player hex so add one
           // return tileXYArray.length <= (this.player.container.sightRange + 10);
-          return tileXYArray.length <= (this.player.container.sightRange + 1);
+          if (tileXYArray.length > (this.player.container.sightRange + 1)) {
+            return false;
+          }
+          if (this.scene.mapname === 'castle') {
+            return castleRayAllowsSight(tileXYArray, tile => this.ember.map.getTileAttribute(this.scene, tile, 'w'));
+          }
+          return true;
         },
 
         debug: {
@@ -317,6 +362,20 @@ export default class GameManagerService extends Service {
 
     const agentToAttack = this.findAgentAtTile(clickedTile);
     if (agentToAttack) {
+      // HD draft visual-review mode: one tap on a visible combatant, no gear,
+      // range, skill rolls or stamina required. Hidden agents stay hidden.
+      if (sceneReviewCombat(this.scene) && agentToAttack.showHealthBar !== false) {
+        if (!this.gamePaused && reviewTarget(agentToAttack)
+            && playerContainer.fov.isInLOS(agentToAttack.rexChess.tileXYZ, playerContainer.visiblePoints)) {
+          playerContainer.faceOpponent?.(agentToAttack);
+          const direction=this.scene.board.getNeighborChessDirection(playerContainer.rexChess.tileXYZ,clickedTile);
+          if (!playerContainer.boardedTransport) playerContainer.playAnimation(direction===2 || direction===3 ?
+            this.ember.constants.ANIMATION.KEY.WESTATTACK : this.ember.constants.ANIMATION.KEY.ATTACK);
+          await agentToAttack.takeDamage({baseDamage:Math.max(1,agentToAttack.agent.health),
+            agentTakingDamage:agentToAttack.agent,agentAttacking:playerContainer.agent,awardExperience:false});
+        }
+        return;
+      }
       // Enemy agent
       this.attack.perform(clickedTile, agentToAttack, playerContainer);
 
@@ -405,10 +464,12 @@ export default class GameManagerService extends Service {
         if (equippedMeleeWeapon && this.hasEnoughPowerToUseItem(equippedMeleeWeapon, attacker.agent)) {
 
           if (attacker.isPlayer) {
+            attacker.faceOpponent?.(agentToAttack);
             attacker.playAnimation(neighborDirection === 2 || neighborDirection === 3 ?
               this.ember.constants.ANIMATION.KEY.WESTATTACK : this.ember.constants.ANIMATION.KEY.ATTACK);
           }
 
+          this.scene.combatScore?.fight(agentToAttack);
           const hit = this.didAttackHit(equippedMeleeWeapon, agentToAttack.agent, attacker.agent);
           // console.log('hit - melee', hit);
 
@@ -453,6 +514,7 @@ export default class GameManagerService extends Service {
           if (isInLineOfSight) {
             // ok to fire projectile
 
+            this.scene.combatScore?.fight(agentToAttack);
             const hit = this.didAttackHit(equippedRangedWeapon, agentToAttack.agent, attacker.agent);
             // console.log('hit - ranged', hit);
 
@@ -502,13 +564,18 @@ export default class GameManagerService extends Service {
       bonus += 10;
     }
     let chanceToHit = 65 + (levelDiff * 2) + weaponAccuracy + bonus;
+    if(agentToAttack.container?.isPlayer){
+      const cloak=wornCloak(agentToAttack)?.cloakKey;
+      if(cloak==='shadow')chanceToHit-=10;
+      if(cloak==='darkness')chanceToHit-=15;
+    }
     if (chanceToHit > 99) {
       chanceToHit = 99; // always chance to miss
     }
     if (chanceToHit < 1) {
       chanceToHit = 1; // always chance to hit
     }
-    const diceRoll = this.ember.randomIntFromInterval(0, 100);
+    const diceRoll = this.ember.randomIntFromInterval(1, 100);
     // console.log('chanceToHit', chanceToHit, 'diceRoll', diceRoll, inventoryItem, agentToAttack, attacker, 'levelDiff', levelDiff, 'weaponAccuracy', weaponAccuracy, 'bonus', bonus);
 
     return diceRoll <= chanceToHit;
@@ -533,18 +600,41 @@ export default class GameManagerService extends Service {
 
 
   async enemyDied(enemy, player, scene, shouldAwardExperience = true) {
+    if (!enemy?.active || enemy.deathInProgress || enemy.config?.indestructible) return;
+    enemy.deathInProgress=true;
+    if(!scene.agents.getChildren().some(a=>a!==enemy && a.active && !a.deathInProgress && a.visible && a.alpha>0 && a.agent?.health>0 && Math.hypot(a.x-scene.player.container.x,a.y-scene.player.container.y)<200)) scene.combatScore?.win();
+    const review=sceneReviewCombat(scene);
+    // Capture the still-live sprite before detaching it, but do not wait
+    // for the visual to finish before removing the real enemy.
+    playEnemyDeath(enemy,scene);
     this.pauseGame(true);
 
     // Only save unique dead agents
-    if (enemy.agent.playerConfig.uniqueId) {
+    if (!review && enemy.agent.playerConfig.uniqueId) {
       scene.deadAgents.add(enemy.agent.playerConfig.uniqueId);
+    }
+    const loot=[];
+    if(!review && shouldAwardExperience && player?.container?.isPlayer){
+      const owned=new Set(player.inventory.map(i=>i.id));
+      const mode=player.container.previewTime;
+      const hour=mode==='night'?21:mode==='day'?12:new Date().getHours();
+      const drops=[
+        guardianReward(enemy.config.guardian,owned),
+        cloakDrop(scene.mapname,enemy.config,owned,hour),
+        jewelryDrop(scene.mapname,owned),
+        visionDrop(scene.mapname,owned,hour>=18 || hour<6)
+      ];
+      for(const id of drops){
+        const item=id && scene.ember.inventory.getItemById(id);
+        if(item && !item.owned)loot.push(item);
+      }
     }
     const experienceAwarded = enemy.agent.experienceAwarded || 0;
     const goldAwarded = enemy.agent.goldAwarded || 0;
 
     enemy.agentState = this.ember.constants.AGENTSTATE.DEAD;
     scene.ember.gameManager.spawnerService.deleteAgent(enemy);
-    enemy.healthBar.destroy();
+    enemy.healthBar?.destroy();
     await enemy.cancelAllTasks();
     this.scene.board.removeChess(enemy, null, null, null, true);
     enemy.destroy();
@@ -552,10 +642,11 @@ export default class GameManagerService extends Service {
     // rewards
     // console.log('player', player, enemy.agent.baseHealth)
 
-    if (shouldAwardExperience) {
+    if (!review && shouldAwardExperience) {
       // console.log('experienceAwarded', experienceAwarded,'goldAwarded', goldAwarded)
       this.countXP.perform(experienceAwarded);
       this.countGems.perform(goldAwarded);
+      for(const item of loot)scene.ember.inventory.addInventoryFromChest(item);
     }
 
     // show dialog
@@ -566,16 +657,24 @@ export default class GameManagerService extends Service {
     //   gems: enemy.agent.gold || 0
     // });
 
-    await this.saveSceneData();
-
-    this.killCount++;
-    await this.ember.savePlayerStats();
-
-
+    if (!review) {
+      await this.saveSceneData();
+      this.killCount++;
+      await this.ember.savePlayerStats();
+    }
     this.pauseGame(false);
+    if(loot.length)scene.ember.showInfoDialog('Found '+loot.map(i=>i.name+' ('+(i.cloakKey?'Cloaks':'Other')+')').join(', ')+'! Open Inventory to equip.');
+    // Dedicated preview scenarios respawn the same real enemy after the
+    // effect finishes for repeatable phone review; normal spawners do not.
+    if (review) this.spawnerService.repeatSpecialPreview(scene);
   }
 
   async playerDied({playerContainer, scene, deathDetails} = {}) {
+    if (sceneReviewCombat(scene)) {
+      playerContainer.agent.health=playerContainer.agent.maxHealth;
+      playerContainer.updateHealthBar();
+      return;
+    }
     // debugger;
     this.pauseGame(true);
     // this.playSound(this.ember.constants.AUDIO.KEY.PLAYERDEATH);
@@ -583,6 +682,7 @@ export default class GameManagerService extends Service {
     // TODO what penalties?  For now, heal
     playerContainer.agent.health = playerContainer.agent.baseHealth;
 
+    scene.combatScore?.stop();
     this.deathCount++;
     await this.ember.savePlayerStats();
 

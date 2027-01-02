@@ -1,24 +1,38 @@
-<div class="inventoryDialog">
-  <h2 class="title title-text">Inventory</h2>
-  <div class="player-gems"><span  class="gems-count big-font">{{this.game.gameManager.player.gold}}</span></div>
-  <div class="btn close-btn-x" {{action @close}}>X
-    <EmberTooltip tooltipClass="tooltip-dialog">Close</EmberTooltip>
-  </div>
-  <div class="left-nav absolute">
+<div data-motion={{if this.stillArt "still" "animate"}} class="journal-book {{if (eq this.currentNavCategory.category this.constants.INVENTORY.TYPE.STATS) "inventoryDialog forge-stats"}}">
+  {{#if this.enlargedLook}}
+    <dialog class="gear-inspection" aria-label="Enlarged equipment view"
+      {{did-insert this.openInspection}} {{on "close" this.clearInspection}}>
+      <button type="button" aria-label="Close enlarged view" {{on "click" this.closeInspection}}>
+        <JournalAvatar @look={{this.enlargedLook}} @label="Equipment detail" />
+        <span>× Close</span>
+      </button>
+    </dialog>
+  {{/if}}
+  <div class="book-heading"><small>Ranger’s Journal</small><strong>Inventory</strong></div>
+  <span class="book-balance">{{this.game.gameManager.player.gold}} gems</span>
+  <button type="button" aria-label="Close inventory" class="btn close-btn-x" {{on "click" @close}}>×</button>
+  <div class="book-tabs">
     {{#each this.leftNavItems as |navItem|}}
-      <button class="btn{{if (eq this.currentNavCategory.text navItem.text) " active"}}" type="button" {{on "click" (fn this.pickCategory navItem)}}>{{#if navItem.img}}<img src={{navItem.img}}/>{{/if}}<span class="big-font {{navItem.clazz}}">{{navItem.text}}</span></button>
+      <button class="btn{{if (eq this.currentNavCategory.text navItem.text) " active"}}" type="button" aria-pressed={{if (eq this.currentNavCategory.text navItem.text) "true" "false"}} {{on "click" (fn this.pickCategory navItem)}}><span class="big-font {{navItem.clazz}}">{{navItem.text}}</span></button>
     {{/each}}
   </div>
-  <div class="inventory-list">
+  <div class="inventory-scroll-content eq-reading" role="region" aria-label="Inventory" tabindex="0" {{did-update this.turnPage this.currentNavCategory}}>
+  <div class="inventory-list" tabindex="0" role="region" aria-label="Inventory choices">
     <div class="pane">
       {{#if (eq this.currentNavCategory.category this.constants.INVENTORY.TYPE.STATS)}}
         <div class="doll {{this.equippedItemsCSSWrapper}}">
+          {{#if this.currentLook}}
+            <button class="inspect-outfit" type="button" aria-label="Enlarge equipped outfit" {{on "click" (fn this.inspectLook this.currentLook)}}>
+              <JournalAvatar @look={{this.currentLook}} @label="Equipped armor and hand items" />
+            </button>
+          {{else}}
           <img class="base_torso" src="/images/inventory/doll_f2.png"/>
           <img class="base_hair" src="/images/inventory/hair_f2.png"/>
           <img class="base_head" src="/images/inventory/head_f2.png"/>
           <img class="base_thumb" src="/images/inventory/flesh_thumb_f2.png"/>
 
           {{#each this.equippedItems as |equippedItem|}}
+            {{#if (not-eq equippedItem.bodypart this.cloakPart)}}
             {{#if (not-eq equippedItem.bodypart this.constants.INVENTORY.BODYPART.RANGED)}}
               {{#if equippedItem.imgDoll}}
                 <img src="{{equippedItem.imgDoll}}" class="doll-image {{equippedItem.cssClazz}}">
@@ -26,12 +40,14 @@
                 <img src="{{equippedItem.img}}" class="doll-image {{equippedItem.cssClazz}}">
               {{/if}}
             {{/if}}
+            {{/if}}
           {{/each}}
-          {{#each this.itemSlots as |itemSlot|}}
-            <div data-slot="{{itemSlot.dataSlot}}" class="item-slot">
+              {{/if}}
+      {{#each this.itemSlots as |itemSlot|}}
+            <div data-tier={{itemSlot.rarity}} data-slot="{{itemSlot.dataSlot}}" class="item-slot">
               <div class="{{if itemSlot.equipped "equipped" "placeholder"}}">
               {{#if itemSlot.equipped}}
-                <img src="{{itemSlot.img}}" class="slot {{itemSlot.cssClazz}}">
+                <img src={{item-art itemSlot.img}} class="slot {{itemSlot.cssClazz}}">
               {{/if}}
                 <div class="itemdesc {{itemSlot.textSide}}">
                   {{itemSlot.name}}
@@ -42,20 +58,21 @@
           {{/each}}
         </div>
       {{else}}
-        <div class="scroll">
+        <div class="scroll eq-page" role="region" aria-label="Item list" tabindex="0">
         {{#each this.filteredItems as |item|}}
           {{#if item.locked}}
             <div class="item silhouetted">
               <span class="glyphicon glyphicon-lock bolder"></span>
               <span class="glyphicon glyphicon-lock"></span>
-              <img class="item-silhouette" src="{{item.img}}">
+              <img class="item-silhouette" src={{item-art item.img}}>
               <div class="required-level"><div>Level</div><div>{{item.requiredLevel}}</div></div>
               <span class="big-font locked">Locked</span>
             </div>
           {{else}}
-            <div id="item{{item.id}}" class="item{{if (eq item.id this.itemSelected.id) " selected"}}" {{on "click" (fn this.selectItem item)}}>
-              <div class="item-name"><strong class="big-font">{{item.name}}</strong></div>
-              <img class="item-img" src="{{item.img}}">
+            <div data-tier={{item.rarity}} id="item{{item.id}}" class="item{{if (eq item.id this.itemSelected.id) " selected"}}" {{on "click" (fn this.selectItem item)}}>
+              <div class="item-name"><button type="button" class="big-font inspect-item" aria-pressed={{if (eq item.id this.itemSelected.id) "true" "false"}}>{{item.name}}</button></div>
+              {{#if item.rarity}}<span class="eq-tier">{{item.rarity}}</span>{{/if}}
+              <img class="item-img" data-magic={{item.enchantment}} alt="" src={{item-art item.img}}>
               <div class="item-buttons">
                 {{#if item.owned}}
                   <span class="big-font owned">Owned</span>
@@ -71,10 +88,11 @@
                     {{/if}}
                   {{/if}}
                 {{else}}
+                  {{#if (or item.cloakKey item.dropOnly)}}{{#unless item.price}}<span>Enemy drop</span>{{/unless}}{{/if}}
                   {{#if item.price}}
-                    <span class="cost"><img src="/images/gem.png"><span class="big-font">{{item.price}}</span></span>
-                    <button type="button" class="btn unlock-button big-font{{if item.confirmUnlock " confirm"}}{{if (gt item.price this.game.gameManager.player.gold) " too-expensive"}}" {{on "click" (fn this.unlockItem item)}}>
-                      {{item.unlockText}}
+                    <span class="cost"><img alt="Gems" src={{item-art "/images/gem.png"}}><span class="big-font">{{item.price}}</span></span>
+                    <button type="button" disabled={{gt item.price this.game.gameManager.player.gold}} class="btn unlock-button big-font{{if item.confirmUnlock " confirm"}}{{if (gt item.price this.game.gameManager.player.gold) " too-expensive"}}" {{on "click" (fn this.unlockItem item)}}>
+                      {{if (gt item.price this.game.gameManager.player.gold) "Need gems" (if item.confirmUnlock "Confirm" "Buy")}}
                     </button>
                   {{/if}}
                 {{/if}}
@@ -88,13 +106,25 @@
       {{/if}}
     </div>
   </div>
-  <div class="item-details-view">
+  <div class="item-details-view" tabindex="0" role="region" aria-label="Selected equipment">
     {{#if (eq this.currentNavCategory.category this.constants.INVENTORY.TYPE.STATS)}}
-      <div class="item-title">
+      <div class="item-title" data-magic={{this.itemSelected.enchantment}} data-tier={{this.itemSelected.rarity}}>
         <h2 class="one-line big-font">{{this.currentNavCategory.text}}</h2>
       </div>
       <div class="stats-container">
         <div class="stats">
+          <div class="stat">
+            <div class="label">Vision</div>
+            <div class="val">{{this.visionText}}</div>
+          </div>
+          {{#if this.visionTour}}
+            <div class="vision-clock" role="group" aria-label="Preview time">
+              <span>Preview</span>
+              <button type="button" aria-pressed={{if (eq this.previewTime "day") "true" "false"}} {{on "click" (fn this.setPreviewTime "day")}}>Day</button>
+              <button type="button" aria-pressed={{if (eq this.previewTime "night") "true" "false"}} {{on "click" (fn this.setPreviewTime "night")}}>Night</button>
+              <button type="button" aria-pressed={{if (eq this.previewTime "local") "true" "false"}} {{on "click" (fn this.setPreviewTime "local")}}>Local</button>
+            </div>
+          {{/if}}
 
           <div class="stat">
             <div class="label">Health:</div>
@@ -152,13 +182,16 @@
               <div class="val">{{this.game.gameManager.player.container.agent.energizePowerAdj}} x</div>
             </div>
           {{/if}}
-          {{#if (or this.fireResistance this.coldResistance)}}
+          {{#if (or this.fireResistance this.coldResistance this.waterResistance)}}
             <div class="resistance">Resistance</div>
             {{#if this.fireResistance}}
               <div class="stat">
                 <div class="label">Fire:</div>
                 <div class="val">{{this.fireResistance}} %</div>
               </div>
+            {{/if}}
+            {{#if this.waterResistance}}
+              <div class="stat"><div class="label">Water</div><div class="val">{{this.waterResistance}} %</div></div>
             {{/if}}
             {{#if this.coldResistance}}
               <div class="stat">
@@ -175,17 +208,78 @@
 
     {{/if}}
     {{#if this.itemSelected}}
-      <div class="item-title">
-        <h2 class="one-line big-font">{{this.itemSelected.name}}</h2>
+      <div class="item-title" data-tier={{this.itemSelected.rarity}}>
+        {{#if this.previewLook}}
+          <div class="journal-comparison">
+            <figure><button type="button" aria-label="Enlarge equipped gear" {{on "click" (fn this.inspectLook this.currentLook)}}>
+              <JournalAvatar @look={{this.currentLook}} @label="Currently equipped" />
+              <span>Equipped</span>
+            </button></figure>
+            <figure><button type="button" aria-label="Enlarge comparison" {{on "click" (fn this.inspectLook this.previewLook)}}>
+              <JournalAvatar @look={{this.previewLook}} @label={{this.itemSelected.name}} />
+              <span>{{if this.itemSelected.equipped "Without" "Preview"}}</span>
+            </button></figure>
+          </div>
+          <img class="journal-item-icon" src={{item-art this.itemSelected.img}} alt="">
+        {{else}}
+          <img class="book-art" src={{item-art this.itemSelected.img}} alt="">
+        {{/if}}
+        <h2>{{this.itemSelected.name}}</h2>
+        {{#if this.itemSelected.rarity}}<span class="eq-tier">{{this.itemSelected.rarity}}</span>{{/if}}
       </div>
       <div class="item-details-body">
         <div class="pane">
-          <div class="scroll">
-            <div class="item-content-wrapper">
-              <div class="item-container">
-                <img src="{{this.itemSelected.img}}" class="item-img {{this.itemSelected.cssClazz}}">
-                <img src="{{this.itemSelected.img}}" class="item-shadow {{this.itemSelected.cssClazz}}">
+          <div class="scroll eq-page" role="region" aria-label="Item details" tabindex="0" {{did-update this.resetDetails this.itemSelected}}>
+            {{#let this.itemSelected as |item|}}
+              <div class="journal-actions" role="group" aria-label="Actions for {{item.name}}">
+                {{#if this.previewLook}}
+                  {{#unless item.equipped}}<button type="button" {{on "click" this.pinPreview}}>Keep in preview</button>{{/unless}}
+                {{/if}}
+                {{#if this.fitting.length}}
+                  <button type="button" {{on "click" this.resetPreview}}>Clear preview</button>
+                {{/if}}
+                {{#if item.locked}}
+                  <span>Requires level {{item.requiredLevel}}</span>
+                {{else if item.owned}}
+                  {{#if item.showEquipButton}}
+                    {{#if item.equipped}}
+                      <button type="button" {{on "click" (fn this.unequip item)}}>Unequip</button>
+                    {{else}}
+                      <button type="button" {{on "click" (fn this.equip item)}}>Equip</button>
+                    {{/if}}
+                  {{else}}
+                    <span>Owned</span>
+                  {{/if}}
+                {{else if item.price}}
+                  <button type="button" disabled={{gt item.price this.game.gameManager.player.gold}}
+                    {{on "click" (fn this.unlockItem item)}}>
+                    {{if item.confirmUnlock "Confirm purchase" "Buy"}} · {{item.price}} gems
+                  </button>
+                  {{#if (gt item.price this.game.gameManager.player.gold)}}
+                    <span>Not enough gems</span>
+                  {{else if item.confirmUnlock}}
+                    <button type="button" class="cancel-buy" {{on "click" this.cancelBuy}}>Cancel</button>
+                  {{/if}}
+                {{else}}
+                  <span>{{if (or item.cloakKey item.dropOnly) "Enemy drop" "Unavailable for purchase"}}</span>
+                {{/if}}
               </div>
+              {{#if this.fitting.length}}
+                <p aria-live="polite">Preview only · {{this.fittingNames}}</p>
+              {{/if}}
+            {{/let}}
+            {{#let this.comparison as |diff|}}{{#if diff}}
+              <section class="gear-delta" aria-label="Equipment changes" aria-live="polite">
+                <strong>Compared with {{diff.name}}</strong>
+                {{#each diff.rows as |row|}}
+                  <div><span>{{row.label}}</span><b class={{if row.better "gain" "loss"}}>{{row.value}}</b></div>
+                {{else}}
+                  <div>Same bonuses</div>
+                {{/each}}
+              </section>
+            {{/if}}{{/let}}
+            <div class="item-content-wrapper">
+
               <img src="/images/hr.png" class="hr">
               {{#if this.itemSelected.stats}}
                 <div class="stat-wrap">
@@ -232,9 +326,8 @@
       </div>
     {{/if}}
   </div>
-    <button type="button" class="btn btn-blue big-font close-btn-big" {{on "click" @close}}>
-      Close Inventory
-    </button>
+  </div>
+
 
 </div>
 {{#if this.swapEquipmentConfirmer}}

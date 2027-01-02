@@ -30,18 +30,7 @@ npm run music                # Regenerate music sprite from emberquest_work/spri
 
 ## Local Map Data Development
 
-`emberquest-map-data` is resolved from `github:DanMonroe/emberquest-map-data` for Netlify builds.
-To work on map data locally without pushing to GitHub first:
-
-```bash
-# From the emberquest directory — use local map data
-pnpm link ../emberquest-map-data
-
-# Restore GitHub version when done
-pnpm unlink emberquest-map-data && pnpm install
-```
-
-Map data edits in `../emberquest-map-data/tiledata/` are picked up immediately after linking.
+Edit the tracked files in `map-data/tiledata/` directly. The root pnpm dependency links this folder under the existing import name. Run `pnpm install --frozen-lockfile` after switching from a branch that used the external repository. No sibling checkout or manual link is needed. Commit terrain changes together with the corresponding artwork and tests.
 
 ## Architecture Overview
 
@@ -85,7 +74,7 @@ Plain JS classes (not Ember Data models) representing game entities: `Agent`, `T
 
 ### Map Data
 
-Maps are loaded on demand from the `emberquest-map-data` npm package (`app/services/map.js`). Each map key (e.g. `'m1'`, `'castle'`, `'cave1'`) maps to a dynamic import. Map data defines tile layout, spawn locations, portals, and special tile attributes.
+Maps are loaded on demand from the in-repo `map-data/tiledata/` directory (`app/services/map.js`). Each map key (e.g. `'m1'`, `'castle'`, `'cave1'`) maps to a dynamic import. Map data defines tile layout, spawn locations, portals, and special tile attributes.
 
 ### Save System
 

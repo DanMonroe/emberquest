@@ -1,15 +1,35 @@
+import { CROWN, frozenCrown, northernRoute } from 'emberquest/utils/frozen-crown';
+import { mountainView } from 'emberquest/utils/grounds-art';
+import { withGalleon } from 'emberquest/utils/pirate-bay';
+import { tracked } from '@glimmer/tracking';
+import { isMapTour } from 'emberquest/utils/spawn-preview';
 import Service from '@ember/service';
 import { constants } from 'emberquest/services/constants';
+import SoftFog, { softFogEnabled } from 'emberquest/utils/soft-fog';
 
 export default class MapService extends Service {
 
   constants = constants;
+
+  // A tour hides only the two rendering layers. Continue computing actual
+  // visibility, exploration, combat and encounter state while fog is off.
+  @tracked previewFog = isMapTour() && new URLSearchParams(window.location.search).get('vision')==='try';
+
+  applyPreviewFog(board) {
+    if (!isMapTour() || !board?.scene) return;
+    for (const polygon of board.tileZToChessArray(this.constants.TILEZ_FOG)) {
+      polygon.setVisible(this.previewFog);
+    }
+    board.scene.softFog?.container?.setVisible(this.previewFog);
+  }
 
   async getMap(mapToLoad) {
     //  Build Error:  ember-auto-import only supports dynamic import() with a string literal argument.
 
     let result;
     switch (mapToLoad) {
+      case CROWN:
+        return frozenCrown(this.constants.FLAGS.SPECIAL.PORTAL.value);
       case 'final':
         result = await import(/* webpackChunkName: "chunkName" */ 'emberquest-map-data/tiledata/final');
         break;
@@ -106,7 +126,8 @@ export default class MapService extends Service {
       default:
         return null;
     }
-    return result.default;
+    if(mapToLoad==='m7' || mapToLoad==='igloo')return northernRoute(result.default,mapToLoad);
+    return mapToLoad === 'm12' ? withGalleon(result.default) : result.default;
   }
 
   mapSelectionObjects = [
@@ -116,6 +137,7 @@ export default class MapService extends Service {
     { map: 'castle', name: 'Castle' },
     { map: 'cemetery', name: 'Cemetery' },
     { map: 'icecave', name: 'Ice cave' },
+    { map: CROWN, name: 'The Frozen Crown' },
     { map: 'igloo', name: 'Igloo' },
     { map: 'm1', name: 'The Highlands (m1)' },
     { map: 'm2', name: 'Desolate Mountains (m2)' },
@@ -199,6 +221,19 @@ export default class MapService extends Service {
 
     });
 
+    // Soft edges apply to every board, including newly repainted and linked maps.
+    // The original fog polygons remain authoritative; fall back if unsupported.
+    scene.softFog = null;
+    if (softFogEnabled(scene.ember.debug)) {
+      try {
+        scene.softFog = new SoftFog(scene, board);
+      } catch (error) {
+        console.warn('Soft fog unavailable; using classic fog', error);
+      }
+    }
+
+    this.applyPreviewFog(board);
+
     // enable touch events
     if (true || this.boardIsInteractive) {
       board.setInteractive();
@@ -210,6 +245,7 @@ export default class MapService extends Service {
   findAgentFieldOfView(agent, fieldOfViewTileXYArray) {
     // console.log('findFOV', agent)
     const board = agent.rexChess.board;
+    agent.lastVision=agent.vision;
 
     const chessArray = board.tileZToChessArray(-1);
     for (let i = 0, cnt = chessArray.length; i < cnt; i++) {
@@ -241,16 +277,12 @@ export default class MapService extends Service {
           } else {
             if (!fovShape.getData('ignoreFOVUpdate')) {
 
-              if ( ! (fovShape.config && fovShape.config.hidden)) {
-
-                fovShape.setAlpha(this.constants.ALPHA_OBJECT_VISIBLE_TO_PLAYER);
-                if (fovShape.healthBar) {
-                  fovShape.healthBar.setAlpha(this.constants.ALPHA_OBJECT_VISIBLE_TO_PLAYER);
-                }
-              }
-              else {
-                console.log('hidden or no config', fovShape.config)
-              }
+              // Only reveal actual enemies on unobstructed tiles, never hidden quest objects.
+              if(fovShape.config?.hidden && fovShape.containerType!==this.constants.SHAPE_TYPE_AGENT)return;
+              const visible=!fovShape.config?.hidden || agent.lastVision?.reveal;
+              const alpha=visible?this.constants.ALPHA_OBJECT_VISIBLE_TO_PLAYER:this.constants.ALPHA_OBJECT_HIDDEN_TO_PLAYER;
+              fovShape.setAlpha(alpha);
+              fovShape.healthBar?.setAlpha(alpha);
             }
           }
         });
@@ -292,6 +324,22 @@ export default class MapService extends Service {
     // Keep track of previously seen tiles and keep all seen tiles
     board.scene.lastSeenTiles = visibleTiles;
     visibleTiles.forEach(board.scene.allSeenTiles.add, board.scene.allSeenTiles);
+
+    if (board.scene.softFog) {
+      try {
+        const {scene} = board;
+        if (['m1','m2','m3'].includes(scene.mapname) && scene.useGroundsHDArt()) {
+          const tiles = scene.data.get('tileAttributes');
+          scene.softFog.update(mountainView(visibleTiles, tiles), mountainView(scene.allSeenTiles, tiles));
+        } else {
+          scene.softFog.update(visibleTiles, scene.allSeenTiles);
+        }
+      } catch (error) {
+        console.warn('Soft fog failed; using classic fog', error);
+        board.scene.softFog.destroy();
+        board.scene.softFog = null;
+      }
+    }
   }
 
   // get a list of specific types with passing in a type ("Polygon", "Chest", etc)

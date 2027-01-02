@@ -1,3 +1,5 @@
+import { itemFacing } from 'emberquest/utils/visual-elevation';
+import { chestTheme, chestArtScale } from 'emberquest/utils/regional-chests';
 
 export default class Chest {
 
@@ -34,31 +36,52 @@ export default class Chest {
     if (!chestObj.spriteConfig) {
       chestObj.spriteConfig = Object.assign({}, this.defaultSpriteConfig);
     }
-    const chest = this.scene.add.sprite(chestObj.x, chestObj.y, this.scene.ember.constants.SPRITES_TEXTURE);
-    // const chest = this.scene.add.sprite(chestObj.x, chestObj.y, this.scene.ember.constants.SPRITES_TEXTURE, chestObj.firstFrame);
+    const spriteConfig = chestObj.spriteConfig;
+    // Preserve special map chests; only replace the registered chest and coffin.
+    const hdPrefix = spriteConfig.prefix === 'items/chest' ? 'hd-chest' :
+      spriteConfig.prefix === 'items/coffin' ? 'hd-coffin' : null;
+    const useHD = this.scene.ember.debug?.art !== 'classic' &&
+      !!hdPrefix &&
+      spriteConfig.animeframes.length === 2 &&
+      spriteConfig.animeframes[0].start === 1 && spriteConfig.animeframes[0].end === 1 &&
+      spriteConfig.animeframes[1].start === 2 && spriteConfig.animeframes[1].end === 2 &&
+      this.scene.textures.exists(hdPrefix+'-closed') && this.scene.textures.exists(hdPrefix+'-open');
+    const theme = chestTheme(this.scene.mapname);
+    const regional = useHD && hdPrefix === 'hd-chest' && theme &&
+      [0,1,2,3].every(i => this.scene.textures.exists(theme + '-c' + i));
+    const texture = regional ? theme + '-c0' : useHD ? hdPrefix+'-closed' : this.scene.ember.constants.SPRITES_TEXTURE;
+    const chest = this.scene.add.sprite(chestObj.x, chestObj.y, texture);
 
-    // if (chestObj.spriteConfig.offsets && chestObj.spriteConfig.offsets.img) {
-    //   chest.x += chestObj.spriteConfig.offsets.img.x;
-    //   chest.y += chestObj.spriteConfig.offsets.img.y;
-    // }
-    chest.setScale(chestObj.spriteConfig.scale);
+    // The HD source is exactly 4× the original logical frame dimensions.
+    this.artTheme = regional ? theme : null;
+    const artScale = chestArtScale(this.artTheme);
+    chest.setScale(spriteConfig.scale * artScale / (useHD ? 4 : 1));
+    // The original chest faces southeast. Mirror the entire opening sequence.
+    if (useHD && itemFacing(this.scene.mapname,'chest',chestObj)==='sw') chest.setFlipX(true);
     chest.type = this.scene.ember.constants.SHAPE_TYPE_CHEST;
-
     this.animKeys = [];
-    let frameNames;
-    let animationConfig;
-    chestObj.spriteConfig.animeframes.forEach(animation => {
-      frameNames = this.scene.anims.generateFrameNames(this.scene.ember.constants.SPRITES_TEXTURE, {
-        start: animation.start, end: animation.end, zeroPad: 0,
-        prefix: chestObj.spriteConfig.prefix, suffix: '.png'
-      });
-      animationConfig = Object.assign({ key: animation.key, frames: frameNames, frameRate: animation.rate, repeat: animation.repeat }, animation.config || {});
-
-      this.scene.anims.create(animationConfig);
-      // if (animation.playoncreate) {
-      //   chest.anims.play(animation.key);
-      // }
-      this.animKeys.push(animation.key);
+    spriteConfig.animeframes.forEach((animation, index) => {
+      const key = regional ? (index ? theme + '-reveal' : theme + '-idle') : useHD ? 'hd-' + animation.key : animation.key;
+      if (!this.scene.anims.exists(key)) {
+        if (regional) {
+          const poses = index ? [0,1,1,2,2,2,2,2,2,3] : [0];
+          this.scene.anims.create({
+            key, frameRate: 9, repeat: 0,
+            frames: poses.map(i => ({ key: theme + '-c' + i, frame: '__BASE' }))
+          });
+          this.animKeys.push(key);
+          return;
+        }
+        const frames = useHD ?
+          [{ key: hdPrefix + (index === 0 ? '-closed' : '-open'), frame: '__BASE' }] :
+          this.scene.anims.generateFrameNames(texture, {
+            start: animation.start, end: animation.end, zeroPad: 0,
+            prefix: spriteConfig.prefix, suffix: '.png'
+          });
+        const animationConfig = Object.assign({ key, frames, frameRate: animation.rate, repeat: animation.repeat }, animation.config || {});
+        this.scene.anims.create(animationConfig);
+      }
+      this.animKeys.push(key);
     });
 
     if (chestObj.ignoreFOVUpdate) {
@@ -88,9 +111,13 @@ export default class Chest {
     chest.setAlpha(chestObj.initialAlpha || 0);
     this.scene.board.addChess(chest, chestObj.x, chestObj.y, this.scene.ember.constants.TILEZ_CHESTS);
 
-    chest.anims.play(this.found ? this.animKeys[1] : this.animKeys[0]);
+    if (regional && this.found) {
+      chest.setTexture(theme + '-c3');
+    } else chest.anims.play(this.found ? this.animKeys[1] : this.animKeys[0]);
 
-    this.sprite.body.setSize(20,20);
+    // Physics measures source pixels before sprite scaling. Preserve the old body.
+    const pickupSize = (useHD ? 80 : 20) / artScale;
+    this.sprite.body.setSize(pickupSize, pickupSize, true);
 
     this.scene.add.existing(this.sprite);
 

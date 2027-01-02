@@ -1,5 +1,7 @@
 import BasePhaserAgentContainer from "../base-phaser-agent-container";
 import {tracked} from '@glimmer/tracking';
+import {getHDArt, enemyAnimation} from 'emberquest/utils/agent-art';
+import {shipPassengerPlacement} from 'emberquest/utils/ship-boarding';
 
 export default class TransportContainer extends BasePhaserAgentContainer {
 
@@ -63,14 +65,27 @@ export default class TransportContainer extends BasePhaserAgentContainer {
 
 
   setupSprite() {
-    const transportSprite = this.scene.add.sprite(0, 0, this.config.texture || this.ember.constants.SPRITES_TEXTURE);
+    this.hdTransportArt=getHDArt(this.scene.textures,this.config,this.ember.debug?.art);
+    const texture=this.hdTransportArt?.key || this.config.texture || this.ember.constants.SPRITES_TEXTURE;
+    const transportSprite = this.scene.add.sprite(0, 0, texture, this.hdTransportArt?.frames[0]);
     if (this.config.offsets.img) {
       transportSprite.x += this.config.offsets.img.x;
       transportSprite.y += this.config.offsets.img.y;
     }
 
     // console.log('sprite config', this.config)
-    transportSprite.setScale(this.config.scale);
+    transportSprite.setScale(this.config.scale / (this.hdTransportArt?.scale || 1));
+
+    // A larger silhouette is cosmetic. Keep the health indicator above the
+    // HD sails rather than increasing the physics container or travel footprint.
+    if (this.hdTransportArt?.key.startsWith('hd-catchup-')) {
+      const offsets = this.config.offsets;
+      const barY = Math.floor(transportSprite.y - transportSprite.displayHeight / 2 - 5 -
+        this.ember.constants.healthBarOffsetY);
+      this.config = { ...this.config, offsets: { ...offsets,
+        healthbar: { ...offsets.healthbar, y: Math.min(offsets.healthbar.y, barY) }
+      }};
+    }
 
     this.add(transportSprite);
 
@@ -78,10 +93,10 @@ export default class TransportContainer extends BasePhaserAgentContainer {
 
     if (this.config.animeframes) {
       if (this.config.animeframes.rest) {
-        this.scene.createAnimation(this.config.animeframes.rest);
+        this.scene.createAnimation(enemyAnimation(this.config.animeframes.rest,this.hdTransportArt),this.hdTransportArt?.key);
       }
       if (this.config.animeframes.move) {
-        this.scene.createAnimation(this.config.animeframes.move);
+        this.scene.createAnimation(enemyAnimation(this.config.animeframes.move,this.hdTransportArt),this.hdTransportArt?.key);
       }
     }
 
@@ -104,6 +119,37 @@ export default class TransportContainer extends BasePhaserAgentContainer {
     this.playAnimation(this.ember.constants.ANIMATION.KEY.REST);
   }
 
+  // A visual child only: the existing player still drives the transport.
+  setBoardedPassenger(player) {
+    if (!this.scene) return false;
+    if (this.boardedPassenger && player) return true;
+    if (this.boardedPassenger) {
+      this.boardedPassenger.destroy();
+      this.boardingMarker.destroy();
+      this.boardedPassenger = null;
+      this.boardingMarker = null;
+    }
+
+    if (!player || !this.scene || !this.hdTransportArt) return false;
+    const deck = shipPassengerPlacement(this.config.hdArt, this.phaserAgentSprite);
+    const texture = player.phaserAgentSprite.texture;
+    const frame = player.spriteConfig.firstFrame;
+    if (!deck || !texture?.has(frame)) return false;
+
+    // A subtle brass foot marker distinguishes the occupied ship at map zoom.
+    const marker = this.scene.add.graphics();
+    marker.lineStyle(.7, 0xffd187, .9);
+    marker.strokeEllipse(deck.x, deck.y, deck.height * .48, deck.height * .18);
+    const passenger = this.scene.add.sprite(deck.x, deck.y, texture.key, frame);
+    // The classic idle frame has asymmetric transparent padding; align its feet.
+    passenger.setOrigin(.45, .965);
+    passenger.setScale(deck.height / passenger.height);
+    this.add([marker, passenger]);
+    this.boardingMarker = marker;
+    this.boardedPassenger = passenger;
+    return true;
+  }
+
   stopAnimation() {
     this.phaserAgentSprite.anims.stop();
   }
@@ -113,12 +159,12 @@ export default class TransportContainer extends BasePhaserAgentContainer {
       case this.ember.constants.ANIMATION.KEY.REST:
         // start playing the rest animation
         if (this.config.animeframes.rest) {
-          this.phaserAgentSprite.anims.play(this.config.animeframes.rest.key);
+          this.phaserAgentSprite.anims.play(enemyAnimation(this.config.animeframes.rest,this.hdTransportArt).key);
         }
         break;
       case this.ember.constants.ANIMATION.KEY.MOVE:
         if (this.config.animeframes.move) {
-          this.phaserAgentSprite.anims.play(this.config.animeframes.move.key);
+          this.phaserAgentSprite.anims.play(enemyAnimation(this.config.animeframes.move,this.hdTransportArt).key);
         }
         break;
       default:

@@ -1,0 +1,45 @@
+  @mixin ember-fill {
+    background:linear-gradient(#ffe18999,transparent 60%,#9c321766),linear-gradient(105deg,#b43110,#ff931b,#fff8ac,#ff931b,#b43110);
+    background-size:100% 100%,200% 100%; box-shadow:0 0 13px #ff831a;
+    animation:ember-light 2s ease-in-out infinite alternate;
+  }
+  @mixin quiet-loading {
+    transition:none;
+    progress::-webkit-progress-value { animation:none; }
+    progress::-moz-progress-bar { animation:none; }
+  }
+// Landscape remains mounted during the exit fade. Hidden overlays never intercept play.
+.realm-loading {
+  position:fixed; inset:0; z-index:1000; isolation:isolate;
+  display:grid; align-items:end; justify-items:center;
+  background:#091321 url('/images/vistas/realm.webp') center/cover no-repeat;
+  color:#fff3cf; text-align:center; font-family:Georgia,serif;
+  opacity:0; visibility:hidden; pointer-events:none;
+  transition:opacity .42s ease-out,visibility 0s .42s;
+  &.is-loading { opacity:1; visibility:visible; pointer-events:auto; transition:opacity .2s; }
+  &::before,&::after { content:''; position:absolute; inset:0; z-index:-1; background:center/cover no-repeat; }
+  @each $region in winter, dunes, wilds, tide {
+    &.scene-#{$region}::before { background-image:url('/images/vistas/#{$region}.webp'); }
+  }
+  &::after { background:linear-gradient(transparent 22%,#050e1966 51%,#040b16f5 100%),radial-gradient(ellipse,transparent 38%,#04071380); }
+  .travel-caption { width:min(660px,78vw); padding-bottom:max(9vh,env(safe-area-inset-bottom)); text-shadow:0 2px 6px #000,0 1px 2px #000; }
+  .travel-title { font-size:clamp(29px,6vmin,65px); font-weight:bold; letter-spacing:.04em; color:#ffe2a0; }
+  .travel-track {
+    position:relative; margin:24px auto 14px; padding:3px; border:3px ridge #efbe67;
+    border-radius:12px; background:#080e19; box-shadow:0 0 0 2px #3f2412,0 5px 12px #000b;
+    &::before,&::after { content:''; position:absolute; top:50%; width:16px; height:16px; transform:translateY(-50%) rotate(45deg);
+      border:3px ridge #ffcf72; background:radial-gradient(circle at 30% 30%,#ffb185,#c41e33 36%,#540e22 76%); }
+    &::before { left:-11px; } &::after { right:-11px; }
+  }
+  progress { appearance:none; display:block; width:100%; height:10px; border:0; background:#10192b; accent-color:#ffb035; }
+  progress::-webkit-progress-bar { background:#10192b; }
+
+  progress::-webkit-progress-value { @include ember-fill; }
+  progress::-moz-progress-bar { @include ember-fill; }
+  .travel-percent { font:600 14px/1.5 Georgia,serif; letter-spacing:.12em; }
+  .travel-quote { font-style:italic; margin-top:10px; font-size:clamp(14px,2vmin,20px); }
+
+  &.still { @include quiet-loading; }
+  @media(prefers-reduced-motion:reduce) { @include quiet-loading; }
+}
+@keyframes ember-light { from { background-position:0 0,0 0; } to { background-position:0 0,100% 0; } }

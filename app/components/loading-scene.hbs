@@ -1,22 +1,13 @@
-{{#if this.gameManager.loadingNewScene}}
-  <div class="loading-scene" {{did-insert this.getQuote}}>
-    <div class="background">
-
-      <div class="container">
-        <div class="dialog">
-          <img src="/images/backgrounds/loading_dialog.png" width="451" height="373" />
-          <div class="progress-container">
-            <div class="progress progress-infinite">
-              <div class="progress-bar" ></div>
-            </div>
-          </div>
-          <div class="quote-container">
-            <div class="quote">
-              {{this.quote}}
-            </div>
-          </div>
-        </div>
-      </div>
+<div class="realm-loading scene-{{this.landscape}} {{if this.gameManager.loadingVisible "is-loading"}} {{if this.still "still"}}"
+     aria-hidden={{if this.gameManager.loadingVisible "false" "true"}}>
+  <div class="travel-caption">
+    <div class="travel-title">{{this.gameManager.loadingTitle}}</div>
+    <div class="travel-track">
+      <progress max="100" value={{this.gameManager.loadingPercent}} aria-label="Loading"></progress>
     </div>
+    <div class="travel-percent">Loading · {{this.gameManager.loadingPercent}}%</div>
+    {{#if this.gameManager.loadingNewScene}}
+      <div class="travel-quote" {{did-insert this.getQuote}}>{{this.quote}}</div>
+    {{/if}}
   </div>
-{{/if}}
+</div>

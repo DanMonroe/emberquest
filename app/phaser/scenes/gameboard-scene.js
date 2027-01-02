@@ -1,3 +1,15 @@
+import { visionGear } from 'emberquest/utils/vision';
+import { cloaks } from 'emberquest/utils/cloaks';
+import { guardianConfig } from 'emberquest/utils/guardian-combat';
+import { installLeaves } from 'emberquest/utils/forest-leaves';
+import { followLoader } from 'emberquest/utils/loading-landscape';
+import { loadAwakenings, installGuardian, dressKeep, installPass, sailToPass } from 'emberquest/utils/awakening-preview';
+import { installElevation } from 'emberquest/utils/visual-elevation';
+import { loadScore, installScore } from 'emberquest/utils/combat-score';
+import { previewWeb } from 'emberquest/utils/ranged-art';
+import { chestTheme } from 'emberquest/utils/regional-chests';
+import { previewBroadside } from 'emberquest/utils/cannon-effects';
+import { isMapTour, sceneSpawnPreview } from 'emberquest/utils/spawn-preview';
 import Phaser from 'phaser';
 import Chest from '../chest';
 import Door from '../door';
@@ -5,6 +17,50 @@ import Projectiles from '../groups/projectiles';
 import Projectile from "../groups/projectile";
 import SignPost from "../signpost";
 import config from 'emberquest/config/environment';
+import applyHDMapCollision from 'emberquest/utils/hd-map-collision';
+import CastleEffects from 'emberquest/utils/castle-effects';
+import { startCemeteryEmergence } from 'emberquest/utils/cemetery-emergence';
+import { cabinArt, cabinTextureKey } from 'emberquest/utils/cabin-art';
+import RegionalTerrain, { regionalPatches } from 'emberquest/utils/regional-terrain';
+import { outdoorHDPatches, groundsTextureKey } from 'emberquest/utils/grounds-art';
+import { castleTerrainGroup } from 'emberquest/utils/castle-line-of-sight';
+
+// Visual patches use the original castle map's logical pixel coordinates.
+const CASTLE_HD_PATCHES = [
+  // Broad hallway art first; the established room details are rendered above it.
+  { key: 'northwest', x: 400, y: 130, width: 830, height: 1050, blockedTiles: [
+    { x: 14, y: 10, blocksSight: true }, // stacked barrels
+    { x: 13, y: 11 } // sacks
+  ] },
+  { key: 'east', x: 1920, y: 540, width: 940, height: 920, blockedTiles: [
+    { x: 50, y: 12, blocksSight: true }, { x: 51, y: 12, blocksSight: true }, // guard room
+    { x: 42, y: 15 }, { x: 43, y: 16, blocksSight: true }, { x: 44, y: 16, blocksSight: true } // reception
+  ] },
+  { key: 'southsmall', x: 1040, y: 1430, width: 600, height: 570, blockedTiles: [
+    { x: 25, y: 24, blocksSight: true }, { x: 26, y: 24 } // crates, rack, cloth
+  ] },
+  { key: 'central', x: 930, y: 640, width: 1150, height: 880 },
+  { key: 'storeroom', x: 1170, y: 70, width: 650, height: 620, blockedTiles: [
+    { x: 29, y: 4 } // rolled cloth; keep the interactive chest hex (28, 3) reachable
+  ] },
+  { key: 'banquet', x: 1750, y: 120, width: 850, height: 700 }, // tables are already blocked in the base map
+  { key: 'south', x: 1430, y: 1280, width: 840, height: 710, blockedTiles: [
+    { x: 31, y: 21, blocksSight: true }, { x: 33, y: 20, blocksSight: true },
+    { x: 34, y: 20, blocksSight: true }, { x: 35, y: 21 }
+  ] },
+  { key: 'west', x: 540, y: 1150, width: 740, height: 770, blockedTiles: [
+    { x: 13, y: 20 }, { x: 14, y: 20 }, { x: 16, y: 19, blocksSight: true }
+  ] },
+  // The exterior-only alpha masks protect the established interior furnishings.
+  // These contain no new floor obstacles and do not alter gateways or map data.
+  { key: 'moat-west', x: 0, y: 300, width: 620, height: 1730 },
+  { key: 'moat-south', x: 650, y: 1772, width: 1900, height: 640 },
+  { key: 'entrance-north', x: 1110, y: 0, width: 1240, height: 500 },
+  { key: 'entrance-east', x: 2192, y: 770, width: 850, height: 1050 },
+  { key: 'royal-vault', x: 1120, y: 995, width: 410, height: 380 }
+];
+
+const CASTLE_HD_DOORS = ['door_wooden_n', 'door_iron_n', 'door_iron_se', 'door_iron_sw'];
 
 export class GameboardScene extends Phaser.Scene {
 
@@ -35,10 +91,7 @@ export class GameboardScene extends Phaser.Scene {
 
   constructor() {
     super({
-      key: 'gameboard',
-      pack: {
-        files: [ { type: 'image', key: 'wood_texture', url: '/images/wood_texture.png' } ]
-      }
+      key: 'gameboard'
     });
 
     this.projectiles;
@@ -71,14 +124,67 @@ export class GameboardScene extends Phaser.Scene {
 
   preload() {
     this.ember = this.game.ember;
+    loadScore(this);
+    loadAwakenings(this);
+    if(this.ember.debug?.art!=='classic'){
+      const loadCloak=(key,i)=>{
+        if(!this.textures.exists('cloak-'+key))this.load.image('cloak-'+key,'/hd-armory/cloak'+i+'.webp');
+      };
+      cloaks.forEach(({key},i)=>loadCloak(key,i));
+      for(const item of visionGear)if(item.cloakKey)loadCloak(item.cloakKey,item.art);
+    }
 
-    const loading = this.add.image(0, 0, 'wood_texture').setOrigin(0,0);
-    loading.displayWidth = this.cameras.main.width;
-    loading.scaleY = loading.scaleX;
+    const manager = this.ember.gameManager;
+    manager.loadingMap = this.mapname;
+    manager.loadingTitle = this.mapDisplayName || 'EmberQuest';
+    followLoader(this, manager, manager.loadingNewScene ? 0 : 80, 99);
 
     const mapTexture = this.textures.get(`map_${this.mapData.mapKey}`);
     if (mapTexture.key === undefined || mapTexture.key === '__MISSING') {
       this.load.image(`map_${this.mapData.mapKey}`, this.mapData.mapUrl);
+    }
+    if (this.useCastleHDArt()) {
+      CASTLE_HD_PATCHES.forEach(({ key }) => {
+        const textureKey = `castle_hd_${key}`;
+        if (!this.textures.exists(textureKey)) {
+          this.load.image(textureKey, `/images/maps/hd/castle-${key}.webp`);
+        }
+      });
+      if (!this.textures.exists('castle_hd_royal_flame')) {
+        this.load.image('castle_hd_royal_flame', '/images/maps/hd/royal-flame.webp');
+      }
+      CASTLE_HD_DOORS.forEach(key => {
+        const textureKey = `castle_hd_${key}`;
+        if (!this.textures.exists(textureKey)) {
+          this.load.image(textureKey, `/images/maps/hd/gates/${key}.webp`);
+        }
+      });
+    }
+    const theme = chestTheme(this.mapname);
+    if (theme && this.ember.debug?.art !== 'classic') {
+      for (let i = 0; i < 4; i++) {
+        const key = theme + '-c' + i;
+        if (!this.textures.exists(key)) this.load.image(key, '/images/items/hd/chests/' + key + '.webp');
+      }
+    }
+    if (this.useGroundsHDArt()) {
+      outdoorHDPatches(this.mapname).forEach(({ key }) => {
+        const textureKey = groundsTextureKey(key, this.mapname);
+        if (!this.textures.exists(textureKey)) {
+          this.load.image(textureKey, `/images/maps/hd/${this.mapname}-${key}.webp`);
+        }
+      });
+    }
+    const cabin = this.ember.debug?.art !== 'classic' && cabinArt(this.mapname);
+    if (cabin && !this.textures.exists(cabinTextureKey(this.mapname))) {
+      this.load.image(cabinTextureKey(this.mapname), `/images/maps/hd/${this.mapname}.webp`);
+    }
+    // HD signage follows the sign's actual terrain, including outdoor maps.
+    if (this.ember.debug?.art !== 'classic' && this.mapData.signs?.length) {
+      ['indoor', 'outdoor'].forEach(kind => {
+        const key = 'hd_sign_' + kind;
+        if (!this.textures.exists(key)) this.load.image(key, `/images/maps/hd/signs/${kind}.webp`);
+      });
     }
     // this.textures.remove('map');
     // this.load.image('map', this.mapData.mapUrl);
@@ -92,15 +198,21 @@ export class GameboardScene extends Phaser.Scene {
     this.createInput();
     this.createBoard();
     this.createAudio();
+    installScore(this);
     this.createGroups();
+    installElevation(this);
     this.createChests();
     this.createDoors();
     this.createSigns();
     this.createSprites();
     this.createGameManager();
+    installGuardian(this);
+    sailToPass(this);
     this.boardExperiments();
     this.ember.saveSceneData(this);
 
+    this.ember.gameManager.loadingPercent = 100;
+    this.ember.gameManager.loadingVisible = false;
     this.ember.gameManager.loadingNewScene = false;
     this.ember.gameManager.pauseGame(false);
     // this.musicAudio.play();
@@ -245,6 +357,7 @@ export class GameboardScene extends Phaser.Scene {
     });
 
     this.board.off('tiledown').on('tiledown',  async (pointer, tileXY) => {
+      if(this.guardianTap?.(pointer)) return;
       this.ember.gameManager.processClickedTile(tileXY, this.board.tileXYToChessArray(tileXY.x, tileXY.y), this.player.container);
     });
 
@@ -310,6 +423,8 @@ export class GameboardScene extends Phaser.Scene {
 
   spawnAgent(agentObject) {
     // console.log('spawn', agentObject)
+    const config=guardianConfig(this,agentObject);
+    if(config!==agentObject.objectConfig)agentObject.objectConfig=config;
     const agentContainer = this.ember.createAgent(this, agentObject);
 
     agentContainer.setAlpha(0);
@@ -318,11 +433,17 @@ export class GameboardScene extends Phaser.Scene {
     agentContainer.rexChess.setBlocker();
 
     agentContainer.setVisibility();
-
-    // if (agentObject.objectConfig.patrol.tiles.length) {
-    if (agentObject.objectConfig.patrol.method !== 'static') {
-      agentContainer.transitionToPatrol();
+    dressKeep(this, agentContainer);
+    if (this.mapname === 'm12' && sceneSpawnPreview(this)?.agent === 'pirate') {
+      previewBroadside(this, agentContainer);
+    } else if(this.mapname==='m4' && sceneSpawnPreview(this)?.agent==='spider') {
+      previewWeb(this, agentContainer);
     }
+
+    const startPatrol=()=>{
+      if (agentObject.objectConfig.patrol.method !== 'static') agentContainer.transitionToPatrol();
+    };
+    if (!startCemeteryEmergence(agentContainer,startPatrol)) startPatrol();
   }
 
   createDoors() {
@@ -338,7 +459,14 @@ export class GameboardScene extends Phaser.Scene {
           return;
         }
 
-        let door = new Door(this, 0, 0, doorObj.texture, 1, doorObj);
+        const hdTexture = `castle_hd_${doorObj.texture}`;
+        const useHD = this.useCastleHDArt() && this.textures.exists(hdTexture);
+        let door = new Door(this, 0, 0, useHD ? hdTexture : doorObj.texture, 1, doorObj);
+        if (useHD) {
+          // HD textures have exactly 4× the classic source dimensions.
+          // Keep the existing sprite footprint, board offsets and gate logic.
+          door.setScale(0.25);
+        }
         door.setAlpha(0);
 
         this.doors.add(door);
@@ -365,7 +493,17 @@ export class GameboardScene extends Phaser.Scene {
           return;
         }
 
-        let sign = new SignPost(this, 0, 0, signObj.texture, 1, signObj);
+        const tile = this.mapData.sceneTiles?.[signObj.y]?.[signObj.x];
+        const interiorMap = /cave|cabin|hut|igloo|pyramid|castle|arena|final/.test(this.mapname) && this.mapname !== 'castle';
+        const indoor = this.mapname === 'castle'
+          ? castleTerrainGroup(tile || signObj, tile?.w) === 'inside'
+          : interiorMap || tile?.w?.startsWith('I');
+        const texture = 'hd_sign_' + (indoor ? 'indoor' : 'outdoor');
+        const hd = signObj.texture === 'signpost' && this.ember.debug?.art !== 'classic' && this.textures.exists(texture);
+        const signTexture = hd ? texture : signObj.texture;
+        const signFrame = this.textures.get(signTexture).has(1) ? 1 : undefined;
+        let sign = new SignPost(this, 0, 0, signTexture, signFrame, signObj);
+        if (hd) sign.setScale(signObj.scale / 4);
         sign.setAlpha(0);
 
         this.signs.add(sign);
@@ -517,12 +655,75 @@ export class GameboardScene extends Phaser.Scene {
     this.ember.gameManager.musicEffects = musicEffects;
   }
 
+  useCastleHDArt() {
+    return this.mapname === 'castle' && (!this.ember.debug || this.ember.debug.art !== 'classic');
+  }
+
+  useGroundsHDArt() {
+    return outdoorHDPatches(this.mapname).length > 0 && this.ember.debug?.art !== 'classic';
+  }
+
   configureBoard() {
     this.cameras.main.zoom = this.ember.cameraMainZoom;
 
     this.map = this.add.image(0, 0, `map_${this.mapData.mapKey}`);
     // this.map = this.add.image(0, 0, 'map');
     this.map.setOrigin(0,0);
+
+    // Visual-only detail layer, registered to the original map's logical pixels.
+    // Add before board creation: fog, agents, doors and chests remain on top.
+    if (this.useCastleHDArt()) {
+      CASTLE_HD_PATCHES.forEach(({ key, x, y, width, height }) => {
+        const textureKey = `castle_hd_${key}`;
+        if (this.textures.exists(textureKey)) {
+          this.add.image(x, y, textureKey)
+            .setOrigin(0, 0)
+            .setDisplaySize(width, height);
+        }
+      });
+    }
+
+    // All four quadrants must load; never mix a partial terrain replacement
+    // with classic terrain on one map.
+    const outdoorPatches = outdoorHDPatches(this.mapname);
+    const groundsReady = this.useGroundsHDArt() && outdoorPatches.every(({key}) =>
+      this.textures.exists(groundsTextureKey(key, this.mapname)));
+    if (groundsReady) {
+      outdoorPatches.forEach(({ key, x, y, width, height }) => {
+        this.add.image(x, y, groundsTextureKey(key, this.mapname)).setOrigin(0).setDisplaySize(width, height);
+      });
+    }
+
+    const cabin = this.ember.debug?.art !== 'classic' && cabinArt(this.mapname);
+    const cabinReady = cabin && this.textures.exists(cabinTextureKey(this.mapname));
+    if (cabinReady) {
+      this.add.image(0,0,cabinTextureKey(this.mapname)).setOrigin(0)
+        .setDisplaySize(cabin.width,cabin.height);
+    }
+
+    // The regional container precedes all effects, agents and fog. Its
+    // asynchronous textures never change board data or visibility.
+    this.regionalTerrain = null;
+    if (groundsReady && regionalPatches(this.mapname).length) {
+      try {
+        this.regionalTerrain = new RegionalTerrain(this, this.mapname);
+      } catch (error) {
+        console.warn('Regional terrain unavailable; using base map', error);
+      }
+    }
+
+    if (groundsReady && this.mapname === 'm11') installLeaves(this);
+    installPass(this);
+    // Insert the effects after the registered artwork but before board/fog,
+    // so even the original fog polygons remain above it.
+    this.castleEffects = null;
+    if (this.useCastleHDArt() || groundsReady || cabinReady) {
+      try {
+        this.castleEffects = new CastleEffects(this, cabinReady ? [{key:'cabin',x:0,y:0,width:cabin.width,height:cabin.height}] : groundsReady ? outdoorPatches : CASTLE_HD_PATCHES, groundsReady, !!cabinReady);
+      } catch (error) {
+        console.warn('Map effects unavailable; using static artwork', error);
+      }
+    }
 
     // don't go out of the map
     this.physics.world.bounds.width = this.map.width;
@@ -533,13 +734,30 @@ export class GameboardScene extends Phaser.Scene {
   }
 
   createBoard() {
-    // const mapData = this.ember.getMapData();
+    // Apply furniture collision only for artwork actually present in this scene.
+    const blockedTiles = [];
+    if (this.useCastleHDArt()) {
+      CASTLE_HD_PATCHES.forEach(({ key, blockedTiles: tiles = [] }) => {
+        if (this.textures.exists(`castle_hd_${key}`)) {
+          blockedTiles.push(...tiles);
+        }
+      });
+    }
+    const cabin = this.ember.debug?.art !== 'classic' && cabinArt(this.mapname);
+    if (cabin && this.textures.exists(cabinTextureKey(this.mapname))) {
+      blockedTiles.push(...cabin.blockedTiles);
+    }
+    const sceneTiles = applyHDMapCollision(
+      this.mapData.sceneTiles, blockedTiles,
+      this.ember.constants.FLAGS.TRAVEL.IMPASSABLE.value,
+      this.ember.constants.FLAGS.SIGHT.IMPASSABLE.value
+    );
 
     this.board = this.ember.map.createBoard(this, {
       grid: this.ember.map.getHexagonGrid(this),
       width: this.mapData.sceneTiles[0].length,
       height: this.mapData.sceneTiles.length,
-      sceneTiles: this.mapData.sceneTiles,
+      sceneTiles,
       allSeenTiles: new Set(this.allSeenTiles),
       showHexInfo: this.ember.showHexInfo
     });
@@ -585,9 +803,9 @@ export class GameboardScene extends Phaser.Scene {
     });
   }
 
-  createAnimation(animationConfig) {
+  createAnimation(animationConfig, textureKey = this.ember.constants.SPRITES_TEXTURE) {
 // console.log('createAnimation', animationConfig)
-    let frameNames = this.anims.generateFrameNames(this.ember.constants.SPRITES_TEXTURE,
+    let frameNames = this.anims.generateFrameNames(textureKey,
       {
         start: animationConfig.start,
         end: animationConfig.end,
@@ -637,6 +855,7 @@ export class GameboardScene extends Phaser.Scene {
   }
 
   boardTransportProcessCallback(player) {
+    if (isMapTour()) return false;
     return (( ! player.boardedTransport) && ( ! player.embarkTransport));
   }
 
@@ -664,17 +883,36 @@ export class GameboardScene extends Phaser.Scene {
     return spriteToReturn;
   }
 
-  update() {
+  update(time) {
     if (this.game.paused) {
       return;
+    }
+    if (this.regionalTerrain) {
+      try {
+        this.regionalTerrain.update(time);
+      } catch (error) {
+        console.warn('Regional terrain streaming failed; using base map', error);
+        this.regionalTerrain.destroy();
+        this.regionalTerrain = null;
+      }
+    }
+    if (this.castleEffects) {
+      try {
+        this.castleEffects.update(time);
+      } catch (error) {
+        console.warn('Map effects failed; using static artwork', error);
+        this.castleEffects.destroy();
+        this.castleEffects = null;
+      }
     }
     // console.log('agents', this.agents)
     if (this.player) this.player.container.update(this.cursors);
     if (this.agents.children) {
       this.agents.getChildren().forEach(agentChild => {
-        agentChild.update();
+        agentChild.update(time);
       });
     }
   }
 }
+
 

@@ -1,4 +1,6 @@
+import { incomingDamage, wornCloak } from 'emberquest/utils/cloaks';
 import Phaser from 'phaser';
+import { sceneReviewCombat, reviewDamage } from 'emberquest/utils/review-combat';
 import { tracked } from '@glimmer/tracking';
 import {timeout} from 'ember-concurrency';
 import {task} from 'ember-concurrency-decorators';
@@ -103,15 +105,31 @@ export default class BasePhaserAgentContainer extends Phaser.GameObjects.Contain
   // that adjust base damage.
   // likewise, agent taking damage can have resistance to lower damage
   async takeDamage({baseDamage, agentTakingDamage, agentAttacking, awardExperience = true, weaponDoingDamage, killedBy = ''} = {}) {
-    if (this.ember.gameManager.gamePaused) { return }
-
+    if (this.ember.gameManager.gamePaused || this.deathInProgress || this.config?.indestructible) { return }
+    const review=sceneReviewCombat(this.scene);
+    if (review && this.isPlayer) {
+      this.previewReaction?.(baseDamage,agentAttacking?.container);
+      agentTakingDamage.health=agentTakingDamage.maxHealth;
+      this.updateHealthBar();
+      return;
+    }
+    baseDamage=reviewDamage(review,this,agentAttacking?.container,baseDamage);
     // console.log('take Damage', sourceWeapon);
     if (isNaN(agentTakingDamage.health) === true) {
       // debugger;
       console.error('isNaN(agentTakingDamage.health)', agentTakingDamage);
       agentTakingDamage.health = 0;   // TODO // why sometimes NaN ?
     }
+    const result=this.isPlayer?incomingDamage(this,agentAttacking,baseDamage):{damage:baseDamage};
+    baseDamage=result.damage;
+    this.previewReaction?.(baseDamage,agentAttacking?.container);
     agentTakingDamage.health -= baseDamage;
+    if(result.revived){
+      this.playDamageText('Phoenix · 1 HP');
+      this.updateHealthBar();
+      await this.ember.gameManager.saveSceneData();
+      return;
+    }
     if (weaponDoingDamage && weaponDoingDamage.reportDamage) {
       agentTakingDamage.container.playDamageText(baseDamage ? baseDamage : 'Miss');
     }
@@ -125,7 +143,7 @@ export default class BasePhaserAgentContainer extends Phaser.GameObjects.Contain
         delay: 200,
         callback: () => {
           // this.hitDelay = false;
-          agentTakingDamage.container.phaserAgentSprite.tint = 0xffffff;
+          if (agentTakingDamage.container?.phaserAgentSprite?.scene) agentTakingDamage.container.phaserAgentSprite.tint = 0xffffff;
         },
         callbackScope: this
       });
@@ -236,14 +254,15 @@ export default class BasePhaserAgentContainer extends Phaser.GameObjects.Contain
   }
 
   updateHealthBar() {
+    const statusBarOffsetY = this.statusBarOffsetY || 0;
     if (this.showHealthBar) {
       let healthPercentage = this.agent.health / this.agent.maxHealth;
       healthPercentage = healthPercentage <= 1 ? healthPercentage : 1;
       this.healthBar.clear();
       this.healthBar.fillStyle(0xffffff, 0.4);
-      this.healthBar.fillRect(this.x + this.ember.constants.healthBarOffsetX + this.config.offsets.healthbar.x, this.y + this.ember.constants.healthBarOffsetY + this.config.offsets.healthbar.y, this.ember.constants.healthBarWidth, this.ember.constants.healthBarHeight);
+      this.healthBar.fillRect(this.x + this.ember.constants.healthBarOffsetX + this.config.offsets.healthbar.x, this.y + statusBarOffsetY + this.ember.constants.healthBarOffsetY + this.config.offsets.healthbar.y, this.ember.constants.healthBarWidth, this.ember.constants.healthBarHeight);
       this.healthBar.fillStyle(healthPercentage <= this.ember.constants.healthBarColorTippingPoint ? this.ember.constants.healthBarColorDanger : this.ember.constants.healthBarColorGood, 1);
-      this.healthBar.fillRect(this.x + this.ember.constants.healthBarOffsetX + this.config.offsets.healthbar.x, this.y + this.ember.constants.healthBarOffsetY + this.config.offsets.healthbar.y, this.ember.constants.healthBarWidth * healthPercentage, this.ember.constants.healthBarHeight);
+      this.healthBar.fillRect(this.x + this.ember.constants.healthBarOffsetX + this.config.offsets.healthbar.x, this.y + statusBarOffsetY + this.ember.constants.healthBarOffsetY + this.config.offsets.healthbar.y, this.ember.constants.healthBarWidth * healthPercentage, this.ember.constants.healthBarHeight);
     }
 
     if (this.showPowerBar) {
@@ -253,9 +272,9 @@ export default class BasePhaserAgentContainer extends Phaser.GameObjects.Contain
 
       this.powerBar.clear();
       this.powerBar.fillStyle(0xffffff, 0.4);
-      this.powerBar.fillRect(this.x + this.ember.constants.powerBarOffsetX + this.config.offsets.powerbar.x, this.y + this.ember.constants.powerBarOffsetY + this.config.offsets.powerbar.y, this.ember.constants.powerBarWidth, this.ember.constants.powerBarHeight);
+      this.powerBar.fillRect(this.x + this.ember.constants.powerBarOffsetX + this.config.offsets.powerbar.x, this.y + statusBarOffsetY + this.ember.constants.powerBarOffsetY + this.config.offsets.powerbar.y, this.ember.constants.powerBarWidth, this.ember.constants.powerBarHeight);
       this.powerBar.fillStyle(this.ember.constants.powerBarColor, 1);
-      this.powerBar.fillRect(this.x + this.ember.constants.powerBarOffsetX + this.config.offsets.powerbar.x, this.y + this.ember.constants.powerBarOffsetY + this.config.offsets.powerbar.y, this.ember.constants.powerBarWidth * powerPercentage, this.ember.constants.powerBarHeight);
+      this.powerBar.fillRect(this.x + this.ember.constants.powerBarOffsetX + this.config.offsets.powerbar.x, this.y + statusBarOffsetY + this.ember.constants.powerBarOffsetY + this.config.offsets.powerbar.y, this.ember.constants.powerBarWidth * powerPercentage, this.ember.constants.powerBarHeight);
     }
   }
 
@@ -301,6 +320,17 @@ export default class BasePhaserAgentContainer extends Phaser.GameObjects.Contain
       return false;
     }
 
+    const player=this.ember.playerContainer;
+    const from = agentContainer.rexChess.tileXYZ;
+    const to = player.rexChess.tileXYZ;
+    if (!from || !to) return false;
+    // Convert the map's even-row offset coordinates to axial hexes.
+    const column = tile => tile.x - Math.ceil(tile.y / 2);
+    const dq = column(to) - column(from);
+    const dr = to.y - from.y;
+    const distance = Math.max(Math.abs(dq), Math.abs(dr), Math.abs(dq + dr));
+    const concealment = wornCloak(player.agent)?.cloakKey === 'ranger' ? 1 : 0;
+    if (distance > Math.max(1, (agentContainer.config.sightRange ?? 3) - concealment)) return false;
     const levelDiff = Math.abs(this.ember.playerContainer.agent.level - agentContainer.agent.level);
 
 
@@ -341,6 +371,9 @@ export default class BasePhaserAgentContainer extends Phaser.GameObjects.Contain
     }
   }
   setVisibilityIfInLineOfSight(agentContainer, isInLOS) {
+    if(agentContainer.config?.hidden && agentContainer.containerType===this.ember.constants.SHAPE_TYPE_AGENT){
+      isInLOS=isInLOS && this.ember.playerContainer?.vision?.reveal;
+    }
     agentContainer.setAlpha(isInLOS ?
       agentContainer.ember.constants.ALPHA_OBJECT_VISIBLE_TO_PLAYER :
       agentContainer.ember.constants.ALPHA_OBJECT_HIDDEN_TO_PLAYER);
