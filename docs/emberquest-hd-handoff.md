@@ -16,7 +16,8 @@ Keep the checkpoint short. Record goal, completed work, evidence, pending verifi
 ## Current checkpoint • January 2, 2027
 
 
-- **In progress — gem and distinct equipment**. Nine new transparent assets in public/hd-armory for sapphire currency, iron armor, three glove and three shoe variants. Shop and HUD use item-art Classic fallback. Map animation indices unchanged. All 12 scripts passed. Next verify Netlify and live fitted equipment.
+
+- **In progress — gem and distinct equipment**. 370d397c deployed with nine new assets. Close-up checks caught a doubled helmet and boot alignment. Now use a bare head under the iron helm and fit tall boots along shin. Affected Journal, fitting and map checks passed after earlier 12-script batch. Verify revised deploy and live shop.
 
 - **Verified — inventory fittings**. Playable a6d2d3c8 on PR #42. [Funded fitting tour](https://deploy-preview-42--eager-shaw-5f97a8.netlify.app/play?map=m2&x=17&y=21&avatar=hd&gear=try&vision=try) and [phone check](https://deploy-preview-42--eager-shaw-5f97a8.netlify.app/hd-armory/phone-check.html). All 80 equippable items have inventory-specific rendering from existing art, including 11 distinct melee grips, slung ranged gear, smaller hats, front shoulders and back drapes. Some armor, gloves and boots share painted bases. Selecting equipped gear shows Without. Tap portraits for detail. Map and Classic unchanged. All 12 local scripts passed including 960 combinations. Reran affected Journal and fitting checks after fixes. Live preview verified purchase, equip and unequip during development. Fixed torso repainting over sword in 02df6b79. Final deploy verified four consecutive enlargements at 832 × 376 including sword, axe, equipped portrait and axe with Phoenix Mantle, pendant and Magic Hat. Automated catalog coverage is broader than visual sampling. Dan plans desktop checks later. Next address feedback on individual fits and consider HD currency gem.
 

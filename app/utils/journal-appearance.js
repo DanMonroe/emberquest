@@ -51,14 +51,14 @@ export function journalAppearance(items,parts,candidate=null){
   const left=i=>[29,48,67,29][i];
   const x=[116,118,117,116][base];
   const hat=look(cap);
-  const head=hat==='steel'?1:(base===1?0:base);
+  const head=key(cap)==='steel_helmet'?1:(base===1?0:base);
   const center=base===0||base===1?222:202;
   const headShift=center-([222,224,204,204][head]);
   const layers=[];
   function region(i,y,height,shift=0,filter){
     layers.push({src:bodySrc(i),x:0,y,width:400,height,dx:left(i)+shift,dy:-y,filter});
   }
-  region(head,0,94,headShift,key(cap)==='iron_helmet2'?'brightness(.78) saturate(.6)':null);
+  region(head,0,94,headShift);
   region(base,94,326,0,key(armor)==='iron_breastplate'?'saturate(.45) brightness(.83)':null);
   layers[1].aura=neck?.enchantment||armor?.enchantment;
   const footwear={
@@ -72,7 +72,9 @@ export function journalAppearance(items,parts,candidate=null){
   if(footwear){
     const [name,top,height]=footwear,src=root+name+'.webp';
     // The near boot is foreshortened. The far foot turns out and sits higher.
-    front.push(piece(src,118,top,52,height),piece(src,218,top-14,76,height-2));
+    const tall=height>100;
+    front.push(piece(src,tall?111:117,top,tall?76:52,height,{transform:tall?'translate(95 0) skewX(-10)':null}),
+      piece(src,218,top-14,76,height-2));
   }
   if(key(armor)==='iron_breastplate'){
     front.push(piece(root+'iron-cuirass.webp',157,109,110,151,{aura:layers[1].aura}));
@@ -117,7 +119,7 @@ export function journalAppearance(items,parts,candidate=null){
     fur:[-40,7,72,77],scale:[-36,10,63,82],felt:[-58,-17,111,89],magic:[-63,-26,110,96]
   }[hat];
   let headpiece=crown?piece(root+hat+'.webp',center+crown[0],...crown.slice(1)):null;
-  if(key(cap)==='iron_helmet2')headpiece=piece(root+'iron-helm.webp',center-39,11,72,100);
+  if(key(cap)==='iron_helmet2')headpiece=piece(root+'iron-helm.webp',center-43,9,76,101);
   if(key(cap)==='breathing_helmet')headpiece=piece(art(cap),center-50,4,95,115);
   const fit=journalGrips[key(blade)];
   let weapon=null;
