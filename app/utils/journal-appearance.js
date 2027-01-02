@@ -15,7 +15,7 @@ const looks=new Map([
   ['armor/shield_wooden',0],['armor/iron_shield',1],['armor/steel_shield',1],
   ['armor/steel_shield_3',1],['dragon/shield',2]
 ]);
-function look(item){
+export function look(item){
   return looks.get(item?.img?.match(/^[/]images[/]items[/](.+)[.]png$/)?.[1]);
 }
 

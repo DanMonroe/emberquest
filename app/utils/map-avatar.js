@@ -1,0 +1,246 @@
+import { isMapTour } from './spawn-preview';
+import { look } from './journal-appearance';
+
+// Coordinates match the 192 × 256 Armory cells. Keep the full wrist swing.
+const prefixes=['walk','steel','dragon'];
+const grips=[[[61,134,141,115],[77,136,137,111],[95,134,129,116],[137,112,60,134],
+  [148,102,55,129],[144,107,59,132],[84,137,131,113],[61,129,138,102]],
+  [[61,134,141,113],[77,136,138,112],[97,135,131,115],[138,112,58,134],
+   [145,103,54,131],[144,105,56,132],[83,135,135,112],[60,130,139,103]],
+  [[63,135,142,115],[77,135,139,112],[82,135,119,116],[124,113,44,134],
+   [144,103,53,130],[143,106,55,130],[67,136,118,113],[47,130,127,103]]];
+const poses=[
+  [124,70,23,128,103,231],[85,36,-30,126,93,231],
+  [74,9,-66,128,93,231],[117,9,-49,116,93,231],
+  [153,29,-4,114,96,225],[174,58,76,109,103,225],
+  [159,116,122,105,112,225],[112,70,30,115,100,226],
+  [81,123,42,132,122,234],[76,123,41,153,56,234],
+  [64,136,51,161,66,228],[89,128,49,139,55,231],
+  [68,119,46,143,84,234],[48,116,57,148,99,234],
+  [69,133,62,111,79,232],[88,131,41,150,80,232]
+];
+// Per-costume fist centers and sole baselines. Angles are shared.
+const armorAnchors=[null,[
+  [122,73,127,104,244],[69,39,125,96,244],[65,9,126,96,244],[115,9,120,96,244],
+  [146,28,114,100,242],[165,58,105,105,242],[153,115,100,106,242],[118,68,121,100,242],
+  [79,123,132,122,235],[58,123,136,54,233],[48,137,145,65,227],[89,129,139,54,231],
+  [67,120,143,84,233],[48,115,149,98,232],[54,133,96,80,231],[87,130,150,80,231]
+],[
+  [122,71,127,102,231],[71,36,115,94,231],[59,9,115,93,231],[104,9,104,93,231],
+  [152,30,114,96,225],[163,59,105,102,224],[141,116,86,110,224],[102,70,107,101,226],
+  [80,122,133,122,235],[61,122,140,55,234],[52,136,150,66,229],[78,129,131,53,231],
+  [67,120,142,84,233],[48,115,148,97,233],[58,134,102,81,232],[77,130,142,80,232]
+]];
+// Each armored strip stores four poses, in the same order as leather.
+function combatFile(armor,index){
+  return armor===0?'combat'+index+'.webp':prefixes[armor]+'-combat'+Math.floor(index/4)+'.webp';
+}
+const clips={
+  strike:[0,1,2,3,4,5,6,7],
+  block:[8,9,10,11,10,9],
+  hit:[12,13,14,15]
+};
+const weapons=['item3','item4','item5','mallet','hammer'];
+const shields=['item0','item1','item2'];
+const images=new Map();
+function image(name){
+  if(!name)return null;
+  if(!images.has(name)){
+    const img=new Image();
+    img.src='/hd-armory/'+name+'.webp';
+    images.set(name,img);
+  }
+  return images.get(name);
+}
+
+function paint(ctx,gear,action,frame,left){
+  const [armor,weapon,shield]=gear;
+  const idle=action==='idle', walking=action==='walk';
+  const index=clips[action]?.[frame];
+  const body=image(idle?'body'+armor:walking?prefixes[armor]+frame:
+    combatFile(armor,index).slice(0,-5));
+  const blade=image(weapons[weapon]), guard=image(shields[shield]);
+  if([body,blade,guard].some(img=>img && !img.naturalWidth))return false;
+  ctx.clearRect(0,0,384,384);
+  ctx.save();
+  ctx.translate(192,344);
+  if(left)ctx.scale(-1,1);
+  let x,y,sx,sy,angle;
+  if(idle){
+    ctx.scale(.4,.4);
+    ctx.translate(-200,-585);
+    x=[116,118,117][armor]; y=297; sx=288; sy=298; angle=-21;
+  }else if(walking){
+    [x,y,sx,sy]=grips[armor][frame];
+    const dx=armor===2?[0,0,12,13,0,0,13,13][frame]:0;
+    angle=64-51*Math.max(0,Math.min(1,(x+dx-60)/88));
+    ctx.translate(dx-96,-245-armor);
+  }else{
+    const [wx,wy,a,gx,gy,base]=poses[index];
+    let foot;
+    [x,y,sx,sy,foot]=armor?armorAnchors[armor][index]:[wx,wy,gx,gy,base];
+    angle=a;
+    ctx.translate(-96,-foot);
+  }
+  function drawBody(){
+    if(idle)ctx.drawImage(body,[29,48,67][armor],0,300,600);
+    else if(!walking && armor)ctx.drawImage(body,(index%4)*240+4,0,227,320,3,0,182,256);
+    else ctx.drawImage(body,0,0,192,256);
+  }
+  function drawShield(){
+    if(!guard)return;
+    const h=(idle?[215,278,273]:[88,113,119])[shield];
+    const w=walking?60:Math.min(idle?220:70,h*guard.naturalWidth/guard.naturalHeight);
+    ctx.drawImage(guard,sx-w/2,sy-h/2,w,h);
+  }
+  const front=idle||action==='block'&&index!==8;
+  if(!front)drawShield();
+  drawBody();
+  if(blade){
+    const h=(idle?[240,283,212,186,203]:[94,112,106,84,91])[weapon];
+    const w=h*blade.naturalWidth/blade.naturalHeight;
+    ctx.save();
+    ctx.translate(x,y);
+    ctx.rotate(angle*Math.PI/180);
+    if(weapon<3)ctx.scale(1,-1);
+    const offset=weapon===2?23*h/360:weapon===4?w*.06:0;
+    ctx.drawImage(blade,-w/2+offset,-h*(weapon>=3 ? .875 : weapon===2 ? .085 : .13),w,h);
+    ctx.restore();
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(x,y,idle?13:5.5,0,Math.PI*2);
+    ctx.clip();
+    drawBody();
+    ctx.restore();
+  }
+  if(front)drawShield();
+  ctx.restore();
+  return true;
+}
+
+// Temporary costume choices never change the inventory or combat results.
+function controls(play){
+  const panel=document.createElement('details');
+  panel.style.cssText='position:fixed;left:12px;bottom:max(12px,env(safe-area-inset-bottom));z-index:20;background:#101d29f5;color:#ffe0a4;padding:9px;border:1px solid #b99354;border-radius:9px;font:16px Georgia;max-width:90vw';
+  const summary=document.createElement('summary');
+  summary.textContent='HD avatar';
+  summary.style.cursor='pointer';
+  panel.append(summary);
+  function row(){
+    const line=document.createElement('div');
+    line.style.cssText='display:flex;flex-wrap:wrap;gap:5px;margin-top:7px';
+    panel.append(line);
+    return line;
+  }
+  const style='background:#22394c;color:#fff1cf;border:1px solid #af905c;border-radius:5px;padding:6px;cursor:pointer;font:14px Georgia';
+  const choices=row();
+  const selects=[['Leather','Steel','Dragonscale'],['Sword','Longsword','Axe','Mallet','Hammer','Unarmed'],['Oak','Gilt','Dragon','No shield']].map((names,i)=>{
+    const select=document.createElement('select');
+    select.setAttribute('aria-label',['Armor','Weapon','Shield'][i]);
+    select.style.cssText=style;
+    for(const name of names)select.add(new Option(name));
+    choices.append(select);
+    return select;
+  });
+  const buttons=row();
+  function button(label,fn){
+    const b=document.createElement('button');
+    b.type='button';
+    b.style.cssText=style;
+    b.textContent=label;
+    b.onclick=fn;
+    buttons.append(b);
+    return b;
+  }
+  button('Attack',()=>play('strike'));
+  button('Block',()=>play('block'));
+  button('Take hit',()=>play('hit'));
+  const mode=button('Use equipped',()=>{
+    equipped=!equipped;
+    mode.textContent=equipped?'Use costume':'Use equipped';
+    selects.forEach(s=>s.disabled=equipped);
+  });
+  let equipped=false;
+  for(const event of ['pointerdown','mousedown','touchstart','keydown','click'])panel.addEventListener(event,e=>e.stopPropagation());
+  document.body.append(panel);
+  return {panel,read:()=>equipped?null:selects.map(s=>s.selectedIndex)};
+}
+
+let serial=0;
+export function attachMapAvatar(player){
+  const {scene,ember,phaserAgentSprite:base}=player;
+  if(!isMapTour() || ember.debug?.art==='classic' ||
+     new URLSearchParams(window.location.search).get('avatar')!=='hd')return false;
+  const key='eq-map-avatar-'+(++serial);
+  const texture=scene.textures.createCanvas(key,384,384);
+  if(!texture)return false;
+  const sprite=scene.add.image(0,25,key).setOrigin(.5,344/384).setScale(.22).setVisible(false);
+  player.add(sprite);
+  const {BODY,RIGHT_HAND,LEFT_HAND}=ember.constants.INVENTORY.BODYPART;
+  let action='',start=0,last='',left=false,oldX,oldY,walkTime=0;
+  let suit=-1;
+  let active=false,alpha=base.alpha;
+  function play(name){
+    action=name;
+    start=scene.time.now;
+  }
+  const ui=controls(play);
+  const attack=anim=>{
+    if(anim.key==='avatar-attack'){
+      left=base.flipX;
+      play('strike');
+    }
+  };
+  base.on('animationstart',attack);
+  player.previewReaction=damage=>play(damage>0?'hit':'block');
+  function restore(){
+    if(active)base.setAlpha(alpha);
+    active=false;
+    sprite.setVisible(false);
+  }
+  function sync(){
+    const now=scene.time.now;
+    const moving=oldX!==undefined && (oldX!==player.x || oldY!==player.y);
+    if(moving && player.x!==oldX)left=player.x<oldX;
+    oldX=player.x;
+    oldY=player.y;
+    if(!base.visible || player.boardedTransport || ember.debug?.art==='classic'){
+      restore();
+      return;
+    }
+    const items=player.agent.equippedInventory||[];
+    const gear=ui.read()||[BODY,RIGHT_HAND,LEFT_HAND].map((part,i)=>
+      look(items.find(item=>item.bodypart===part))??[0,5,3][i]);
+    if(suit!==gear[0]){
+      suit=gear[0];
+      for(let i=0;i<8;i++)image(prefixes[suit]+i);
+      for(let i=0;i<16;i++)image(combatFile(suit,i).slice(0,-5));
+    }
+    let frame=Math.floor((now-start)/({strike:85,block:115,hit:135}[action]||1));
+    if(action && frame>=clips[action].length)action='';
+    if(moving)walkTime+=scene.game.loop.delta;
+    const pose=action||(moving?'walk':'idle');
+    if(!action)frame=moving?Math.floor(walkTime/76)%8:0;
+    const stamp=[...gear,pose,frame,left].join('/');
+    if(stamp!==last){
+      if(!paint(texture.getContext(),gear,pose,frame,left))return;
+      texture.refresh();
+      last=stamp;
+    }
+    if(!active){
+      alpha=base.alpha;
+      base.setAlpha(0);
+      sprite.setVisible(true).setAlpha(alpha);
+      active=true;
+    }
+  }
+  scene.events.on('postupdate',sync);
+  player.once('destroy',()=>{
+    scene.events.off('postupdate',sync);
+    if(base.scene)base.off('animationstart',attack);
+    ui.panel.remove();
+    delete player.previewReaction;
+    if(scene.textures?.exists(key))scene.textures.remove(key);
+  });
+  return true;
+}

@@ -1,6 +1,7 @@
 const fs=require('fs');
 const assert=require('node:assert/strict');
 const appearance=Function(fs.readFileSync('app/utils/journal-appearance.js','utf8')
+  .replace('export function look','function look')
   .replace('export function journalAppearance','return function journalAppearance'))();
 const parts={BODY:0,HEAD:2,FEET:1,GLOVES:8,LEFT_HAND:4,RIGHT_HAND:5};
 const item=(bodypart,name)=>Object.freeze({bodypart,img:'/images/items/'+name+'.png'});

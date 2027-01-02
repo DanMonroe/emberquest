@@ -118,6 +118,7 @@ export default class BasePhaserAgentContainer extends Phaser.GameObjects.Contain
       console.error('isNaN(agentTakingDamage.health)', agentTakingDamage);
       agentTakingDamage.health = 0;   // TODO // why sometimes NaN ?
     }
+    this.previewReaction?.(baseDamage);
     agentTakingDamage.health -= baseDamage;
     if (weaponDoingDamage && weaponDoingDamage.reportDamage) {
       agentTakingDamage.container.playDamageText(baseDamage ? baseDamage : 'Miss');
