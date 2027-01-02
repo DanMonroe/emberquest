@@ -533,6 +533,9 @@ $forge-art:url('/images/interface/forge.webp');
     }
     .inventory-list .eq-page .item-buttons button { min-height:34px; }
     &:not(.forge-stats) .item-details-view {
+      overflow-anchor:none;
+      .journal-comparison { width:84%; margin-left:0; }
+      .journal-comparison .journal-avatar { height:clamp(82px,26cqh,120px); }
       padding:0 3%;
       .journal-actions {
         position:static; gap:4px; padding:3px;
@@ -544,8 +547,8 @@ $forge-art:url('/images/interface/forge.webp');
       .eq-tier { margin:3px; }
     }
     &.forge-stats .inventory-list .pane .doll:has(> .journal-avatar) {
-      width:100%; height:216px; zoom:1;
-      display:grid; grid-template-columns:32% 36% 32%; grid-template-rows:repeat(6,36px);
+      width:100%; height:clamp(164px,calc(66cqh - 36px),228px); zoom:1;
+      display:grid; grid-template-columns:32% 36% 32%; grid-template-rows:repeat(6,minmax(0,1fr));
       > .journal-avatar { left:26%; top:0; width:48%; height:100%; }
       .item-slot[data-slot] {
         grid-column:1; position:relative; inset:auto; margin:3px 0; zoom:.75;
