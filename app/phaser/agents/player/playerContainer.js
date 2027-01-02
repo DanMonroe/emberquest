@@ -9,6 +9,14 @@ import {syncShipBoarding} from 'emberquest/utils/ship-boarding';
 export default class PlayerContainer extends BasePhaserAgentContainer {
 
   @tracked night=atNight();
+  @tracked previewTime='local';
+
+  setPreviewTime(mode){
+    if(!this.visionTour || !['local','day','night'].includes(mode))return;
+    this.previewTime=mode;
+    this.night=mode==='local'?atNight():mode==='night';
+    this.refreshVision();
+  }
   visionWith(items){
     const travel=this.boardedTransport?.agent?.playerConfig?.flagAttributes?.tF;
     const aboard=!!(travel & this.ember.constants.FLAGS.TRAVEL.SEA.value);
@@ -211,7 +219,7 @@ export default class PlayerContainer extends BasePhaserAgentContainer {
     this.movingPoints = config.movingPoints;   // this is sight/movement Range
     // Recheck at rest too, including dawn, dusk and changes of transport.
     const clock=scene.time.addEvent({delay:1000,loop:true,callback:()=>{
-      const night=atNight();
+      const night=this.previewTime==='local'?atNight():this.previewTime==='night';
       if(this.night!==night)this.night=night;
       this.refreshVision();
     }});

@@ -505,3 +505,13 @@ $forge-art:url('/images/interface/forge.webp');
   .doll-image.relic { display:none; }
   .item-slot img.slot.relic { width:30px; height:30px; object-fit:contain; }
 }
+
+.game .epm-modal .journal-book.forge-stats .vision-clock {
+  display:flex; flex-wrap:wrap; align-items:center; gap:4px; padding:5px;
+  color:#ffdf99; font:600 14px Georgia,serif;
+  button {
+    flex:1; min-height:36px; padding:3px 6px; color:#ffe8bb; background:#17354b;
+    border:1px solid #c19961; border-radius:5px; font:inherit; touch-action:manipulation;
+    &[aria-pressed="true"] { background:#ffdf99; color:#102334; }
+  }
+}

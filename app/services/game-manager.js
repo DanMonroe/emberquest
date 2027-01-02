@@ -616,11 +616,13 @@ export default class GameManagerService extends Service {
     const loot=[];
     if(!review && shouldAwardExperience && player?.container?.isPlayer){
       const owned=new Set(player.inventory.map(i=>i.id));
+      const mode=player.container.previewTime;
+      const hour=mode==='night'?21:mode==='day'?12:new Date().getHours();
       const drops=[
         guardianReward(enemy.config.guardian,owned),
-        cloakDrop(scene.mapname,enemy.config,owned),
+        cloakDrop(scene.mapname,enemy.config,owned,hour),
         jewelryDrop(scene.mapname,owned),
-        visionDrop(scene.mapname,owned)
+        visionDrop(scene.mapname,owned,hour>=18 || hour<6)
       ];
       for(const id of drops){
         const item=id && scene.ember.inventory.getItemById(id);

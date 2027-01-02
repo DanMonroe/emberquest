@@ -109,6 +109,19 @@ export default class InventoryDialogComponent extends Component {
     return compareVision(diff,this.itemSelected,agent.container);
   }
 
+  get visionTour(){
+    return this.game.gameManager.player.container.visionTour;
+  }
+
+  get previewTime(){
+    return this.game.gameManager.player.container.previewTime;
+  }
+
+  @action
+  setPreviewTime(mode){
+    this.game.gameManager.player.container.setPreviewTime(mode);
+  }
+
   get visionText(){
     const player=this.game.gameManager.player.container;
     const {range,bonus,capped,reveal}=player.vision;

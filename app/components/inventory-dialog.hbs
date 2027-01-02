@@ -106,6 +106,14 @@
             <div class="label">Vision</div>
             <div class="val">{{this.visionText}}</div>
           </div>
+          {{#if this.visionTour}}
+            <div class="vision-clock" role="group" aria-label="Preview time">
+              <span>Preview</span>
+              <button type="button" aria-pressed={{if (eq this.previewTime "day") "true" "false"}} {{on "click" (fn this.setPreviewTime "day")}}>Day</button>
+              <button type="button" aria-pressed={{if (eq this.previewTime "night") "true" "false"}} {{on "click" (fn this.setPreviewTime "night")}}>Night</button>
+              <button type="button" aria-pressed={{if (eq this.previewTime "local") "true" "false"}} {{on "click" (fn this.setPreviewTime "local")}}>Local</button>
+            </div>
+          {{/if}}
 
           <div class="stat">
             <div class="label">Health:</div>

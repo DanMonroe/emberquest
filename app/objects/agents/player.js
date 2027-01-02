@@ -33,6 +33,17 @@ export class Player extends BaseAgent {
         item.owned=true;
         this.addInventory(item);
       }
+      if(query.get('vision')==='try'){
+        this.container.visionTour=true;
+        const kit=query.get('kit');
+        if(kit==='moon')this.container.setPreviewTime('night');
+        // Use only the borrowed catalog. Respect subsequent swaps on map changes.
+        if(all && !config.storedPlayerAttrs?.inventory?.length){
+          const id=kit==='moon'?16002:kit==='spyglass'?16004:null;
+          const item=this.inventory.find(i=>i.id===id);
+          if(item && !this.equippedSlot[item.bodypart])this.equipItem(item);
+        }
+      }
     }
   }
 
