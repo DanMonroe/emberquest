@@ -15,6 +15,8 @@ Keep the checkpoint short. Record goal, completed work, evidence, pending verifi
 
 ## Current checkpoint • January 2, 2027
 
+- **In progress — compact inventory and normal combat**. Starting revision 51259643. Dan requests continuous work through testing, push and preview verification. First check 832 × 376 layout and normal damage, reward eligibility and drop rates. Run new checks during development and shared tests once after changes.
+
 - **Verified — vision preview checks**. Playable changes in fccf19a3 deployed on PR #42. In Inventory → Stats the equipped Captain’s Spyglass showed 7 hexes aboard the ship. Moonstone Pendant showed 6 at night, 3 by day, 3 on Local during daytime, then 6 at night. Both links had fog on and 99,999 gems. Standing checkpoint rule in AGENTS.md added in b37ba22b. Next check compact phone layout and normal combat drop balance. Start with a pushed In progress entry before changing code.
 
 - **Vision tours** — [Ship with Spyglass](https://deploy-preview-42--eager-shaw-5f97a8.netlify.app/play?map=m9&x=54&y=20&spawnpreview=whirlpool&avatar=hd&gear=try&vision=try&kit=spyglass) and [Moonstone at night](https://deploy-preview-42--eager-shaw-5f97a8.netlify.app/play?map=m2&x=17&y=21&avatar=hd&gear=try&vision=try&kit=moon). Only temporary vision tours expose Day, Night and Local under Inventory → Stats. These affect equipment and nighttime loot eligibility, without changing device time or lighting. Normal combat is required for drops, and borrowed items will not drop again. Dan explicitly requests an always-current handoff. New scripts/test-vision-tour.cjs and all shared suites passed once.
