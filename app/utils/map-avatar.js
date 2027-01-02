@@ -60,7 +60,7 @@ function paint(ctx,gear,action,frame,left){
   const body=image(idle?'body'+armor:walking?prefixes[armor]+frame:
     combatFile(armor,index).slice(0,-5));
   const blade=image(weapons[weapon]), guard=image(shields[shield]);
-  if([body,blade,guard].some(img=>img && !img.naturalWidth))return false;
+  if([body,blade,guard].some(img=>img && (!img.complete || !img.naturalWidth)))return false;
   ctx.clearRect(0,0,384,384);
   ctx.save();
   ctx.translate(192,344);
@@ -226,9 +226,19 @@ export function attachMapAvatar(player){
   };
   base.on('animationstart',attack);
   player.previewReaction=damage=>play(damage>0?'hit':'block');
+  function liftBars(raised){
+    // Boarding owns its own offset.
+    if(player.boardedTransport)return;
+    const offset=raised?-20:0;
+    if((player.statusBarOffsetY||0)===offset)return;
+    player.statusBarOffsetY=offset;
+    if(player.powerBar)player.updateHealthBar();
+  }
   function restore(){
+    liftBars(false);
     if(active)base.setAlpha(alpha);
     active=false;
+    last='';
     sprite.setVisible(false);
   }
   function sync(){
@@ -248,6 +258,10 @@ export function attachMapAvatar(player){
       look(items.find(item=>item.bodypart===part))??[0,5,3][i]);
     if(suit!==gear[0]){
       suit=gear[0];
+      // Request the visible pose before queueing all the motion frames.
+      image('body'+suit);
+      image(weapons[gear[1]]);
+      image(shields[gear[2]]);
       for(let i=0;i<8;i++)image(prefixes[suit]+i);
       for(let i=0;i<16;i++)image(combatFile(suit,i).slice(0,-5));
     }
@@ -267,6 +281,7 @@ export function attachMapAvatar(player){
     if(stamp!==last){
       if(!paint(texture.getContext(),gear,pose,frame,left))return;
       texture.refresh();
+      liftBars(pose==='strike');
       last=stamp;
     }
     if(!active){

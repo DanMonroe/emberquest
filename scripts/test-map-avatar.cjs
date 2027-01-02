@@ -1,6 +1,8 @@
 const fs=require('fs'),assert=require('node:assert/strict'),Events=require('node:events');
 const root='app/utils/';
+let ready=true;
 class Art {
+  get complete(){return ready}
   set src(url){
     assert(fs.existsSync('public'+url),url);
     this.url=url;
@@ -50,6 +52,10 @@ assert.equal(attach(player),false);
 location.search+='&avatar=hd';
 assert(attach(player));
 const tick=()=>{draws=[];scene.events.emit('postupdate');return draws.join(' ')};
+ready=false;
+assert.equal(tick(),'');
+assert(!sprite.visible && base.alpha===1);
+ready=true;
 assert.match(tick(),/body0/);
 assert.equal(base.alpha,0);
 player.x--;
@@ -58,8 +64,10 @@ selects[0].selectedIndex=1;
 assert.match(tick(),/body1/);
 base.emit('animationstart',{key:'avatar-attack'});
 assert.match(tick(),/steel-combat0/);
+assert.equal(player.statusBarOffsetY,-20);
 player.previewReaction(0);
 assert.match(tick(),/steel-combat2/);
+assert.equal(player.statusBarOffsetY,0);
 player.previewReaction(1);
 assert.match(tick(),/steel-combat3/);
 player.boardedTransport={};
