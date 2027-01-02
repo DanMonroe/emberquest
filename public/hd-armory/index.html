@@ -25,7 +25,7 @@ footer svg{width:64px}
 <h1 id="title">Leather</h1>
 <h2>Pose</h2>
 <div class="row" id="poses"><button id="still">Stand</button><button id="west">Walk left</button><button id="east">Walk right</button></div>
-<h2>Combat · Leather armor</h2>
+<h2>Combat</h2>
 <div class="row"><button id="strike">Attack</button><button id="block">Block</button><button id="hit">Take hit</button></div>
 <div class="row" id="motion" hidden><button id="pause">Pause</button><button id="step">Next frame</button><button id="mirror">Turn</button><span id="count"></span></div>
 <div id="options"></div>
@@ -77,19 +77,40 @@ const poses=[
   [68,119,46,143,84,234],[48,116,57,148,99,234],
   [69,133,62,111,79,232],[88,131,41,150,80,232]
 ];
+// Per-costume fist centers and sole baselines. Angles are shared.
+const armorAnchors=[null,[
+  [122,73,127,104,244],[69,39,125,96,244],[65,9,126,96,244],[115,9,120,96,244],
+  [146,28,114,100,242],[165,58,105,105,242],[153,115,100,106,242],[118,68,121,100,242],
+  [79,123,132,122,235],[58,123,136,54,233],[48,137,145,65,227],[89,129,139,54,231],
+  [67,120,143,84,233],[48,115,149,98,232],[54,133,96,80,231],[87,130,150,80,231]
+],[
+  [122,71,127,102,231],[71,36,115,94,231],[59,9,115,93,231],[104,9,104,93,231],
+  [152,30,114,96,225],[163,59,105,102,224],[141,116,86,110,224],[102,70,107,101,226],
+  [80,122,133,122,235],[61,122,140,55,234],[52,136,150,66,229],[78,129,131,53,231],
+  [67,120,142,84,233],[48,115,148,97,233],[58,134,102,81,232],[77,130,142,80,232]
+]];
+// Each armored strip stores four poses, in the same order as leather.
+function combatFile(armor,index){
+  return armor===0?'combat'+index+'.webp':prefixes[armor]+'-combat'+Math.floor(index/4)+'.webp';
+}
 function combat(id){
-  const [,weapon,shield]=selection;
+  const [armor,weapon,shield]=selection;
   const index=clips[action][frame];
-  const [x,y,angle,sx,sy,foot]=poses[index];
+  const [wx,wy,angle,gx,gy,base]=poses[index];
+  const [x,y,sx,sy,foot]=armor?armorAnchors[armor][index]:[wx,wy,gx,gy,base];
   const h=[94,112,106][weapon],s=[88,113,119][shield];
-  const actor='<image href="combat'+index+'.webp" width="192" height="256"/>';
+  const file=combatFile(armor,index);
+  const actor=armor===0
+    ? '<image href="'+file+'" width="192" height="256"/>'
+    : '<g clip-path="url(#'+id+'Cell)"><image x="'+(-192*(index%4))+'" href="'+file+'" width="768" height="256"/></g>';
   const guard=shield===3?'':'<image href="item'+shield+'.webp" x="'+(sx-35)+'" y="'+(sy-s/2)+'" width="70" height="'+s+'"/>';
   const blade=weapon===3?'':'<g transform="translate('+x+' '+y+') rotate('+angle+') scale(1 -1)"><image href="item'+(weapon+3)+'.webp" x="'+(-30+(weapon===2?23*h/360:0))+'" y="'+(-h*(weapon===2 ? .085 : .13))+'" width="60" height="'+h+'"/></g>';
   const hand='<clipPath id="'+id+'"><circle cx="'+x+'" cy="'+y+'" r="5"/></clipPath><g clip-path="url(#'+id+')">'+actor+'</g>';
   const blocking=action==='block'&&index!==8;
+  const mask='<clipPath id="'+id+'Cell"><rect x="3" width="182" height="256"/></clipPath>';
   const layers=blocking?actor+blade+(blade?hand:'')+guard:guard+actor+blade+(blade?hand:'');
-  const label=action+' '+(facing<0?'left':'right')+', '+groups[1][weapon+1]+', '+groups[2][shield+1];
-  return '<svg viewBox="-38 -76 326 320" role="img" aria-label="'+label+'"><g transform="'+(facing<0?'translate(250 0) scale(-1 1)':'translate(0 0)')+' translate(0 '+(232-foot)+')">'+layers+'</g></svg>';
+  const label=groups[0][armor+1]+' '+action+' '+(facing<0?'left':'right')+', '+groups[1][weapon+1]+', '+groups[2][shield+1];
+  return '<svg viewBox="-38 -76 326 320" role="img" aria-label="'+label+'"><g transform="'+(facing<0?'translate(250 0) scale(-1 1)':'translate(0 0)')+' translate(0 '+(232-foot)+')">'+mask+layers+'</g></svg>';
 }
 let action='';
 const clips={
@@ -129,7 +150,6 @@ function direction(value,move=''){
   if(move!==action || !value)frame=0;
   facing=value;
   action=move;
-  if(action)selection[0]=0;
   if(facing&&!matchMedia('(prefers-reduced-motion: reduce)').matches)play();
   render();
 }
@@ -141,7 +161,9 @@ byId('mirror').onclick=()=>{facing=-facing;render()};
 byId('pause').onclick=()=>timer?pause():play();
 byId('step').onclick=()=>{pause();step();};
 for(const prefix of prefixes)for(let i=0;i<8;i++) (new Image()).src=prefix+i+'.webp';
-for(let i=0;i<16;i++) (new Image()).src='combat'+i+'.webp';
+for(let armor=0;armor<3;armor++){
+  for(let i=0;i<16;i+=armor===0?1:4)(new Image()).src=combatFile(armor,i);
+}
 function render(){
   byId('title').textContent=groups[0][selection[0]+1];
   byId('stage').className=action?'combat':'';
@@ -158,7 +180,7 @@ groups.forEach(([label,...choices],i)=>{
   byId('options').append(heading,row);
   choices.forEach((name,j)=>{
     const b=document.createElement('button');b.textContent=name;b.setAttribute('aria-label',label+' '+name);
-    b.onclick=()=>{selection[i]=j;if(action&&i===0&&j!==0)direction(0);else render()};row.append(b);
+    b.onclick=()=>{selection[i]=j;render()};row.append(b);
   });
 });
 byId('match').onclick=()=>{selection.fill(selection[0]);render()};

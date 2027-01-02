@@ -42,18 +42,24 @@ for(let dir of ['west','east']){
 }
 reduced=true;ids.east.onclick();assert(!timer);ids.pause.onclick();assert(timer);rows[0].children[1].onclick();assert(timer&&facing&&selection[0]===1);ids.still.onclick();assert(!timer&&!facing);
 for(let move of ['strike','block','hit']){
+ for(let armor=0;armor<3;armor++){
+ rows[0].children[armor].onclick();
  ids[move].onclick();
- assert.equal(selection[0],0);assert(!timer);
+ assert.equal(selection[0],armor);assert(!timer);
  for(let side=0;side<2;side++){
  ids.mirror.onclick();
  for(let b of rows[1].children)for(let c of rows[2].children){
  b.onclick();c.onclick();
  for(let i=0;i<clips[move].length;i++){
  ids.step.onclick();
- const file='combat'+clips[move][frame]+'.webp';
+ const idx=clips[move][frame];
+ const file=armor===0?'combat'+idx+'.webp':['','steel','dragon'][armor]+'-combat'+Math.floor(idx/4)+'.webp';
+ assert.equal(selection[0],armor);
+ assert.equal(action,move);
  assert(fs.existsSync('public/hd-armory/'+file));
  for(let el of [ids.stage,ids.mini]){
  const svg=el.innerHTML;
+ if(armor)assert(svg.includes('x="'+(-192*(idx%4))+'" href="'+file+'"') && svg.includes('Cell)'));
  assert(svg.includes(file)&&!/NaN|undefined/.test(svg));
  assert.equal(svg.includes('scale(-1 1)'),facing===-1);
  assert.equal(svg.includes('item'+(selection[1]+3)+'.webp'),selection[1]!==3);
@@ -64,7 +70,16 @@ for(let move of ['strike','block','hit']){
  }
  }
 }
-ids.pause.onclick();assert(timer);
-rows[0].children[2].onclick();assert(!timer&&!action&&!facing);
+ ids.step.onclick();
+ const previous=[action,frame,facing,selection[1],selection[2]];
+ rows[0].children[1].onclick();
+ assert.deepEqual([action,frame,facing,selection[1],selection[2]],previous);
+ assert(!timer);
+ ids.pause.onclick();const running=timer;assert(running);
+ rows[0].children[2].onclick();assert.equal(timer,running);
+ assert.deepEqual([action,frame,facing,selection[1],selection[2]],previous);
+ ids.pause.onclick();
+}
+ids.still.onclick();assert(!timer&&!action&&!facing);
 console.log(cases,'cases passed')
 `);
