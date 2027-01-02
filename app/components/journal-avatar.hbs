@@ -24,7 +24,7 @@
     <image data-magic={{@look.weapon.aura}} href={{@look.weapon.src}} x={{@look.weapon.x}} y={{@look.weapon.y}} width={{@look.weapon.width}} height={{@look.weapon.height}} transform={{@look.weapon.transform}}></image>
     {{! Keep the crop on a plain nested viewport. A percentage clip path here can repaint the torso over the weapon. }}
     <svg x={{@look.weapon.fist.x}} y="284" width="26" height="23" overflow="hidden">
-      <image filter={{@look.weapon.fist.filter}} href={{@look.weapon.fist.src}} x={{@look.weapon.fist.dx}} y="-284" width="300" height="600"></image>
+      <image href={{@look.weapon.fist.src}} x={{@look.weapon.fist.dx}} y={{@look.weapon.fist.dy}} width={{@look.weapon.fist.width}} height={{@look.weapon.fist.height}} preserveAspectRatio="none"></image>
     </svg>
   {{/if}}
   {{#if @look.ring}}

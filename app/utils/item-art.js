@@ -23,6 +23,7 @@ export const HD_CHEST_OPEN = '/images/items/hd/chests/open.webp';
 
 export function itemArt(path, art) {
   if (art === 'classic' || typeof path !== 'string') return path;
+  if (path === '/images/gem.png') return '/hd-armory/sapphire.webp';
   const matched = path.match(/^\/images\/items\/(.+)\.png$/);
   if (!matched || !REMASTERED_ITEMS.has(matched[1])) return path;
   return '/images/items/hd/' + matched[1] + '.webp';

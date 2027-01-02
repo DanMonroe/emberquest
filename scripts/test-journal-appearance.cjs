@@ -47,7 +47,7 @@ for(const hammer of weapons){
   const gear=Object.freeze([armor,item(2,head),item(1,boot),item(8,glove),shield].filter(Boolean));
   const look=appearance(gear,parts,item(5,hammer));
   assert.deepEqual(look,appearance([...gear,item(5,hammer)],parts));
-  assert.equal(look.hat===null,head.includes('helmet'));
+  assert.equal(look.hat===null,head==='armor/steel_helmet');
   assert(look.weapon.transform.includes('rotate('));
   assert(-look.weapon.y < look.weapon.height && look.weapon.y<0);
   assert.equal(look.layers.slice(0,3).reduce((sum,l)=>sum+l.height,0),600);
@@ -97,3 +97,30 @@ const fist=template.match(/<svg x={{@look\.weapon\.fist\.x}}[^>]*>/)[0];
 assert.match(fist,/width="26" height="23" overflow="hidden"/);
 assert.doesNotMatch(fist,/clip-path/);
 assert(template.indexOf(fist)>template.indexOf('href={{@look.weapon.src}}'));
+// HD currency keeps the original URL as the Classic fallback in both surfaces.
+const selectArt=Function(read('utils/item-art').replaceAll('export ','')+';return itemArt')();
+assert.equal(selectArt('/images/gem.png','classic'),'/images/gem.png');
+assert.equal(selectArt('/images/gem.png','hd'),'/hd-armory/sapphire.webp');
+assert(fs.existsSync('public'+selectArt('/images/gem.png')));
+for(const name of ['gameboard','inventory-dialog']){
+  assert(fs.readFileSync('app/components/'+name+'.hbs','utf8').includes('item-art "/images/gem.png"'));
+}
+for(const [part,paths] of [[B.GLOVES,['gloves1','gloves2','gloves3']],
+  [B.FEET,['boots_simple','boots_reinforced','boots_steeltoed']]]){
+  const images=new Set();
+  for(const path of paths){
+    const view=appearance([axe,item(part,'armor/'+path)],B);
+    const [near,far]=view.front;
+    assert.equal(near.src,far.src);
+    images.add(near.src);
+    if(part===B.GLOVES){
+      assert.equal(view.weapon.fist.src,near.src);
+      assert.equal(view.weapon.fist.x+view.weapon.fist.dx,near.x);
+      assert.equal(284+view.weapon.fist.dy,near.y);
+    }
+  }
+  assert.equal(images.size,3);
+}
+assert.match(preview(item(0,'armor/iron_breastplate')).front[0].src,/iron-cuirass/);
+assert.match(preview(item(2,'armor/iron_helmet2')).hat.src,/iron-helm/);
+console.log('HD gem, Classic fallback, fitted iron, boots and grip overlays passed');

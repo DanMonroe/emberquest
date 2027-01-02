@@ -61,10 +61,22 @@ export function journalAppearance(items,parts,candidate=null){
   region(head,0,94,headShift,key(cap)==='iron_helmet2'?'brightness(.78) saturate(.6)':null);
   region(base,94,326,0,key(armor)==='iron_breastplate'?'saturate(.45) brightness(.83)':null);
   layers[1].aura=neck?.enchantment||armor?.enchantment;
-  const bootFilter={boots_simple:'brightness(1.42) saturate(1.35)',boots_reinforced:'brightness(.71) saturate(.6)'};
-  region(look(shoes)??base,420,180,0,bootFilter[key(shoes)]);
+  const footwear={
+    boots_simple:['laced',522,63],
+    boots_reinforced:['buckled',430,155],
+    boots_steeltoed:['greaves',427,158]
+  }[key(shoes)];
+  region(footwear?3:look(shoes)??base,420,180);
 
   const front=[],back=[];
+  if(footwear){
+    const [name,top,height]=footwear,src=root+name+'.webp';
+    // The near boot is foreshortened. The far foot turns out and sits higher.
+    front.push(piece(src,118,top,52,height),piece(src,218,top-14,76,height-2));
+  }
+  if(key(armor)==='iron_breastplate'){
+    front.push(piece(root+'iron-cuirass.webp',157,109,110,151,{aura:layers[1].aura}));
+  }
   const cloak=art(cape)||null;
   if(cloak){
     back.push(piece(cloak,36,77,324,396));
@@ -90,16 +102,22 @@ export function journalAppearance(items,parts,candidate=null){
     }
   }
   const hand=look(mitts)??base;
-  const gloveFilter={gloves1:'brightness(.79)',gloves2:'brightness(1.45) saturate(1.4)',gloves3:'sepia(.7) brightness(1.3)'}[key(mitts)];
-  if(mitts){
+  const glove={gloves1:'stitched',gloves2:'ochre',gloves3:'ivory'}[key(mitts)];
+  const gloveSrc=glove?root+glove+'.webp':null;
+  if(gloveSrc){
+    // Draw the cuffs below weapons, then restore only the knuckles above the grip.
+    front.push(piece(gloveSrc,x-17,265,34,47),
+      piece(gloveSrc,-308,265,34,47,{transform:'scale(-1 1)'}));
+  }else if(mitts){
     for(const [start,width] of [[95,43],[269,39]]){
-      layers.push({src:bodySrc(hand),x:start,y:258,width,height:54,dx:left(hand)-start,dy:-258,filter:gloveFilter});
+      layers.push({src:bodySrc(hand),x:start,y:258,width,height:54,dx:left(hand)-start,dy:-258});
     }
   }
   const crown={
     fur:[-40,7,72,77],scale:[-36,10,63,82],felt:[-58,-17,111,89],magic:[-63,-26,110,96]
   }[hat];
   let headpiece=crown?piece(root+hat+'.webp',center+crown[0],...crown.slice(1)):null;
+  if(key(cap)==='iron_helmet2')headpiece=piece(root+'iron-helm.webp',center-39,11,72,100);
   if(key(cap)==='breathing_helmet')headpiece=piece(art(cap),center-50,4,95,115);
   const fit=journalGrips[key(blade)];
   let weapon=null;
@@ -108,7 +126,8 @@ export function journalAppearance(items,parts,candidate=null){
     weapon=piece(art(blade),-gx,-gy,120,120,{
       aura:ring?.enchantment||blade.enchantment,
       transform:'translate('+x+' 296) rotate('+angle+') scale(-'+scale+' '+scale+')',
-      fist:{src:bodySrc(hand),x:x-13,dx:left(hand)-x+13,filter:gloveFilter}
+      fist:gloveSrc?{src:gloveSrc,x:x-13,dx:-4,dy:-19,width:34,height:47}:
+        {src:bodySrc(hand),x:x-13,dx:left(hand)-x+13,dy:-284,width:300,height:600}
     });
   }
   const size={shield_wooden:132,iron_shield:154,steel_shield:170,steel_shield_3:182,

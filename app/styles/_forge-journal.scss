@@ -600,3 +600,8 @@ $forge-art:url('/images/interface/forge.webp');
     span { position:absolute; top:6px; right:9px; color:#ffe2a5; font:600 16px Georgia,serif; }
   }
 }
+
+.game .header.forge-bar .gem-wrapper img.gem {
+  background:none;
+  object-fit:contain;
+}

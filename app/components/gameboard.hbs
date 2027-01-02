@@ -53,7 +53,7 @@
 
 
           <div class="gem-wrapper">
-              <span class="gem gem-30{{if this.emberGameService.gameManager.countGems.isRunning " pulse"}}"></span>
+              <img alt="Gems" src={{item-art "/images/gem.png"}} class="gem gem-30{{if this.emberGameService.gameManager.countGems.isRunning " pulse"}}" />
               <span class="gems-count">{{if this.emberGameService.gameManager.player.gold this.emberGameService.gameManager.player.gold "0"}}</span>
           </div>
           <button type="button" class="btn inventory" aria-label="Inventory" disabled={{unless this.emberGameService.gameManager.player.container.agent true false}} {{on "click" (fn this.showInventory)}} >

@@ -90,7 +90,7 @@
                 {{else}}
                   {{#if (or item.cloakKey item.dropOnly)}}{{#unless item.price}}<span>Enemy drop</span>{{/unless}}{{/if}}
                   {{#if item.price}}
-                    <span class="cost"><img src="/images/gem.png"><span class="big-font">{{item.price}}</span></span>
+                    <span class="cost"><img alt="Gems" src={{item-art "/images/gem.png"}}><span class="big-font">{{item.price}}</span></span>
                     <button type="button" disabled={{gt item.price this.game.gameManager.player.gold}} class="btn unlock-button big-font{{if item.confirmUnlock " confirm"}}{{if (gt item.price this.game.gameManager.player.gold) " too-expensive"}}" {{on "click" (fn this.unlockItem item)}}>
                       {{if (gt item.price this.game.gameManager.player.gold) "Need gems" (if item.confirmUnlock "Confirm" "Buy")}}
                     </button>
