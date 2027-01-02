@@ -79,11 +79,32 @@ export function attachEquipment(player) {
   });
   // Ordinary HD play still uses the original atlas. Anchor the mantle
   // behind the shoulders, or over the back for the north-facing frames.
-  let mantle;
+  let mantle,glints;
+  const hues={Uncommon:0x6fffac,Rare:0x69dfff,Epic:0xd091ff,Legendary:0xffbd48};
   const sync=()=>{
     const frame=base.frame;
     const pose=/^avatar\/avatar_(attack[1-4]|[nes][1-3])\.png$/.exec(frame?.name)?.[1];
     const gear=player.agent?.equippedInventory;
+    const prefs=ember.gameManager?.effectPreferences;
+    const aura=part=>hues[gear?.find(i=>i.bodypart===part)?.enchantment];
+    const {FINGERS,NECK,RIGHT_HAND}=ember.constants.INVENTORY.BODYPART;
+    const blade=aura(FINGERS)||aura(RIGHT_HAND),armor=aura(NECK)||aura(BODY);
+    if(glints)glints.clear();
+    if((blade||armor)&&base.alpha && base.visible && pose && !player.boardedTransport &&
+       prefs?.lighting!==false && !prefs?.reducedMotion && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches){
+      if(!glints){glints=scene.add.graphics();player.add(glints);}
+      const [x,y,r,b]=regions[pose][1];
+      const pulse=(Math.sin(scene.time.now*.003)+1)/2;
+      const spark=(color,u,v)=>{
+        if(!color)return;
+        const px=base.x+(u-base.originX*268)*base.scaleX*(base.flipX?-1:1);
+        const py=base.y+(v-base.originY*251)*base.scaleY;
+        glints.fillStyle(color,.16*base.alpha).fillCircle(px,py,3+2*pulse);
+        glints.fillStyle(color,(.4+.6*pulse)*base.alpha).fillCircle(px,py,1.4);
+      };
+      spark(armor,(x+r)/2,y+8);
+      spark(blade,pose.startsWith('n')?x-12:r+10,(y+b)/2);
+    }
     const cloak=gear?.find(item=>item.cloakKey);
     const texture='cloak-'+cloak?.cloakKey;
     if(cloak && pose && base.visible && !player.boardedTransport && scene.textures.exists(texture)){

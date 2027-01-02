@@ -141,7 +141,7 @@ function image(name){
   return images.get(name);
 }
 
-function paint(ctx,gear,action,frame,left,direction='SE'){
+function paint(ctx,gear,action,frame,left,direction='SE',magic={}){
   const [armor,weapon,shield]=gear;
   const idle=action==='idle', walking=action==='walk';
   const row=rows[direction];
@@ -196,7 +196,10 @@ function paint(ctx,gear,action,frame,left,direction='SE'){
   const front=idle||row===0||(!walking && row===3 && col===0&&armor);
   const blocking=action==='block'&&row<2;
   if(!front && !blocking)drawShield();
+  ctx.save();
+  if(magic.armor){ctx.shadowBlur=magic.blur;ctx.shadowColor=magic.armor;}
   drawBody();
+  ctx.restore();
   if(front&&!blocking)drawShield();
   if(blade){
     const h=[94,112,106,84,91][weapon]*(action==='strike'&&col===1&&(row===0||row===3) ? .65 : 1);
@@ -206,6 +209,7 @@ function paint(ctx,gear,action,frame,left,direction='SE'){
     ctx.rotate(angle*Math.PI/180);
     if(weapon<3)ctx.scale(1,-1);
     const offset=weapon===2?23*h/360:weapon===4?w*.06:0;
+    if(magic.blade){ctx.shadowBlur=magic.blur;ctx.shadowColor=magic.blade;}
     ctx.drawImage(blade,-w/2+offset,-h*(weapon>=3 ? .875 : idle ? (weapon===0 ? .145 : .125) : weapon===2 ? .085 : .13),w,h);
     ctx.restore();
     ctx.save();
@@ -300,7 +304,8 @@ function controls(play,stop){
     stop();
   }
   panel.addEventListener('toggle',()=>{if(!panel.open)cancel()});
-  let equipped=new URLSearchParams(window.location.search).get('cloaks')==='try';
+  const query=new URLSearchParams(window.location.search);
+  let equipped=query.get('cloaks')==='try'||query.get('gear')==='try';
   if(equipped){
     mode.textContent='Use costume';
     selects.forEach(s=>s.disabled=true);
@@ -388,7 +393,8 @@ export function attachMapAvatar(player){
     }
     const items=player.agent.equippedInventory||[];
     const equipped=part=>look(items.find(item=>item.bodypart===part));
-    const gear=ui.read()||[equipped(BODY)??0,equipped(RIGHT_HAND)??5,equipped(LEFT_HAND)??3,
+    const costume=ui.read();
+    const gear=costume||[equipped(BODY)??0,equipped(RIGHT_HAND)??5,equipped(LEFT_HAND)??3,
       hats.includes(equipped(HEAD))?hats.indexOf(equipped(HEAD)):6,
       (equipped(FEET)??0)+1,(equipped(GLOVES)??0)+1,equipped(CLOAK)??0];
     if(suit!==gear[0]){
@@ -413,11 +419,20 @@ export function attachMapAvatar(player){
     if(moving)walkTime+=scene.game.loop.delta;
     const pose=action||(moving?'walk':'idle');
     if(!action)frame=moving?Math.floor(walkTime/70)%8:0;
-    const gleam=gear[6]>1&&!ember.gameManager?.effectPreferences?.reducedMotion?
+    const effects=ember.gameManager?.effectPreferences;
+    const shine=!effects?.reducedMotion && effects?.lighting!==false &&
+      !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const colors={Uncommon:'#6fffac',Rare:'#69dfff',Epic:'#d091ff',Legendary:'#ffbd48'};
+    const aura=part=>colors[items.find(i=>i.bodypart===part)?.enchantment];
+    const magic=!costume && shine ? {
+      blade:aura(7)||aura(RIGHT_HAND),armor:aura(6)||aura(BODY)
+    }:{};
+    if(magic.blade||magic.armor)magic.blur=12+Math.round(6*Math.sin(now*.003));
+    const gleam=gear[6]>1&&shine?
       Math.round(3+3*Math.sin(now*.003)):0;
-    const stamp=[...gear,pose,frame,left,direction,gleam].join('/');
+    const stamp=[...gear,pose,frame,left,direction,gleam,magic.blade,magic.armor,magic.blur].join('/');
     if(stamp!==last){
-      if(!paint(texture.getContext(),gear,pose,frame,left,direction))return;
+      if(!paint(texture.getContext(),gear,pose,frame,left,direction,magic))return;
       if(gleam){
         const ctx=texture.getContext();
         const rear=pose!=='idle'&&direction.startsWith('N');

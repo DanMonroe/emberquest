@@ -461,3 +461,47 @@ $forge-art:url('/images/interface/forge.webp');
 }
 .game .epm-modal .journal-book .book-tabs button { min-width:0; }
 .game .epm-modal .journal-book .book-tabs button:nth-child(2) { flex:1.35; }
+
+.game .epm-modal .journal-book {
+  [data-tier="Common"] { --ink:#645447; --rim:#bba785; }
+  [data-tier="Uncommon"] { --ink:#1c573e; --rim:#378362; }
+  [data-tier="Rare"] { --ink:#164d7b; --rim:#337fc5; }
+  [data-tier="Epic"] { --ink:#652e83; --rim:#975ac3; }
+  [data-tier="Legendary"] { --ink:#823508; --rim:#d98218; }
+  .inventory-list .eq-page .item[data-tier] { border:2px solid var(--rim); }
+  .item-slot[data-tier] .equipped img { outline:2px solid var(--rim); border-radius:4px; }
+  .eq-tier {
+    display:inline-block; background:var(--ink); color:#fff8df;
+    font:700 clamp(10px,1.1cqw,13px)/1.25 Georgia,serif;
+    letter-spacing:.045em; padding:2px 8px; border-radius:2px 8px;
+  }
+}
+
+@keyframes eq-enchant {
+  from { filter:drop-shadow(0 0 2px var(--aura)); }
+  to { filter:drop-shadow(0 0 7px var(--aura)) brightness(1.14); }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .game .epm-modal .journal-book[data-motion="animate"] {
+    [data-magic="Uncommon"] { --aura:#21bc76; }
+    [data-magic="Rare"] { --aura:#219cef; }
+    [data-magic="Epic"] { --aura:#b346f1; }
+    [data-magic="Legendary"] { --aura:#ff9717; }
+    .journal-avatar [data-magic], .item-title[data-magic] .book-art,
+    .item.selected .item-img[data-magic] {
+      animation:eq-enchant 1.55s ease-in-out infinite alternate;
+    }
+  }
+}
+.game .epm-modal .journal-book .gear-delta {
+  margin:8px 3%; padding:8px; border-block:1px solid #8c6338;
+  font:15px/1.4 Georgia,serif; color:#402c19; background:#fff5da80;
+  div { display:flex; justify-content:space-between; gap:5px; text-align:left; }
+  .gain { color:#105431; }
+  .loss { color:#922319; }
+  b { white-space:nowrap; font-variant-numeric:tabular-nums; }
+}
+.game .epm-modal .journal-book .doll {
+  .doll-image.relic { display:none; }
+  .item-slot img.slot.relic { width:30px; height:30px; object-fit:contain; }
+}

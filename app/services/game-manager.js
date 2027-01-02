@@ -1,3 +1,4 @@
+import { jewelryDrop, guardianReward } from 'emberquest/utils/relics';
 import { cloakDrop, wornCloak } from 'emberquest/utils/cloaks';
 import Service from '@ember/service';
 import castleRayAllowsSight from 'emberquest/utils/castle-line-of-sight';
@@ -607,9 +608,19 @@ export default class GameManagerService extends Service {
     if (!review && enemy.agent.playerConfig.uniqueId) {
       scene.deadAgents.add(enemy.agent.playerConfig.uniqueId);
     }
-    const lootId=!review && shouldAwardExperience && player?.container?.isPlayer
-      ? cloakDrop(scene.mapname,enemy.config,new Set(player.inventory.map(i=>i.id))) : null;
-    const loot=lootId && scene.ember.inventory.getItemById(lootId);
+    const loot=[];
+    if(!review && shouldAwardExperience && player?.container?.isPlayer){
+      const owned=new Set(player.inventory.map(i=>i.id));
+      const drops=[
+        guardianReward(enemy.config.guardian,owned),
+        cloakDrop(scene.mapname,enemy.config,owned),
+        jewelryDrop(scene.mapname,owned)
+      ];
+      for(const id of drops){
+        const item=id && scene.ember.inventory.getItemById(id);
+        if(item && !item.owned)loot.push(item);
+      }
+    }
     const experienceAwarded = enemy.agent.experienceAwarded || 0;
     const goldAwarded = enemy.agent.goldAwarded || 0;
 
@@ -627,7 +638,7 @@ export default class GameManagerService extends Service {
       // console.log('experienceAwarded', experienceAwarded,'goldAwarded', goldAwarded)
       this.countXP.perform(experienceAwarded);
       this.countGems.perform(goldAwarded);
-      if(loot && !loot.owned)scene.ember.inventory.addInventoryFromChest(loot);
+      for(const item of loot)scene.ember.inventory.addInventoryFromChest(item);
     }
 
     // show dialog
@@ -644,7 +655,7 @@ export default class GameManagerService extends Service {
       await this.ember.savePlayerStats();
     }
     this.pauseGame(false);
-    if(loot)scene.ember.showInfoDialog('Found '+loot.name+'! Open Inventory → Cloaks to equip it.');
+    if(loot.length)scene.ember.showInfoDialog('Found '+loot.map(i=>i.name+' ('+(i.cloakKey?'Cloaks':'Other')+')').join(', ')+'! Open Inventory to equip.');
     // Dedicated preview scenarios respawn the same real enemy after the
     // effect finishes for repeatable phone review; normal spawners do not.
     if (review) this.spawnerService.repeatSpecialPreview(scene);

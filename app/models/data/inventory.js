@@ -1,3 +1,4 @@
+import { relicItems, grade } from 'emberquest/utils/relics';
 import { cloakItems } from 'emberquest/utils/cloaks';
 import { InventoryItem } from 'emberquest/objects/models/inventory-item';
 import { Stat } from 'emberquest/objects/models/stat';
@@ -1740,7 +1741,14 @@ export class InventoryItems {
     );
 
 
-    return items.concat(cloakItems(constants,InventoryItem,Resistance));
+    const catalog=items.concat(cloakItems(constants,InventoryItem,Resistance),relicItems(constants,InventoryItem,Stat,Resistance));
+    for(const item of catalog){
+      item.rarity=grade(item);
+      if(item.dropOnly || item.rarity==='Legendary' || /Magic|Enchanted|of Power|Regeneration/.test(item.name)){
+        item.enchantment=item.rarity;
+      }
+    }
+    return catalog;
 
   }
 }

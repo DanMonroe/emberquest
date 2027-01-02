@@ -25,8 +25,11 @@ export class Player extends BaseAgent {
       this.gold=Math.max(this.gold,99999,total);
     }
     // Gear fitting tour is temporary. Only PR map tours can borrow the catalog.
-    if(isMapTour() && new URLSearchParams(window.location.search).get('cloaks')==='try'){
-      for(const item of this.ember.inventory.getInventoryItems().filter(i=>i.cloakKey && !i.owned)){
+    if(isMapTour()){
+      const query=new URLSearchParams(window.location.search);
+      const all=query.get('gear')==='try';
+      const borrow=i=>all ? i.dropOnly || i.cloakKey : query.get('cloaks')==='try' && i.cloakKey;
+      for(const item of this.ember.inventory.getInventoryItems().filter(i=>borrow(i) && !i.owned)){
         item.owned=true;
         this.addInventory(item);
       }
@@ -36,7 +39,7 @@ export class Player extends BaseAgent {
   loadInventory() {
     let inventoryItems = this.ember.inventory.getInventoryItems();
     // Catalog entries may survive a scene change. Rebuild ownership from this save.
-    for(const item of inventoryItems.filter(i=>i.cloakKey)){
+    for(const item of inventoryItems.filter(i=>i.cloakKey || i.dropOnly)){
       item.equipped=false;
       item.owned=false;
       item.confirmUnlock=false;

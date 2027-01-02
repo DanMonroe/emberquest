@@ -1,3 +1,4 @@
+import { compareGear } from 'emberquest/utils/compare-gear';
 import { isMapTour } from 'emberquest/utils/spawn-preview';
 import { cloakSlot } from 'emberquest/utils/cloaks';
 import { journalAppearance } from 'emberquest/utils/journal-appearance';
@@ -39,6 +40,7 @@ export default class InventoryDialogComponent extends Component {
   items = undefined;
 
   constants = constants;
+  cloakPart = cloakSlot.part;
 
   @tracked showDialogTest = false;
 
@@ -100,8 +102,22 @@ export default class InventoryDialogComponent extends Component {
     ];
   }
 
+  get comparison(){
+    const agent=this.game.gameManager.player.container.agent;
+    return compareGear(this.itemSelected,agent.equippedInventory,this.inventory.fists,constants);
+  }
+
+  get waterResistance(){
+    return this.game.gameManager.player.container.agent.getResistance(constants.INVENTORY.RESISTANCE.WATER);
+  }
+
   get fireResistance() {
     return this.game.gameManager.player.container.agent.getResistance(constants.INVENTORY.RESISTANCE.FIRE);
+  }
+
+  get stillArt(){
+    return this.game.debug?.art==='classic' || this.game.gameManager.effectPreferences?.lighting===false ||
+      staticArtwork(this.game.gameManager.effectPreferences);
   }
 
   get coldResistance() {
@@ -147,8 +163,8 @@ export default class InventoryDialogComponent extends Component {
   @action
   pinPreview() {
     if(!this.previewLook)return;
-    const {bodypart,img,name}=this.itemSelected;
-    this.fitting=[...this.fitting.filter(pin=>pin.bodypart!==bodypart),{bodypart,img,name}];
+    const {bodypart,img,name,enchantment}=this.itemSelected;
+    this.fitting=[...this.fitting.filter(pin=>pin.bodypart!==bodypart),{bodypart,img,name,enchantment}];
   }
 
   @action
@@ -163,7 +179,7 @@ export default class InventoryDialogComponent extends Component {
 
   setEquippedItems() {
     let equippedItems = this.game.gameManager.player.container.agent.equippedInventory.map(item => {
-      return { img: item.img, imgDoll: item.imgDoll, cssClazz: item.cssClazz, bodypart: item.bodypart };
+      return { enchantment:item.enchantment, img: item.img, imgDoll: item.imgDoll, cssClazz: item.cssClazz, bodypart: item.bodypart };
     });
     this.equippedItems = equippedItems;
     this.fitting=this.fitting.filter(pin=>!equippedItems.some(item=>
@@ -178,6 +194,7 @@ export default class InventoryDialogComponent extends Component {
       const item = this.inventory.getEquippedSlot(this.game.gameManager.player, slots[i].part);
       const itemObj = {
         equipped: !!item,
+        rarity: item?.rarity,
         name: item ? item.name : (slots[i].name==='cloak'?'Cloak':'Empty'),
         dataSlot: slots[i].name,
         text: slots[i].text,

@@ -24,8 +24,11 @@ export function look(item){
 export function journalAppearance(items,parts,candidate=null){
   const {BODY,RIGHT_HAND,LEFT_HAND,HEAD,FEET,GLOVES}=parts;
   const slots=[BODY,RIGHT_HAND,LEFT_HAND,HEAD,FEET,GLOVES,parts.CLOAK??10];
+  const ring=parts.FINGERS??7,neck=parts.NECK??6;
+  const jewelry=candidate?.enchantment && [ring,neck].includes(candidate.bodypart);
+  const aura=part=>(candidate?.bodypart===part?candidate:items.find(i=>i.bodypart===part))?.enchantment;
   if(candidate && (candidate.locked || candidate.equipped ||
-     !slots.includes(candidate.bodypart) || look(candidate)===undefined))return null;
+     (!jewelry && (!slots.includes(candidate.bodypart) || look(candidate)===undefined))))return null;
   const gear=slots.map(part=>candidate?.bodypart===part?candidate:items.find(item=>item.bodypart===part));
   // Keep the existing doll when an occupied slot has no suitable silhouette.
   if(gear.slice(0,3).some(item=>item?.img && look(item)===undefined))return null;
@@ -53,6 +56,7 @@ export function journalAppearance(items,parts,candidate=null){
   }
   region(head,0,0,400,94);
   region(base,0,94,400,326);
+  layers[1].aura=aura(neck)||aura(BODY);
   region(boots??3,0,420,400,180);
   if(boots===3)layers[2].filter='brightness(1.5) saturate(1.45)';
   if(gloves!==undefined && gloves!==base){
@@ -63,6 +67,7 @@ export function journalAppearance(items,parts,candidate=null){
     body:bodySrc(base),layers,cloak:gear[6]?.img||null,
     hat:crown?{src:root+hat+'.webp',x:crown[0],y:crown[1],width:crown[2],height:crown[3]}:null,
     weapon:height?{
+      aura:aura(ring)||aura(RIGHT_HAND),
       src:root+(['item3','item4','item5','mallet','hammer'][weapon])+'.webp',
       width,
       fist:{src:bodySrc(hand),x:x-13,dx:left(hand)-x+13},
